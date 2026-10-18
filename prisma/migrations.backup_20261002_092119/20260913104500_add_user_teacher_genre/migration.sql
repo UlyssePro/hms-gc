@@ -1,0 +1,3 @@
+ALTER TABLE "User" ADD COLUMN "genre" TEXT;
+
+ALTER TABLE "Enseignant" ADD COLUMN "genre" TEXT;

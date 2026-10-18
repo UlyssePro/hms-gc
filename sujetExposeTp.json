@@ -1,0 +1,542 @@
+[
+  {
+    "label": "Les composants d'un ordinateur",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "1",
+    "expo": "INTRODUCTION\nUn ordinateur est une machine qui traite des informations. Pour fonctionner, il associe plusieurs composants qui ont chacun un rôle précis, un peu comme les organes du corps humain.\n\nDÉVELOPPEMENT\n• La carte mère est la grande plaque électronique sur laquelle tous les autres composants sont branchés.\n• Le processeur (CPU) est le cerveau : il exécute les instructions. Sa vitesse se mesure en gigahertz (GHz).\n• La mémoire vive (RAM) stocke temporairement les données des programmes ouverts ; elle s'efface quand on éteint l'ordinateur.\n• Le disque dur ou le SSD conserve les fichiers de façon durable, même quand l'ordinateur est éteint.\n• L'alimentation fournit le courant électrique et le ventilateur évite la surchauffe.\n• Les périphériques (écran, clavier, souris) permettent de communiquer avec la machine.\n\nCONCLUSION\nTous ces composants travaillent ensemble : si l'un est faible ou en panne, c'est tout l'ordinateur qui est ralenti. Connaître leur rôle aide à bien choisir et à entretenir son matériel.\n\nQUESTION POUR LA CLASSE\nQuelle est la différence entre la mémoire vive et le disque dur ?"
+  },
+  {
+    "label": "Le rôle du système d'exploitation",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "1",
+    "expo": "INTRODUCTION\nQuand on allume un ordinateur ou un téléphone, un programme se lance avant tous les autres : le système d'exploitation (OS). Sans lui, la machine ne serait qu'un ensemble de composants inutilisables.\n\nDÉVELOPPEMENT\n• Il fait le lien entre le matériel (processeur, mémoire, écran) et les logiciels que nous utilisons.\n• Il gère les ressources : il répartit la mémoire et le temps du processeur entre les programmes ouverts.\n• Il gère les fichiers : création de dossiers, copie, déplacement, suppression.\n• Il offre une interface graphique (fenêtres, icônes, menus) pour utiliser la machine facilement.\n• Exemples : Windows et macOS sur ordinateur, Linux sur serveurs et ordinateurs, Android et iOS sur téléphones.\n• Il doit être mis à jour régulièrement pour corriger des failles de sécurité.\n\nCONCLUSION\nLe système d'exploitation est le chef d'orchestre de l'appareil : il rend possible l'utilisation de tous les autres programmes.\n\nQUESTION POUR LA CLASSE\nPourquoi un logiciel écrit pour Windows ne fonctionne-t-il pas directement sur un téléphone Android ?"
+  },
+  {
+    "label": "Les périphériques d'entrée et de sortie",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "1",
+    "expo": "INTRODUCTION\nUn ordinateur a besoin de communiquer avec nous. Les périphériques sont les appareils qui permettent d'envoyer des informations à la machine ou de les recevoir.\n\nDÉVELOPPEMENT\n• Périphériques d'entrée : clavier, souris, micro, webcam, scanner. Ils envoient des données vers l'ordinateur.\n• Périphériques de sortie : écran, imprimante, haut-parleurs, casque, vidéoprojecteur. Ils restituent le résultat du traitement.\n• Périphériques mixtes (entrée et sortie) : écran tactile, clé USB, disque dur externe, casque avec micro.\n• Ils se branchent par câble (USB, HDMI) ou sans fil (Bluetooth, Wi-Fi).\n• Un pilote (driver) est un petit programme qui permet à l'ordinateur de reconnaître et d'utiliser chaque périphérique.\n\nCONCLUSION\nLes périphériques sont les portes d'entrée et de sortie de l'ordinateur ; sans eux, impossible de lui donner des ordres ni de voir ses résultats.\n\nQUESTION POUR LA CLASSE\nDans quelle catégorie classerais-tu une manette de jeu qui vibre ?"
+  },
+  {
+    "label": "Les supports de stockage : clé USB, disque dur et cloud",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "1",
+    "expo": "INTRODUCTION\nPhotos, devoirs, jeux, musique : toutes nos données doivent être conservées quelque part. C'est le rôle des supports de stockage.\n\nDÉVELOPPEMENT\n• Le disque dur (HDD) contient des plateaux magnétiques : grande capacité et prix faible, mais sensible aux chocs.\n• Le SSD utilise des puces mémoire : il est plus rapide, silencieux et résistant.\n• La clé USB et la carte SD sont portables et pratiques pour transporter des fichiers.\n• Le cloud (Google Drive, OneDrive, iCloud) stocke les fichiers sur des serveurs distants, accessibles de partout grâce à Internet.\n• Les capacités se mesurent en octets : Ko, Mo, Go, To (1 To = 1 000 Go).\n• Conseil : faire des sauvegardes sur au moins deux supports différents.\n\nCONCLUSION\nChaque support a ses avantages et ses limites. Le meilleur choix dépend de l'usage : rapidité, portabilité, capacité ou sécurité.\n\nQUESTION POUR LA CLASSE\nQue se passerait-il si ton unique exemplaire d'un devoir important était sur une seule clé USB perdue ?"
+  },
+  {
+    "label": "Les différents appareils numériques",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "1",
+    "expo": "INTRODUCTION\nLe numérique est partout : en quelques années, l'ordinateur de bureau est devenu un appareil parmi beaucoup d'autres qui traitent l'information.\n\nDÉVELOPPEMENT\n• L'ordinateur fixe : puissant, évolutif, idéal pour le travail et les jeux.\n• L'ordinateur portable : mêmes fonctions, avec une batterie pour se déplacer.\n• La tablette et le smartphone : tactiles, légers, connectés, avec des applications.\n• Les consoles de jeux, téléviseurs connectés et montres connectées sont aussi des ordinateurs spécialisés.\n• Les serveurs : ordinateurs très puissants qui hébergent les sites web et les données, allumés jour et nuit.\n• Point commun : un processeur, de la mémoire, un système d'exploitation et des programmes.\n\nCONCLUSION\nMalgré leurs formes différentes, tous ces appareils reposent sur les mêmes principes. On choisit selon ses besoins, son budget et son usage.\n\nQUESTION POUR LA CLASSE\nUn distributeur de billets est-il un ordinateur ? Justifie ta réponse."
+  },
+  {
+    "label": "L'histoire de l'informatique : des premiers ordinateurs à aujourd'hui",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "1",
+    "expo": "INTRODUCTION\nL'informatique a à peine plus de soixante-dix ans, mais elle a transformé nos vies plus vite que presque n'importe quelle autre technologie.\n\nDÉVELOPPEMENT\n• 1940-1950 : les premiers ordinateurs, comme l'ENIAC (1946), occupent une salle entière, pèsent plusieurs tonnes et utilisent des tubes à vide.\n• 1947 : invention du transistor, qui rend les machines plus petites et plus fiables.\n• 1971 : le premier microprocesseur (Intel 4004) tient sur une seule puce.\n• Années 1980 : arrivée des ordinateurs personnels (IBM PC, Apple Macintosh) et des interfaces graphiques.\n• Années 1990 : naissance du World Wide Web (Tim Berners-Lee, 1989-1991) et démocratisation d'Internet.\n• Depuis 2000 : smartphones, réseaux sociaux, cloud et, aujourd'hui, intelligence artificielle.\n\nCONCLUSION\nEn quelques décennies, les machines sont passées de la taille d'une pièce à celle d'une poche, tout en devenant des millions de fois plus puissantes.\n\nQUESTION POUR LA CLASSE\nSelon toi, quelle sera la prochaine grande évolution de l'informatique ?"
+  },
+  {
+    "label": "Internet et le Web : quelle différence ?",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "2",
+    "expo": "INTRODUCTION\nOn dit souvent « aller sur Internet » pour parler de consulter un site, mais Internet et le Web ne sont pas la même chose.\n\nDÉVELOPPEMENT\n• Internet est un immense réseau mondial qui relie des millions d'ordinateurs et d'appareils entre eux, grâce à des câbles, des satellites et des antennes.\n• Le Web (World Wide Web) est un service qui fonctionne sur Internet : un ensemble de pages reliées par des liens hypertextes et consultées avec un navigateur.\n• Internet permet aussi d'autres services : messagerie électronique, jeux en ligne, visioconférence, transfert de fichiers.\n• Chaque page web possède une adresse unique appelée URL (exemple : https://www.exemple.com).\n• Le Web a été inventé en 1989 par Tim Berners-Lee, alors qu'Internet existait déjà depuis les années 1970.\n\nCONCLUSION\nInternet est la route, le Web est l'un des véhicules qui l'emprunte. Distinguer les deux aide à mieux comprendre le monde numérique.\n\nQUESTION POUR LA CLASSE\nPeut-on envoyer un e-mail sans utiliser le Web ? Pourquoi ?"
+  },
+  {
+    "label": "Les navigateurs et les moteurs de recherche",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "2",
+    "expo": "INTRODUCTION\nPour trouver une information en ligne, nous utilisons presque tous les jours deux outils que l'on confond souvent : le navigateur et le moteur de recherche.\n\nDÉVELOPPEMENT\n• Le navigateur est un logiciel qui affiche les pages web : Chrome, Firefox, Edge, Safari.\n• Le moteur de recherche est un site qui référence des milliards de pages et propose une liste de résultats : Google, Bing, Qwant, DuckDuckGo.\n• Pour bien chercher : choisir des mots-clés précis, utiliser des guillemets pour une expression exacte, filtrer par date ou par type (images, actualités).\n• Les premiers résultats peuvent être des publicités, signalées par la mention « annonce ».\n• Il faut vérifier les sources : qui est l'auteur ? Quelle est la date ? Les mêmes informations se retrouvent-elles ailleurs ?\n\nCONCLUSION\nSavoir chercher et vérifier l'information est une compétence essentielle : tout ce qui est en ligne n'est pas forcément vrai.\n\nQUESTION POUR LA CLASSE\nComment peux-tu savoir si un site est fiable ?"
+  },
+  {
+    "label": "Le courrier électronique",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "2",
+    "expo": "INTRODUCTION\nLe courrier électronique, ou e-mail, apparu dès 1971, reste l'un des services les plus utilisés d'Internet pour communiquer rapidement et gratuitement.\n\nDÉVELOPPEMENT\n• Une adresse e-mail se compose d'un nom, du symbole @ (arobase) et du nom du fournisseur : prenom.nom@exemple.com.\n• Un message comporte un destinataire, un objet clair, un corps de texte et éventuellement des pièces jointes.\n• Les champs Cc (copie) et Cci (copie cachée) permettent d'envoyer le même message à plusieurs personnes.\n• Les règles de politesse : formule d'appel, texte clair et correct, formule de politesse, signature.\n• Attention au spam et au phishing : ne jamais ouvrir une pièce jointe suspecte ni cliquer sur un lien venant d'un expéditeur inconnu.\n\nCONCLUSION\nBien utilisé, l'e-mail est un outil efficace et professionnel ; il demande cependant de la politesse et de la vigilance.\n\nQUESTION POUR LA CLASSE\nQuelle est la différence entre Cc et Cci ?"
+  },
+  {
+    "label": "Les réseaux sociaux : usages et bonnes pratiques",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "2",
+    "expo": "INTRODUCTION\nInstagram, TikTok, Snapchat, WhatsApp : les réseaux sociaux font partie du quotidien des adolescents, avec des avantages et des risques.\n\nDÉVELOPPEMENT\n• Ils permettent de rester en contact, de partager des photos, de s'informer et de découvrir des passions.\n• Tout ce qui est publié laisse une trace : on parle d'identité numérique ou d'e-réputation.\n• Bonnes pratiques : régler son compte en mode privé, n'accepter que des personnes connues, réfléchir avant de publier.\n• Le droit à l'image doit être respecté : on ne publie pas la photo de quelqu'un sans son accord.\n• Les réseaux sont conçus pour retenir l'attention : limiter son temps d'écran protège le sommeil et la concentration.\n• La plupart des plateformes fixent un âge minimum d'inscription (souvent 13 ans).\n\nCONCLUSION\nLes réseaux sociaux sont utiles s'ils sont utilisés avec responsabilité, en respectant les autres et en protégeant sa vie privée.\n\nQUESTION POUR LA CLASSE\nAccepterais-tu que ton futur employeur voie tout ce que tu as publié ?"
+  },
+  {
+    "label": "La sécurité sur Internet : mots de passe et arnaques",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "2",
+    "expo": "INTRODUCTION\nChaque jour, des milliers de comptes sont piratés. Heureusement, quelques réflexes simples permettent de se protéger efficacement.\n\nDÉVELOPPEMENT\n• Un bon mot de passe est long (12 caractères ou plus) et mélange majuscules, minuscules, chiffres et symboles.\n• On utilise un mot de passe différent pour chaque compte et on ne le partage avec personne.\n• Un gestionnaire de mots de passe peut les retenir à notre place ; la double authentification ajoute une protection (code envoyé par SMS ou application).\n• Le phishing (hameçonnage) imite un message de banque ou de livraison pour voler des informations. Signes : fautes, ton urgent, lien étrange.\n• Autres menaces : virus, faux concours, faux sites de vente.\n• Bons réflexes : installer un antivirus et mettre à jour ses logiciels.\n\nCONCLUSION\nLa sécurité repose surtout sur nos comportements : prudence, méfiance et bons mots de passe valent mieux que n'importe quel logiciel.\n\nQUESTION POUR LA CLASSE\nPourquoi « 123456 » est-il l'un des pires mots de passe possibles ?"
+  },
+  {
+    "label": "Le cyberharcèlement et la protection des données personnelles",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "2",
+    "expo": "INTRODUCTION\nLe cyberharcèlement est une forme de harcèlement qui utilise les outils numériques. Il peut toucher n'importe qui et laisser des blessures profondes.\n\nDÉVELOPPEMENT\n• Il prend plusieurs formes : insultes, moqueries, rumeurs, photos humiliantes, faux profils, exclusion de groupes.\n• Il est particulièrement grave car il peut se produire à toute heure, être vu par beaucoup de monde et laisser des traces durables.\n• Dans la plupart des pays, le harcèlement en ligne est puni par la loi.\n• Si on est victime : ne pas répondre, faire des captures d'écran, bloquer et signaler le compte, en parler à un adulte de confiance.\n• Si on est témoin : ne pas relayer, soutenir la victime, alerter un adulte.\n• Pour se protéger, il faut garder ses données personnelles (adresse, téléphone, photos) pour soi.\n\nCONCLUSION\nDerrière chaque écran il y a une personne réelle. Le respect et la solidarité en ligne sont aussi importants que dans la cour de récréation.\n\nQUESTION POUR LA CLASSE\nSi tu vois un camarade moqué en ligne, quelle serait ta réaction ?"
+  },
+  {
+    "label": "Le traitement de texte",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "3",
+    "expo": "INTRODUCTION\nRédiger un devoir, une lettre ou un rapport : le traitement de texte, comme Microsoft Word ou LibreOffice Writer, est l'outil de base pour produire des documents.\n\nDÉVELOPPEMENT\n• Saisie du texte : respecter l'orthographe et utiliser le correcteur automatique sans lui faire une confiance aveugle.\n• Mise en forme des caractères : police, taille, gras, italique, souligné, couleur.\n• Mise en forme des paragraphes : alignement, interligne, retrait, listes à puces ou numérotées.\n• Insertion d'éléments : images, tableaux, formes, en-têtes et pieds de page, numéros de page.\n• Les styles (Titre 1, Titre 2) structurent le document et permettent de créer automatiquement une table des matières.\n• Bonnes habitudes : enregistrer régulièrement, choisir un nom de fichier explicite, exporter en PDF pour partager.\n\nCONCLUSION\nUn document bien présenté est plus lisible et plus professionnel. Maîtriser le traitement de texte est utile pour toute la scolarité.\n\nQUESTION POUR LA CLASSE\nPourquoi vaut-il mieux utiliser les styles que changer la taille de chaque titre à la main ?"
+  },
+  {
+    "label": "Le tableur",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "3",
+    "expo": "INTRODUCTION\nUn tableur, comme Microsoft Excel ou LibreOffice Calc, est un logiciel qui permet d'organiser des données dans un tableau et de faire des calculs automatiquement.\n\nDÉVELOPPEMENT\n• Une feuille de calcul est composée de colonnes (A, B, C...) et de lignes (1, 2, 3...). L'intersection s'appelle une cellule, repérée par exemple par B3.\n• Une cellule peut contenir du texte, un nombre, une date ou une formule commençant par le signe =.\n• Exemples de formules : =A1+B1 ; =SOMME(B2:B10) ; =MOYENNE(C2:C20).\n• La recopie vers le bas permet d'appliquer la même formule à toutes les lignes.\n• Les données peuvent être triées, filtrées et représentées en graphiques (histogramme, secteurs, courbes).\n• Utilisations : notes de classe, budget, statistiques, emploi du temps.\n\nCONCLUSION\nLe tableur fait gagner du temps et évite les erreurs de calcul : il suffit de modifier une valeur pour que tous les résultats se mettent à jour.\n\nQUESTION POUR LA CLASSE\nQuel graphique choisirais-tu pour montrer la répartition des élèves selon leur sport préféré ?"
+  },
+  {
+    "label": "Le logiciel de présentation",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "3",
+    "expo": "INTRODUCTION\nPour faire un exposé, un logiciel de présentation comme Microsoft PowerPoint, Google Slides ou LibreOffice Impress aide à illustrer ce que l'on dit à l'oral.\n\nDÉVELOPPEMENT\n• Une présentation est composée de diapositives (slides) qui défilent pendant la prise de parole.\n• Chaque diapositive doit être claire : un titre, peu de texte, des mots-clés plutôt que des phrases entières.\n• Règles de lisibilité : police assez grande (au moins 24 points), bon contraste entre le texte et le fond, deux ou trois couleurs maximum.\n• On insère des images, schémas, vidéos et graphiques, en respectant le droit d'auteur et en citant ses sources.\n• Les transitions et animations doivent rester sobres.\n• Il faut s'entraîner : regarder le public et ne pas lire ses diapositives.\n\nCONCLUSION\nLa présentation est un support, pas le discours lui-même. Elle doit aider le public à comprendre et à retenir.\n\nQUESTION POUR LA CLASSE\nPourquoi est-il déconseillé de mettre tout son texte sur les diapositives ?"
+  },
+  {
+    "label": "Les formats de fichiers : texte, image, son et vidéo",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "3",
+    "expo": "INTRODUCTION\nChaque fichier a une extension (les lettres après le point) qui indique son format et le programme capable de l'ouvrir.\n\nDÉVELOPPEMENT\n• Texte : .txt (texte brut), .docx (Word), .odt (LibreOffice), .pdf (document difficilement modifiable).\n• Image : .jpg (photos, compressé), .png (gère la transparence), .gif (animations), .svg (image vectorielle).\n• Son : .mp3 (compressé), .wav (non compressé, qualité maximale).\n• Vidéo : .mp4, .avi, .mov.\n• Compression : .zip et .rar regroupent plusieurs fichiers et réduisent leur poids.\n• La compression diminue la taille d'un fichier, parfois au détriment de la qualité.\n\nCONCLUSION\nChoisir le bon format permet de trouver un équilibre entre qualité et poids du fichier, et assure que le destinataire pourra l'ouvrir.\n\nQUESTION POUR LA CLASSE\nQuel format choisirais-tu pour envoyer un devoir par e-mail en étant sûr qu'il ne sera pas modifié ?"
+  },
+  {
+    "label": "La retouche d'images numériques",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "3",
+    "expo": "INTRODUCTION\nRecadrer une photo, éclaircir une image ou créer une affiche : la retouche d'images numériques est accessible à tous grâce à des logiciels comme GIMP, Paint.NET, Photoshop ou Canva.\n\nDÉVELOPPEMENT\n• Une image numérique est composée de pixels, de minuscules carrés de couleur : plus il y en a, plus l'image est détaillée (résolution).\n• Opérations de base : recadrer, redimensionner, faire pivoter, ajuster la luminosité, le contraste et la saturation.\n• Les calques permettent de superposer plusieurs éléments (image, texte, formes) sans les mélanger.\n• On peut aussi supprimer un fond, corriger des défauts, ajouter du texte ou des filtres.\n• Éthique : une image retouchée peut tromper (montages, fausses informations). Il faut respecter le droit à l'image des personnes.\n• Toujours conserver l'original et enregistrer la version modifiée sous un autre nom.\n\nCONCLUSION\nLa retouche est un outil créatif puissant. Elle demande aussi de l'esprit critique, car une image peut être manipulée.\n\nQUESTION POUR LA CLASSE\nComment peut-on repérer qu'une photo a été truquée ?"
+  },
+  {
+    "label": "Initiation à la création d'une page web (HTML)",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "3",
+    "expo": "INTRODUCTION\nToutes les pages web que nous visitons sont écrites en HTML (HyperText Markup Language), un langage de description qui indique au navigateur comment afficher le contenu.\n\nDÉVELOPPEMENT\n• Le HTML utilise des balises, souvent par paires : <p>Texte</p> pour un paragraphe, <h1>Titre</h1> pour un titre.\n• Structure minimale : <html>, <head> (informations sur la page) et <body> (contenu visible).\n• Balises utiles : <img> pour une image, <a> pour un lien, <ul> et <li> pour une liste.\n• Le fichier s'écrit dans un simple éditeur de texte (Bloc-notes), s'enregistre avec l'extension .html et s'ouvre dans le navigateur.\n• Le HTML décrit le contenu ; le CSS permet de gérer l'apparence (couleurs, mise en page).\n• Le HTML n'est pas un langage de programmation : il ne fait pas de calculs, il structure le contenu.\n\nCONCLUSION\nÉcrire quelques lignes de HTML permet de comprendre comment fonctionne le Web et de créer sa première page personnelle.\n\nQUESTION POUR LA CLASSE\nQuelle balise utiliserais-tu pour ajouter un lien vers un autre site ?"
+  },
+  {
+    "label": "La notion d'algorithme dans la vie quotidienne",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "4",
+    "expo": "INTRODUCTION\nUn algorithme est une suite d'instructions précises, dans un ordre logique, pour réaliser une tâche ou résoudre un problème. On en utilise tous les jours sans le savoir.\n\nDÉVELOPPEMENT\n• Exemples du quotidien : une recette de cuisine, le mode d'emploi d'un jouet, l'itinéraire pour aller au collège.\n• Un algorithme doit être clair (sans ambiguïté), fini (il se termine) et ordonné.\n• Il peut se représenter par du texte, une liste d'étapes ou un organigramme (rectangle pour une action, losange pour une question).\n• Exemple : préparer des pâtes (faire bouillir l'eau, ajouter les pâtes, attendre 10 minutes, égoutter).\n• Un ordinateur exécute des algorithmes écrits dans un langage de programmation.\n• Si une instruction est fausse ou oubliée, le résultat est faux : c'est un bogue (bug).\n\nCONCLUSION\nL'algorithmique est la base de toute la programmation. Apprendre à décomposer un problème est une compétence utile bien au-delà de l'informatique.\n\nQUESTION POUR LA CLASSE\nÉcris l'algorithme pour se brosser les dents en quatre étapes."
+  },
+  {
+    "label": "Microsoft Excel : formules et fonctions de base (SOMME, MOYENNE, SI)",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "4",
+    "expo": "INTRODUCTION\nExcel permet de calculer à notre place. Pour cela, il faut savoir écrire des formules, c'est-à-dire des instructions qui commencent toujours par le signe =.\n\nDÉVELOPPEMENT\n• Opérations simples : =A1+B1 (addition), =A1-B1, =A1*B1 (multiplication), =A1/B1 (division).\n• Fonctions de base : =SOMME(A1:A10) additionne une plage de cellules ; =MOYENNE(A1:A10) calcule la moyenne ; =MIN() et =MAX() donnent la plus petite et la plus grande valeur.\n• La fonction =SI(B2>=10;\"Admis\";\"Refusé\") affiche un résultat différent selon une condition.\n• Références relatives (A1) et absolues ($A$1) : une référence absolue ne bouge pas quand on recopie la formule.\n• Exemple concret : un tableau de notes avec la moyenne de chaque élève et la mention « admis » ou « refusé ».\n• Erreurs courantes : #DIV/0! (division par zéro), #NOM? (fonction mal écrite).\n\nCONCLUSION\nMaîtriser quelques formules suffit pour automatiser beaucoup de calculs : on modifie une valeur et tous les résultats se mettent à jour.\n\nQUESTION POUR LA CLASSE\nQuelle formule donnerait la moyenne des cellules B2 à B25 ?"
+  },
+  {
+    "label": "Les variables et les boucles",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "4",
+    "expo": "INTRODUCTION\nDans un programme, deux notions reviennent tout le temps : les variables, qui mémorisent des informations, et les boucles, qui répètent des actions.\n\nDÉVELOPPEMENT\n• Une variable est une boîte portant un nom, dans laquelle on range une valeur (nombre, texte) qui peut changer : score = 0, puis score = score + 1.\n• Elle possède un nom, un type (nombre, texte...) et une valeur.\n• Une boucle répète des instructions : « répéter 4 fois : avancer, tourner à droite » dessine un carré.\n• Boucle avec compteur (pour i de 1 à 10) : on connaît le nombre de répétitions. Boucle conditionnelle (tant que...) : on répète jusqu'à ce qu'une condition change.\n• Sans boucle, il faudrait écrire 100 fois la même ligne pour répéter 100 fois une action.\n• Attention à la boucle infinie, qui ne s'arrête jamais.\n\nCONCLUSION\nVariables et boucles permettent d'écrire des programmes courts, souples et puissants : ce sont les fondations de la programmation.\n\nQUESTION POUR LA CLASSE\nQuelle boucle utiliserais-tu pour afficher la table de multiplication par 7 ?"
+  },
+  {
+    "label": "Les conditions : si... alors... sinon",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "4",
+    "expo": "INTRODUCTION\nDans la vie, nous prenons sans cesse des décisions : s'il pleut, je prends un parapluie. Un programme fait de même grâce aux conditions.\n\nDÉVELOPPEMENT\n• Structure de base : SI (condition) ALORS (action) SINON (autre action).\n• Une condition est une question dont la réponse est vraie ou fausse : âge ≥ 18, mot de passe = « bonjour ».\n• Opérateurs de comparaison : égal, différent, plus petit, plus grand. Opérateurs logiques : ET (les deux conditions), OU (l'une des deux), NON (le contraire).\n• Exemple : SI température > 30 ALORS afficher « Il fait chaud » SINON afficher « Température agréable ».\n• On peut enchaîner plusieurs conditions (SINON SI) pour traiter plusieurs cas.\n• Applications : feux tricolores, jeux vidéo, distributeur automatique, thermostat.\n\nCONCLUSION\nLes conditions donnent à un programme la capacité de s'adapter à une situation et de réagir différemment selon les cas.\n\nQUESTION POUR LA CLASSE\nÉcris une condition qui affiche « Majeur » ou « Mineur » selon l'âge."
+  },
+  {
+    "label": "Les robots et leur programmation",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "4",
+    "expo": "INTRODUCTION\nUn robot est une machine capable d'exécuter des tâches de façon automatique grâce à un programme. On en trouve dans les usines, les hôpitaux, les maisons et même sur Mars.\n\nDÉVELOPPEMENT\n• Un robot est composé de capteurs (qui perçoivent : distance, lumière, contact), d'un « cerveau » (microcontrôleur ou ordinateur) et d'actionneurs (moteurs, bras, roues).\n• Son fonctionnement suit un cycle : percevoir, décider, agir.\n• Types de robots : industriels (bras de soudure), aspirateurs, drones, robots médicaux, robots explorateurs comme les rovers martiens.\n• On les programme avec des blocs ou du code : avancer, tourner, s'arrêter si un obstacle est détecté.\n• Exemples de robots éducatifs : mBot, LEGO Mindstorms, Thymio, cartes Arduino.\n• Questions éthiques : remplacement de certains emplois, sécurité, responsabilité en cas d'erreur.\n\nCONCLUSION\nLes robots combinent mécanique, électronique et informatique. Ils nous aident dans les tâches dangereuses ou répétitives, mais restent des outils guidés par des humains.\n\nQUESTION POUR LA CLASSE\nQuels capteurs faudrait-il à un robot pour éviter les obstacles ?"
+  },
+  {
+    "label": "Microsoft PowerPoint : animations, transitions et diaporama",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "4",
+    "expo": "INTRODUCTION\nUne présentation PowerPoint peut devenir plus vivante grâce aux transitions et aux animations, à condition de les utiliser avec modération.\n\nDÉVELOPPEMENT\n• Une transition est l'effet visuel qui accompagne le passage d'une diapositive à la suivante (fondu, balayage, poussée...).\n• Une animation applique un effet à un objet (texte, image, forme) : entrée, accentuation, sortie, trajectoire.\n• Le volet Animation permet de gérer l'ordre et le déclenchement : au clic, avec la précédente, après la précédente.\n• Le mode Diaporama (touche F5) lance la présentation ; Maj+F5 la démarre à partir de la diapositive affichée.\n• Bonnes pratiques : même transition pour toutes les diapositives, animations discrètes, pas de sons envahissants.\n• On peut ajouter des notes pour l'orateur, utiliser le mode présentateur et exporter la présentation en PDF.\n\nCONCLUSION\nBien dosés, les effets guident l'attention du public ; trop nombreux, ils distraient et nuisent au message.\n\nQUESTION POUR LA CLASSE\nPourquoi vaut-il mieux éviter d'animer chaque mot d'une diapositive ?"
+  },
+  {
+    "label": "Les énergies renouvelables et la technologie",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "5",
+    "expo": "INTRODUCTION\nPétrole, charbon et gaz s'épuisent et polluent. Les énergies renouvelables, produites à partir de ressources naturelles inépuisables, sont une solution d'avenir.\n\nDÉVELOPPEMENT\n• L'énergie solaire : les panneaux photovoltaïques transforment la lumière en électricité ; les capteurs thermiques chauffent de l'eau.\n• L'énergie éolienne : le vent fait tourner les pales d'une éolienne reliée à un générateur.\n• L'énergie hydraulique : l'eau en mouvement (barrages, rivières) entraîne des turbines.\n• La biomasse (déchets organiques, bois) et la géothermie (chaleur du sol) complètent ces sources.\n• La technologie intervient partout : capteurs, logiciels de pilotage du réseau électrique, batteries de stockage.\n• Avantages : peu de gaz à effet de serre, ressources gratuites. Limites : dépendance à la météo, coût d'installation, stockage.\n\nCONCLUSION\nLes énergies renouvelables, aidées par la technologie, sont essentielles pour limiter le réchauffement climatique et préparer l'avenir.\n\nQUESTION POUR LA CLASSE\nQuelle énergie renouvelable serait la mieux adaptée à ta région ? Pourquoi ?"
+  },
+  {
+    "label": "Les objets connectés et la domotique",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "5",
+    "expo": "INTRODUCTION\nAmpoules, thermostats, montres, enceintes : de plus en plus d'objets du quotidien sont reliés à Internet. C'est ce qu'on appelle l'Internet des objets (IoT).\n\nDÉVELOPPEMENT\n• Un objet connecté possède des capteurs, un petit processeur et une connexion (Wi-Fi, Bluetooth) pour échanger des données.\n• La domotique regroupe les technologies qui automatisent la maison : éclairage, chauffage, volets, alarme, serrures.\n• On les commande par smartphone, assistant vocal ou scénarios automatiques.\n• Exemples : montre qui mesure le rythme cardiaque, thermostat qui s'adapte à la présence, caméra de surveillance.\n• Avantages : confort, économies d'énergie, sécurité, aide aux personnes âgées.\n• Risques : collecte de données personnelles, piratage, dépendance, consommation d'énergie.\n\nCONCLUSION\nLes objets connectés rendent la vie plus pratique, mais demandent de rester vigilant sur la sécurité et la vie privée.\n\nQUESTION POUR LA CLASSE\nAccepterais-tu une enceinte qui écoute en permanence dans ta chambre ?"
+  },
+  {
+    "label": "Le smartphone : fonctionnement et usages",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "5",
+    "expo": "INTRODUCTION\nLe smartphone, ou téléphone intelligent, est un véritable ordinateur de poche : il téléphone, photographie, guide, divertit et connecte.\n\nDÉVELOPPEMENT\n• Matériel : processeur, mémoire, écran tactile, batterie, appareil photo, micro, haut-parleur.\n• Capteurs : GPS, accéléromètre, gyroscope, boussole, capteur de luminosité, lecteur d'empreinte digitale.\n• Système d'exploitation : Android (Google) ou iOS (Apple), qui gère les applications installées depuis une boutique officielle.\n• Connectivité : réseau mobile (3G, 4G, 5G), Wi-Fi, Bluetooth, NFC.\n• Usages : communication, photo, cartes, paiement, apprentissage, jeux.\n• Bonnes pratiques : verrouiller l'appareil, faire les mises à jour, limiter les autorisations des applications, éviter l'usage excessif.\n\nCONCLUSION\nLe smartphone a changé notre manière de communiquer et de nous informer. Bien l'utiliser, c'est profiter de ses avantages tout en maîtrisant ses dangers.\n\nQUESTION POUR LA CLASSE\nCombien de temps passes-tu sur ton téléphone chaque jour ? Est-ce trop ?"
+  },
+  {
+    "label": "L'imprimante 3D",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "5",
+    "expo": "INTRODUCTION\nImprimer un objet en volume, couche par couche : c'est le principe de l'imprimante 3D, qui fabrique des pièces à partir d'un modèle numérique.\n\nDÉVELOPPEMENT\n• Étapes : 1) concevoir un modèle 3D sur ordinateur (Tinkercad, Blender, FreeCAD) ; 2) le découper en couches avec un logiciel appelé slicer ; 3) l'envoyer à l'imprimante.\n• Technique la plus courante : un fil de plastique (PLA ou ABS) est chauffé, fondu et déposé couche après couche par une buse.\n• Cette fabrication est dite additive, car on ajoute de la matière au lieu d'en retirer comme dans l'usinage.\n• Applications : prototypes, pièces de rechange, prothèses, objets pédagogiques, architecture, médecine.\n• Avantages : fabrication sur mesure, peu de déchets, rapidité de prototypage.\n• Limites : lenteur, matériaux limités, qualité variable, consommation d'énergie.\n\nCONCLUSION\nL'imprimante 3D démocratise la fabrication : chacun peut imaginer, concevoir et produire un objet sur mesure.\n\nQUESTION POUR LA CLASSE\nQuel objet utile pour la classe pourrait-on imprimer en 3D ?"
+  },
+  {
+    "label": "Les métiers du numérique",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "5",
+    "expo": "INTRODUCTION\nLe numérique recrute dans tous les secteurs. Beaucoup de métiers de demain n'existent pas encore, mais plusieurs sont déjà très recherchés.\n\nDÉVELOPPEMENT\n• Développeur : écrit les programmes, applications et sites web.\n• Administrateur système et réseau : installe et surveille les ordinateurs et les réseaux.\n• Spécialiste en cybersécurité : protège les systèmes contre les attaques.\n• Data analyst ou data scientist : analyse de grandes quantités de données.\n• Autres métiers : designer UX/UI, graphiste, community manager, technicien de maintenance, ingénieur en intelligence artificielle.\n• Qualités utiles : curiosité, logique, esprit d'équipe, envie d'apprendre en continu. Les formations vont du CAP ou BTS aux écoles d'ingénieurs et à l'université.\n\nCONCLUSION\nLes métiers du numérique offrent de nombreux débouchés et peuvent plaire à des profils variés, scientifiques comme créatifs.\n\nQUESTION POUR LA CLASSE\nQuel métier du numérique t'attire le plus, et pourquoi ?"
+  },
+  {
+    "label": "L'impact du numérique sur l'environnement",
+    "classeTypeId": "cmtxcj6i20001xodx9mj7dvm6",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "5",
+    "expo": "INTRODUCTION\nOn imagine souvent le numérique comme « virtuel » et propre. Pourtant, il consomme de l'énergie et des ressources, et produit des déchets.\n\nDÉVELOPPEMENT\n• La fabrication des appareils (smartphones, ordinateurs) demande des métaux et des terres rares et représente la plus grande part de leur empreinte carbone.\n• Les centres de données (data centers) qui hébergent nos fichiers, vidéos et sites consomment beaucoup d'électricité et d'eau pour se refroidir.\n• Les déchets électroniques augmentent et contiennent des substances polluantes ; seule une partie est recyclée.\n• Le streaming vidéo, les envois de gros fichiers et le stockage inutile ont un coût énergétique.\n• Gestes utiles : garder ses appareils longtemps, les réparer, acheter reconditionné, recycler, supprimer les fichiers inutiles, réduire la qualité vidéo.\n• Le numérique peut aussi aider l'environnement : suivi du climat, optimisation de la consommation d'énergie.\n\nCONCLUSION\nUn numérique plus sobre est possible : chaque geste compte, de la durée de vie des appareils à la manière d'utiliser Internet.\n\nQUESTION POUR LA CLASSE\nCombien de temps gardes-tu ton téléphone avant d'en changer ?"
+  },
+  {
+    "label": "L'architecture d'un ordinateur : processeur, RAM et carte mère",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "1",
+    "expo": "INTRODUCTION\nDerrière l'écran, un ordinateur est un assemblage organisé de composants. Comprendre son architecture, c'est comprendre comment une machine transforme des données en résultats.\n\nDÉVELOPPEMENT\n• Modèle de von Neumann (1945) : une unité de commande, une unité arithmétique et logique (UAL), une mémoire et des entrées/sorties. Programmes et données sont stockés dans la même mémoire.\n• Le processeur (CPU) exécute en boucle le cycle : chercher l'instruction, la décoder, l'exécuter. Ses caractéristiques : fréquence (GHz), nombre de cœurs, mémoire cache, jeu d'instructions (x86, ARM).\n• Hiérarchie mémoire : registres, cache (très rapide, petit), RAM (rapide, volatile), SSD/HDD (lent, permanent). Plus on est proche du processeur, plus c'est rapide et coûteux.\n• La carte mère relie les composants par des bus (chemins de données) et un chipset qui coordonne les échanges.\n• Le GPU (processeur graphique) calcule en parallèle des milliers d'opérations : indispensable pour l'image, les jeux et l'intelligence artificielle.\n• Les performances dépendent de l'équilibre global : un processeur rapide est ralenti par peu de RAM ou un disque lent (goulot d'étranglement).\n\nCONCLUSION\nL'architecture d'un ordinateur repose sur un principe stable depuis plus de 75 ans, mais ses composants ne cessent de se perfectionner. Savoir lire une fiche technique permet de choisir un matériel adapté à ses besoins.\n\nQUESTION POUR LA CLASSE\nPourquoi ajouter de la RAM peut-il accélérer un ordinateur lent, alors que le processeur reste le même ?"
+  },
+  {
+    "label": "Le système binaire et la représentation de l'information",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "1",
+    "expo": "INTRODUCTION\nUn ordinateur ne comprend que deux états : le courant passe ou ne passe pas. Toute l'information, du texte à la vidéo, est donc représentée avec des 0 et des 1.\n\nDÉVELOPPEMENT\n• Un bit est un chiffre binaire (0 ou 1). Un octet regroupe 8 bits et permet 2^8 = 256 valeurs.\n• Conversion binaire/décimal : 1101 en binaire vaut 1x8 + 1x4 + 0x2 + 1x1 = 13. Dans l'autre sens, on divise par 2 successivement et on lit les restes.\n• Le système hexadécimal (base 16, chiffres 0 à F) condense le binaire : un octet s'écrit avec 2 symboles (255 = FF). Il est utilisé pour les couleurs (#FF0000 = rouge) et les adresses.\n• Texte : chaque caractère possède un code (ASCII sur 7 bits, Unicode/UTF-8 pour tous les alphabets et les émojis).\n• Image : une grille de pixels, chacun codé en RVB (rouge, vert, bleu) sur 3 octets en couleurs réelles.\n• Son : on mesure l'amplitude du signal des milliers de fois par seconde (échantillonnage, par exemple 44 100 Hz pour un CD).\n• Unités : 1 Ko = 1 000 octets, 1 Mo = 1 000 Ko, etc. (à ne pas confondre avec les Kio, Mio, base 1 024).\n\nCONCLUSION\nLe binaire est le langage universel des machines. Comprendre le codage de l'information explique les notions de poids de fichier, de qualité et de compression.\n\nQUESTION POUR LA CLASSE\nCombien de couleurs différentes peut-on coder avec 3 octets par pixel ?"
+  },
+  {
+    "label": "Les systèmes d'exploitation : Windows, Linux et macOS",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "1",
+    "expo": "INTRODUCTION\nWindows, Linux, macOS : le système d'exploitation est la couche logicielle qui rend un ordinateur utilisable. Choisir un système, c'est choisir un écosystème, des usages et un modèle économique.\n\nDÉVELOPPEMENT\n• Rôle du noyau (kernel) : gérer les processus (programmes en cours), la mémoire, les fichiers et les pilotes de périphériques, en isolant les programmes les uns des autres.\n• Windows (Microsoft) : très répandu sur PC, large compatibilité logicielle et matérielle, système de fichiers NTFS, code propriétaire.\n• macOS (Apple) : dérivé d'Unix, intégré au matériel Apple, apprécié pour la création et la stabilité.\n• Linux : noyau libre créé par Linus Torvalds en 1991. Il existe sous forme de distributions (Ubuntu, Debian, Fedora). Il domine les serveurs, les supercalculateurs et sert de base à Android.\n• Logiciel libre et logiciel propriétaire : le code libre peut être étudié, modifié et redistribué (licence GPL, par exemple).\n• La ligne de commande (terminal, PowerShell) permet des actions puissantes et automatisables, par exemple : ls, cd, mkdir sous Linux.\n• Critères de choix : usage, compatibilité, coût, sécurité, facilité de prise en main.\n\nCONCLUSION\nIl n'existe pas de système meilleur que les autres : chacun répond à des besoins différents. Connaître leur fonctionnement permet de s'adapter à n'importe lequel.\n\nQUESTION POUR LA CLASSE\nPourquoi la plupart des serveurs web utilisent-ils Linux plutôt que Windows ?"
+  },
+  {
+    "label": "La virtualisation et les machines virtuelles",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "1",
+    "expo": "INTRODUCTION\nFaire fonctionner plusieurs ordinateurs « virtuels » sur une seule machine physique : c'est la promesse de la virtualisation, une technologie à la base de l'informatique moderne.\n\nDÉVELOPPEMENT\n• Une machine virtuelle (VM) est un ordinateur simulé par logiciel, avec son propre système d'exploitation, son processeur, sa mémoire et son disque virtuels.\n• L'hyperviseur partage les ressources physiques entre les VM. Type 1 (directement sur le matériel) : VMware ESXi, Hyper-V, KVM. Type 2 (installé sur un système existant) : VirtualBox, VMware Workstation.\n• Avantages : isolation (un plantage n'affecte pas les autres VM), tests sans risque, économie de matériel, sauvegarde facile par copie du disque virtuel.\n• Les conteneurs (Docker) sont une alternative plus légère : ils partagent le noyau de l'hôte au lieu de simuler un système complet.\n• Applications : serveurs mutualisés, cloud, laboratoires de cybersécurité, test de logiciels, anciens programmes sur systèmes récents.\n• Limites : perte de performance, besoin de beaucoup de RAM, complexité de gestion.\n\nCONCLUSION\nLa virtualisation a permis le développement du cloud en mutualisant les ressources. Elle offre aussi à chacun un moyen sûr d'expérimenter d'autres systèmes.\n\nQUESTION POUR LA CLASSE\nPourquoi un analyste en cybersécurité ouvre-t-il un fichier suspect dans une machine virtuelle ?"
+  },
+  {
+    "label": "Le cloud computing",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "1",
+    "expo": "INTRODUCTION\nStocker ses photos sur un service en ligne, travailler à plusieurs sur un même document : sans toujours le savoir, nous utilisons chaque jour le cloud computing.\n\nDÉVELOPPEMENT\n• Définition : accès à la demande, via Internet, à des ressources informatiques (serveurs, stockage, applications) hébergées dans des centres de données.\n• Trois modèles de services : IaaS (infrastructure : AWS EC2, Azure VM), PaaS (plateforme pour développer) et SaaS (logiciel prêt à l'emploi : Google Workspace, Microsoft 365, Netflix).\n• Trois types de cloud : public (partagé), privé (dédié à une organisation), hybride (mélange des deux).\n• Avantages : paiement à l'usage, élasticité (augmenter ou réduire les ressources en quelques minutes), accessibilité, sauvegardes, mises à jour automatiques.\n• Inconvénients : dépendance à la connexion Internet et au fournisseur, risques de sécurité et de confidentialité, questions de souveraineté (lieu de stockage des données).\n• Impact environnemental : les data centers consomment beaucoup d'énergie, ce qui pousse à un recours aux énergies renouvelables.\n\nCONCLUSION\nLe cloud transforme la manière de concevoir l'informatique, du particulier à la grande entreprise. Son usage demande de peser les bénéfices, les risques et les coûts.\n\nQUESTION POUR LA CLASSE\nQuelles données refuserais-tu de stocker dans un cloud public, et pourquoi ?"
+  },
+  {
+    "label": "L'évolution des microprocesseurs et la loi de Moore",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "1",
+    "expo": "INTRODUCTION\nEn 1965, Gordon Moore, futur cofondateur d'Intel, observe que le nombre de transistors d'une puce double à intervalle régulier. Cette observation, appelée loi de Moore, a guidé l'industrie pendant des décennies.\n\nDÉVELOPPEMENT\n• Un transistor est un minuscule interrupteur électronique, brique de base de tous les circuits. Un processeur en contient des milliards.\n• Quelques repères : Intel 4004 (1971) environ 2 300 transistors ; processeurs de bureau des années 2000 : des dizaines de millions ; puces actuelles haut de gamme : des dizaines de milliards.\n• Cette progression repose sur la miniaturisation : la finesse de gravure est passée de plusieurs micromètres à quelques nanomètres (1 nm = un milliardième de mètre).\n• Limites : à l'échelle de quelques atomes, apparaissent des effets quantiques, une forte chaleur et un coût de fabrication énorme.\n• Réponses de l'industrie : processeurs multicœurs, puces spécialisées (GPU, accélérateurs d'IA), architecture ARM économe, empilement 3D des puces.\n• Pistes pour l'avenir : informatique quantique, nouveaux matériaux, informatique neuromorphique.\n\nCONCLUSION\nLa loi de Moore n'est pas une loi physique mais une prédiction devenue objectif industriel. Elle ralentit aujourd'hui, ce qui oblige à inventer de nouvelles façons d'augmenter la puissance.\n\nQUESTION POUR LA CLASSE\nSi la miniaturisation atteint ses limites, comment continuer à améliorer les performances ?"
+  },
+  {
+    "label": "Le fonctionnement des réseaux : modèles OSI et TCP/IP",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "2",
+    "expo": "INTRODUCTION\nPour qu'un message envoyé depuis un téléphone à Antananarivo arrive sur un serveur à l'autre bout du monde, des règles communes sont nécessaires. Les modèles OSI et TCP/IP décrivent ces règles en couches.\n\nDÉVELOPPEMENT\n• Le modèle OSI comporte 7 couches : physique, liaison, réseau, transport, session, présentation, application. Chacune a un rôle précis et ne dialogue qu'avec ses voisines.\n• Le modèle TCP/IP, utilisé sur Internet, regroupe cela en 4 couches : accès réseau, Internet (IP), transport (TCP/UDP), application (HTTP, SMTP, DNS...).\n• Encapsulation : à l'émission, chaque couche ajoute son en-tête aux données ; à la réception, chaque couche le retire.\n• TCP : mode connecté, fiable (accusés de réception, réémission des paquets perdus), utilisé pour le web et les e-mails. UDP : plus rapide mais sans garantie, utilisé pour la voix, la vidéo en direct et les jeux.\n• Les données sont découpées en paquets qui peuvent emprunter des chemins différents et sont réassemblés à l'arrivée.\n• Équipements : commutateur (switch) relie les machines d'un réseau local (LAN), routeur relie des réseaux entre eux, point d'accès Wi-Fi diffuse le réseau sans fil.\n\nCONCLUSION\nLa conception en couches rend le réseau modulaire : on peut changer une technologie (fibre, Wi-Fi, 5G) sans refaire tout le reste. C'est ce qui a permis à Internet de grandir.\n\nQUESTION POUR LA CLASSE\nQuel protocole de transport choisirais-tu pour un appel vidéo, et pourquoi ?"
+  },
+  {
+    "label": "Adresse IP, DNS et protocoles de communication",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "2",
+    "expo": "INTRODUCTION\nPour dialoguer sur un réseau, chaque appareil doit être identifié. Les adresses IP et le système DNS jouent le rôle de numéros de téléphone et d'annuaire d'Internet.\n\nDÉVELOPPEMENT\n• Une adresse IPv4 est composée de 32 bits, écrits en 4 nombres de 0 à 255 (exemple : 192.168.1.10). Les adresses disponibles étant épuisées, IPv6 (128 bits) la remplace progressivement.\n• Adresse publique (visible sur Internet) et adresse privée (réseau local, par exemple 192.168.x.x). Le routeur fait le lien grâce à la traduction d'adresses (NAT).\n• Le masque de sous-réseau indique quelle partie de l'adresse désigne le réseau ; la passerelle est le routeur de sortie ; le DHCP attribue automatiquement les adresses.\n• Le DNS traduit un nom de domaine (exemple.com) en adresse IP : c'est l'annuaire d'Internet. Sans lui, il faudrait retenir des suites de chiffres.\n• Protocoles courants : HTTP/HTTPS (web, ports 80/443), SMTP/IMAP (e-mail), FTP (transfert de fichiers), SSH (accès sécurisé à distance).\n• Commandes utiles : ping (tester la connexion), ipconfig/ip a (voir sa configuration), nslookup (interroger le DNS), traceroute (voir le chemin des paquets).\n\nCONCLUSION\nAdresses, noms et protocoles sont la grammaire d'Internet. Les comprendre est indispensable pour diagnostiquer une panne ou sécuriser un réseau.\n\nQUESTION POUR LA CLASSE\nQue se passe-t-il, étape par étape, quand tu tapes une adresse de site dans ton navigateur ?"
+  },
+  {
+    "label": "La cybersécurité : menaces et moyens de protection",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "2",
+    "expo": "INTRODUCTION\nPiratage de comptes, vol de données, rançongiciels : la cybersécurité vise à protéger les systèmes et les informations contre les attaques, les pertes et les erreurs.\n\nDÉVELOPPEMENT\n• Trois objectifs (triade CIA) : confidentialité (seuls les autorisés accèdent aux données), intégrité (les données ne sont pas modifiées illégitimement) et disponibilité (le service reste accessible).\n• Menaces courantes : virus et vers, chevaux de Troie, rançongiciels (ransomware chiffrant les fichiers contre rançon), phishing, attaques par déni de service (DDoS), injections SQL.\n• L'ingénierie sociale exploite la psychologie plutôt que la technique : appel prétendument officiel, message urgent, fausse identité. L'humain est souvent le maillon faible.\n• Protections techniques : pare-feu, antivirus, mises à jour de sécurité, chiffrement, authentification multifacteur, sauvegardes.\n• Règle de sauvegarde 3-2-1 : 3 copies, sur 2 supports différents, dont 1 hors site.\n• Principe du moindre privilège : chaque utilisateur n'a que les droits nécessaires à sa tâche.\n• Bonnes pratiques : mots de passe uniques et longs, méfiance face aux pièces jointes, formation des utilisateurs, plan de réaction en cas d'incident.\n\nCONCLUSION\nLa sécurité totale n'existe pas : il s'agit de réduire les risques en combinant technique, organisation et vigilance humaine.\n\nQUESTION POUR LA CLASSE\nPourquoi l'ingénierie sociale est-elle souvent plus efficace qu'une attaque purement technique ?"
+  },
+  {
+    "label": "La cryptographie et le chiffrement des données",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "2",
+    "expo": "INTRODUCTION\nDe Jules César aux messageries d'aujourd'hui, l'humanité chiffre ses messages pour les protéger. La cryptographie est la science du secret, à la base de la sécurité sur Internet.\n\nDÉVELOPPEMENT\n• Principe : transformer un message clair en message chiffré avec un algorithme et une clé. Le chiffre de César (décalage de lettres) est simple mais cassable en quelques minutes.\n• Chiffrement symétrique (AES) : la même clé chiffre et déchiffre. Rapide, mais il faut transmettre la clé en sécurité.\n• Chiffrement asymétrique (RSA, courbes elliptiques) : une clé publique chiffre, une clé privée déchiffre. Ce principe résout le problème d'échange de clés.\n• Hachage (SHA-256) : fonction à sens unique qui produit une empreinte d'un fichier ou d'un mot de passe ; on stocke l'empreinte plutôt que le mot de passe, souvent avec un « sel » aléatoire.\n• Signature numérique et certificats : prouvent l'identité d'un site et l'intégrité des données. Le cadenas du navigateur signale une connexion HTTPS (protocole TLS).\n• Chiffrement de bout en bout (Signal, WhatsApp) : seuls l'expéditeur et le destinataire peuvent lire le message.\n• Perspective : les ordinateurs quantiques pourraient casser certains algorithmes actuels, d'où la recherche de cryptographie post-quantique.\n\nCONCLUSION\nLa cryptographie protège nos paiements, nos échanges et nos identités. Sa force repose sur la qualité des algorithmes publics et le secret des clés, pas sur le secret de la méthode.\n\nQUESTION POUR LA CLASSE\nPourquoi les sites ne devraient-ils jamais stocker les mots de passe en clair ?"
+  },
+  {
+    "label": "Les VPN et l'anonymat en ligne",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "2",
+    "expo": "INTRODUCTION\nUn VPN (Virtual Private Network) crée un tunnel chiffré entre votre appareil et un serveur distant. Très à la mode, il est souvent mal compris.\n\nDÉVELOPPEMENT\n• Principe : le trafic est chiffré puis transite par un serveur VPN, qui le renvoie vers Internet. Les sites voient l'adresse IP du serveur, pas la vôtre.\n• Usages légitimes : sécuriser une connexion sur un Wi-Fi public, accéder au réseau d'une entreprise à distance (télétravail), contourner certaines restrictions géographiques.\n• Protocoles : OpenVPN, WireGuard, IPsec.\n• Limites : le VPN déplace la confiance vers son fournisseur, qui peut voir le trafic non chiffré. Un VPN gratuit peut revendre des données.\n• Un VPN n'offre pas un anonymat total : cookies, comptes connectés, empreinte du navigateur permettent toujours d'identifier un utilisateur.\n• Alternative pour l'anonymat : le réseau Tor, qui fait transiter le trafic par plusieurs relais, au prix d'une vitesse réduite.\n• Critères de choix : politique de non-conservation des journaux, audits indépendants, protocoles modernes, transparence sur l'entreprise.\n\nCONCLUSION\nLe VPN est un outil utile de protection de la confidentialité, mais pas une solution magique. Il faut savoir ce qu'il protège et ce qu'il ne protège pas.\n\nQUESTION POUR LA CLASSE\nUn VPN te protège-t-il d'un site de phishing ? Justifie ta réponse."
+  },
+  {
+    "label": "Le RGPD et la protection des données personnelles",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "2",
+    "expo": "INTRODUCTION\nChaque clic, chaque achat et chaque localisation produisent des données sur nous. Pour encadrer leur usage, l'Union européenne a adopté en 2018 le Règlement général sur la protection des données (RGPD).\n\nDÉVELOPPEMENT\n• Donnée personnelle : toute information qui permet d'identifier directement ou indirectement une personne (nom, adresse IP, photo, identifiant, localisation).\n• Principes clés : licéité et transparence, finalité précise, minimisation (ne collecter que le nécessaire), durée de conservation limitée, sécurité des données.\n• Droits des personnes : accès, rectification, effacement (droit à l'oubli), portabilité, opposition, limitation du traitement.\n• Le consentement doit être libre, éclairé et explicite : c'est la raison des bandeaux de cookies.\n• Les organisations doivent tenir un registre des traitements, notifier les fuites de données et peuvent nommer un délégué à la protection des données (DPO).\n• Sanctions : jusqu'à 20 millions d'euros ou 4 % du chiffre d'affaires mondial. Le RGPD s'applique à toute entreprise qui traite des données de résidents européens, même hors de l'UE.\n• De nombreux autres pays ont adopté leurs propres lois de protection des données, avec des principes proches.\n\nCONCLUSION\nLe RGPD place la personne au centre de la gestion de ses données. Chaque citoyen numérique doit connaître ses droits et exercer sa vigilance.\n\nQUESTION POUR LA CLASSE\nQuels droits pourrais-tu exercer si un site refusait de supprimer ton compte ?"
+  },
+  {
+    "label": "Les bases de données et le langage SQL",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "3",
+    "expo": "INTRODUCTION\nLes comptes d'un réseau social, le catalogue d'un site de vente ou les notes d'un lycée sont stockés dans des bases de données. SQL est le langage standard pour les interroger.\n\nDÉVELOPPEMENT\n• Base de données relationnelle : des tables composées de lignes (enregistrements) et de colonnes (attributs). Chaque ligne est identifiée par une clé primaire ; une clé étrangère relie deux tables.\n• Systèmes de gestion de bases de données (SGBD) : MySQL, PostgreSQL, SQLite, SQL Server, Oracle.\n• Lecture : SELECT nom, moyenne FROM eleves WHERE classe = '2nde' ORDER BY moyenne DESC;\n• Écriture : INSERT INTO eleves (nom, classe) VALUES ('Rakoto', '2nde'); UPDATE eleves SET classe = '1ere' WHERE id = 5; DELETE FROM eleves WHERE id = 7;\n• Jointure : SELECT eleves.nom, classes.libelle FROM eleves JOIN classes ON eleves.classe_id = classes.id; permet de croiser deux tables.\n• Fonctions d'agrégation : COUNT, SUM, AVG, MIN, MAX, avec GROUP BY pour regrouper.\n• Sécurité : l'injection SQL consiste à insérer du code malveillant dans un formulaire ; on s'en protège par des requêtes préparées.\n\nCONCLUSION\nUne base de données bien conçue évite les doublons et garantit la cohérence des informations. SQL est une compétence très recherchée en informatique.\n\nQUESTION POUR LA CLASSE\nÉcris la requête qui affiche le nombre d'élèves de chaque classe."
+  },
+  {
+    "label": "La conception de sites web : HTML, CSS et JavaScript",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "3",
+    "expo": "INTRODUCTION\nUn site web repose sur trois langages complémentaires. HTML construit la structure, CSS gère l'apparence et JavaScript apporte l'interactivité.\n\nDÉVELOPPEMENT\n• HTML : définit le contenu et sa structure avec des balises (titres, paragraphes, liens, images, formulaires, sections sémantiques comme <header>, <nav>, <main>, <footer>).\n• CSS : règle les couleurs, polices, marges, positionnement. Exemple : h1 { color: navy; text-align: center; }. Les mises en page modernes utilisent Flexbox et Grid.\n• JavaScript : langage de programmation exécuté par le navigateur ; il réagit aux événements (clic, saisie) et modifie la page via le DOM (arbre représentant la page).\n• Exemple : document.querySelector('button').addEventListener('click', () => alert('Bonjour !'));\n• Responsive design : adapter l'affichage à tous les écrans avec les media queries et des unités relatives.\n• Architecture client-serveur : le navigateur envoie une requête HTTP, le serveur répond avec les fichiers de la page.\n• Outils : éditeur de code (VS Code), outils de développement du navigateur (touche F12), hébergement et nom de domaine pour mettre le site en ligne.\n\nCONCLUSION\nHTML, CSS et JavaScript forment le socle du développement web. Les maîtriser permet de créer un site complet et de comprendre les frameworks modernes qui s'appuient dessus.\n\nQUESTION POUR LA CLASSE\nQuel langage faut-il modifier pour changer la couleur d'un bouton, et lequel pour qu'il affiche un message au clic ?"
+  },
+  {
+    "label": "Les systèmes de gestion de contenu (CMS)",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "3",
+    "expo": "INTRODUCTION\nCréer un blog, une boutique en ligne ou le site d'une association sans écrire de code : c'est possible grâce aux systèmes de gestion de contenu (CMS).\n\nDÉVELOPPEMENT\n• Un CMS (Content Management System) sépare le contenu, la mise en page et les fonctionnalités. On rédige dans une interface d'administration (back-office) sans programmer.\n• WordPress est le plus répandu : il fait fonctionner une large part des sites du web. Autres solutions : Joomla, Drupal, PrestaShop et Shopify (e-commerce), Wix et Squarespace (créateurs en ligne).\n• Fonctionnement : le contenu est stocké dans une base de données ; le thème définit l'apparence ; les extensions (plugins) ajoutent des fonctions (formulaires, boutique, SEO).\n• Avantages : rapidité de mise en place, coût réduit, grande communauté, gestion multi-utilisateurs avec rôles (auteur, éditeur, administrateur).\n• Inconvénients : dépendance aux extensions, performances parfois moindres, sites populaires très ciblés par les pirates.\n• Bonnes pratiques : mises à jour régulières, mots de passe robustes, sauvegardes automatiques, extensions limitées à celles de confiance.\n• Choix : un CMS pour un site évolutif géré par des non-développeurs ; du code sur mesure pour un besoin très spécifique.\n\nCONCLUSION\nLes CMS ont démocratisé la création de sites. Bien choisis et bien entretenus, ils permettent de se concentrer sur le contenu plutôt que sur la technique.\n\nQUESTION POUR LA CLASSE\nDans quels cas préférerais-tu développer un site sur mesure plutôt que d'utiliser WordPress ?"
+  },
+  {
+    "label": "Les formats d'échange de données : JSON, XML et CSV",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "3",
+    "expo": "INTRODUCTION\nDeux applications ou programmes doivent souvent échanger des données. Pour cela, ils se mettent d'accord sur un format commun. JSON, XML et CSV sont les trois plus utilisés.\n\nDÉVELOPPEMENT\n• CSV (Comma-Separated Values) : texte brut, une ligne par enregistrement, valeurs séparées par des virgules ou des points-virgules. Exemple : nom,age\\nRakoto,16. Simple, compatible tableur, mais sans structure complexe.\n• JSON (JavaScript Object Notation) : paires clé/valeur et listes. Exemple : {\"nom\": \"Rakoto\", \"age\": 16, \"matieres\": [\"maths\", \"info\"]}. Léger, lisible, standard des API web.\n• XML (eXtensible Markup Language) : balises imbriquées. Exemple : <eleve><nom>Rakoto</nom><age>16</age></eleve>. Plus verbeux mais très précis, avec validation par schéma.\n• Comparaison : CSV pour des tableaux simples, JSON pour les échanges web et les configurations, XML pour les documents structurés et les échanges normalisés.\n• Sérialisation et désérialisation : transformer un objet du programme en texte (JSON) et inversement. En Python : json.dumps() et json.loads().\n• Points de vigilance : encodage (UTF-8), validité du format, données sensibles, fichiers volumineux.\n\nCONCLUSION\nChoisir le bon format d'échange, c'est faciliter l'interopérabilité entre systèmes. JSON s'est imposé pour sa simplicité, mais chaque format garde ses usages.\n\nQUESTION POUR LA CLASSE\nConvertis en JSON la ligne CSV : Hery,15,3eme."
+  },
+  {
+    "label": "Les API et les services web",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "3",
+    "expo": "INTRODUCTION\nQuand une application affiche la météo, une carte ou un paiement, elle ne fait pas tout elle-même : elle interroge un autre service grâce à une API.\n\nDÉVELOPPEMENT\n• Une API (Application Programming Interface) est une interface qui définit comment un programme peut en utiliser un autre : quelles demandes envoyer et quelles réponses attendre.\n• Les API web les plus courantes sont de type REST : elles utilisent le protocole HTTP et des adresses (URL) pour désigner des ressources.\n• Méthodes HTTP : GET (lire), POST (créer), PUT/PATCH (modifier), DELETE (supprimer). Exemple : GET https://api.exemple.com/eleves/12.\n• Codes de réponse : 200 (succès), 201 (créé), 400 (requête invalide), 401 (non authentifié), 404 (introuvable), 500 (erreur serveur).\n• Les données sont généralement renvoyées au format JSON ; une clé d'API identifie l'utilisateur et limite le nombre de requêtes.\n• Exemples d'usage : afficher la météo, géolocaliser, payer en ligne, se connecter avec un compte tiers, intégrer une carte.\n• Test d'une API : navigateur, outils comme Postman ou la commande curl ; en Python, la bibliothèque requests.\n\nCONCLUSION\nLes API sont le ciment du web moderne : elles permettent de construire des services complexes en assemblant des briques existantes.\n\nQUESTION POUR LA CLASSE\nQuelle méthode HTTP utiliserais-tu pour supprimer un compte utilisateur ?"
+  },
+  {
+    "label": "Le référencement (SEO) et l'ergonomie web",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "3",
+    "expo": "INTRODUCTION\nAvoir un beau site ne suffit pas : encore faut-il qu'il soit trouvé et agréable à utiliser. Le référencement (SEO) et l'ergonomie répondent à ces deux enjeux.\n\nDÉVELOPPEMENT\n• SEO (Search Engine Optimization) : ensemble de techniques pour améliorer la position d'un site dans les résultats naturels des moteurs de recherche.\n• Leviers techniques : balises <title> et meta description pertinentes, titres bien hiérarchisés (h1, h2), URL claires, vitesse de chargement, site adapté aux mobiles, plan de site (sitemap), sécurité HTTPS.\n• Leviers de contenu : textes originaux et utiles, mots-clés correspondant aux requêtes des internautes, mises à jour régulières, textes alternatifs pour les images.\n• Netlinking : les liens depuis d'autres sites de qualité (backlinks) renforcent la crédibilité. Le SEA désigne la publicité payante dans les moteurs.\n• Ergonomie et expérience utilisateur (UX) : navigation intuitive, hiérarchie visuelle, lisibilité (contraste, tailles de police), parcours simples, cohérence.\n• Accessibilité : rendre le site utilisable par tous, y compris les personnes en situation de handicap (textes alternatifs, navigation au clavier, contrastes ; référentiels WCAG et RGAA).\n• Mesure : tests utilisateurs, outils d'analyse d'audience, audits de performance.\n\nCONCLUSION\nSEO et ergonomie vont de pair : un site rapide, clair et accessible plaît autant aux visiteurs qu'aux moteurs de recherche.\n\nQUESTION POUR LA CLASSE\nPourquoi la vitesse de chargement influence-t-elle à la fois le référencement et l'expérience utilisateur ?"
+  },
+  {
+    "label": "Introduction à la programmation en Python",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "4",
+    "expo": "INTRODUCTION\nPython est aujourd'hui l'un des langages les plus utilisés au monde, de l'enseignement à l'intelligence artificielle. Sa syntaxe claire en fait un excellent premier langage.\n\nDÉVELOPPEMENT\n• Créé par Guido van Rossum et publié en 1991, Python est un langage interprété : le code est exécuté ligne par ligne, sans compilation préalable.\n• L'indentation (les espaces en début de ligne) délimite les blocs de code : elle fait partie de la syntaxe.\n• Variables et types : nombres entiers (int), décimaux (float), texte (str), booléens (bool). Exemple : age = 16 ; nom = 'Rakoto'.\n• Entrées/sorties : print('Bonjour') affiche ; input('Ton nom ? ') lit une saisie.\n• Conditions : if note >= 10: print('Admis') elif note >= 8: print('Rattrapage') else: print('Refusé').\n• Boucles : for i in range(5): print(i) ; while compteur < 10: compteur += 1.\n• Fonctions : def carre(x): return x * x. Elles évitent de répéter du code et le rendent plus lisible.\n• Écosystème : modules et bibliothèques (math, random, turtle, pandas, matplotlib, requests) installés avec pip.\n\nCONCLUSION\nPython permet de passer rapidement de l'idée au programme qui fonctionne. Il est utilisé pour le web, l'analyse de données, l'automatisation et l'intelligence artificielle.\n\nQUESTION POUR LA CLASSE\nÉcris un programme Python qui affiche les nombres pairs de 0 à 20."
+  },
+  {
+    "label": "Les algorithmes de tri et de recherche",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "4",
+    "expo": "INTRODUCTION\nRetrouver un contact dans un répertoire, classer des résultats : chercher et trier sont deux opérations fondamentales. Le choix de l'algorithme change énormément le temps de calcul quand les données sont nombreuses.\n\nDÉVELOPPEMENT\n• Recherche séquentielle : on parcourt les éléments un par un jusqu'à trouver la valeur. Dans le pire des cas, n comparaisons pour n éléments.\n• Recherche dichotomique : sur une liste triée, on compare avec l'élément du milieu et on élimine la moitié à chaque étape. Pour 1 million d'éléments, une vingtaine de comparaisons suffisent (complexité en log n).\n• Tri par sélection : on cherche le plus petit élément et on le place en tête, puis on recommence sur le reste. Simple mais lent (environ n² opérations).\n• Tri par insertion : on insère chaque élément à sa bonne place dans la partie déjà triée, comme on range des cartes dans sa main. Efficace sur de petites listes ou presque triées.\n• Tri à bulles : on échange les voisins mal ordonnés jusqu'à ce que plus rien ne bouge. Pédagogique, mais peu performant.\n• Tri fusion et tri rapide (quicksort) : méthodes de type « diviser pour régner » en environ n log n opérations ; ils sont utilisés dans les bibliothèques réelles (la fonction sorted() de Python).\n• Complexité : on mesure l'efficacité d'un algorithme selon le nombre d'opérations en fonction de la taille n des données (notation O(n), O(n²), O(log n)).\n\nCONCLUSION\nUn bon algorithme vaut mieux qu'un ordinateur plus puissant : à grande échelle, la complexité décide de ce qui est faisable ou non.\n\nQUESTION POUR LA CLASSE\nCombien de comparaisons faut-il au maximum pour trouver un nom parmi 1 024 dans une liste triée avec la dichotomie ?"
+  },
+  {
+    "label": "Les structures de données : listes, dictionnaires et piles",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "4",
+    "expo": "INTRODUCTION\nUn programme ne sert à rien sans données bien organisées. Le choix de la structure de données détermine la simplicité et la rapidité de ce qu'on peut faire avec.\n\nDÉVELOPPEMENT\n• Liste : suite ordonnée et modifiable d'éléments, accessibles par position. Exemple : notes = [12, 15, 9] ; notes.append(14).\n• Tuple : suite ordonnée non modifiable, adaptée à des valeurs fixes comme des coordonnées (x, y).\n• Dictionnaire : associations clé → valeur, accès très rapide par la clé. Exemple : eleve = {'nom': 'Rakoto', 'age': 16}.\n• Ensemble (set) : collection sans doublons, utile pour comparer (intersection, union).\n• Pile (LIFO : dernier entré, premier sorti) : comme une pile d'assiettes. Usage : fonction « annuler », historique de navigation.\n• File (FIFO : premier entré, premier sorti) : comme une file d'attente. Usage : impression, gestion de tâches.\n• Structures plus avancées : arbres (arborescence de fichiers, décisions), graphes (réseaux sociaux, cartes routières).\n• Critère de choix : quelles opérations fait-on le plus souvent (chercher, ajouter, supprimer, trier) et avec quel volume de données ?\n\nCONCLUSION\nChoisir la bonne structure de données rend le code plus simple et plus rapide. C'est l'un des principes centraux de la programmation et de l'algorithmique.\n\nQUESTION POUR LA CLASSE\nQuelle structure choisirais-tu pour stocker un annuaire où l'on cherche un numéro à partir d'un nom ?"
+  },
+  {
+    "label": "La programmation orientée objet",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "4",
+    "expo": "INTRODUCTION\nQuand les programmes grossissent, il faut les organiser. La programmation orientée objet (POO) modélise un problème sous forme d'objets qui possèdent des données et des comportements.\n\nDÉVELOPPEMENT\n• Une classe est un modèle (plan de construction) ; un objet est une instance de cette classe, créée à partir de ce modèle.\n• Attributs : les données de l'objet (nom, âge, solde). Méthodes : les actions qu'il peut effectuer (parler, retirer de l'argent).\n• Exemple en Python : class Eleve: def __init__(self, nom, age): self.nom = nom ; self.age = age ; def se_presenter(self): print('Je suis', self.nom).\n• Instanciation : e1 = Eleve('Rakoto', 16) ; e1.se_presenter().\n• Encapsulation : cacher les détails internes et ne laisser accessible que ce qui est nécessaire, pour éviter les modifications accidentelles.\n• Héritage : une classe fille reprend les attributs et méthodes d'une classe mère et les complète. Exemple : Eleve et Professeur héritent de Personne.\n• Polymorphisme : des objets différents répondent à la même méthode de façon propre à chacun.\n• Avantages : réutilisation du code, modularité, maintenance facilitée. Langages concernés : Python, Java, C++, C#, JavaScript.\n\nCONCLUSION\nLa POO aide à structurer de grands projets en petits éléments cohérents. Elle reflète la manière dont nous pensons le monde : des choses qui ont des propriétés et des actions.\n\nQUESTION POUR LA CLASSE\nQuels attributs et quelles méthodes donnerais-tu à une classe CompteBancaire ?"
+  },
+  {
+    "label": "Le développement d'applications mobiles",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "4",
+    "expo": "INTRODUCTION\nPlus de la moitié du temps passé sur Internet se fait sur mobile. Développer une application mobile est donc devenu un enjeu majeur pour les entreprises comme pour les développeurs indépendants.\n\nDÉVELOPPEMENT\n• Applications natives : écrites dans le langage de la plateforme (Kotlin ou Java pour Android, Swift pour iOS). Meilleures performances et accès complet aux capteurs, mais deux versions à maintenir.\n• Applications multiplateformes : un seul code pour Android et iOS, avec Flutter (Dart) ou React Native (JavaScript).\n• Applications web progressives (PWA) : sites web qui se comportent comme des applications installables.\n• Cycle de développement : idée, étude des besoins, maquettes, développement, tests sur plusieurs appareils, publication sur Google Play ou App Store, maintenance.\n• Contraintes propres au mobile : tailles d'écran variées, interactions tactiles, consommation de batterie, connexion instable, gestion des autorisations (caméra, localisation).\n• Interface : respecter les guides de conception (Material Design, Human Interface Guidelines) et penser « une main, un pouce ».\n• Outils d'initiation : MIT App Inventor (programmation par blocs), Android Studio, Expo.\n• Modèles économiques : application payante, publicité, achats intégrés, abonnement.\n\nCONCLUSION\nCréer une application mobile combine programmation, design et compréhension des utilisateurs. C'est un excellent projet pour appliquer l'ensemble des compétences numériques.\n\nQUESTION POUR LA CLASSE\nQuelle application mobile utile pour les élèves de ton lycée pourrait-on créer ?"
+  },
+  {
+    "label": "Git et le travail collaboratif",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "4",
+    "expo": "INTRODUCTION\nÉcrire du code à plusieurs, c'est risquer de s'écraser mutuellement le travail. Git, outil de gestion de versions créé par Linus Torvalds en 2005, résout ce problème.\n\nDÉVELOPPEMENT\n• Un dépôt (repository) contient tous les fichiers d'un projet et tout l'historique de leurs modifications.\n• Un commit est un instantané du projet accompagné d'un message décrivant le changement. On peut revenir à n'importe quel commit.\n• Une branche permet de travailler sur une fonctionnalité sans toucher à la version principale (main). Le merge fusionne ensuite les branches.\n• Commandes de base : git init (créer un dépôt), git add . (préparer les fichiers), git commit -m 'message', git status, git log, git branch, git merge.\n• Dépôt distant : git clone (copier), git push (envoyer ses commits), git pull (récupérer ceux des autres). Plateformes : GitHub, GitLab, Bitbucket.\n• Pull request : proposition de modification relue par l'équipe avant intégration, pratique qui améliore la qualité du code.\n• Conflit : deux personnes modifient la même ligne ; Git demande de choisir quelle version conserver.\n• Bonnes pratiques : commits petits et fréquents, messages clairs, fichier .gitignore pour exclure les fichiers inutiles ou secrets (mots de passe, clés).\n\nCONCLUSION\nGit est devenu un standard du développement logiciel. Il apporte la sécurité (historique complet) et la collaboration, même à distance.\n\nQUESTION POUR LA CLASSE\nQue ferais-tu pour tester une nouvelle fonctionnalité sans risquer de casser la version qui marche ?"
+  },
+  {
+    "label": "L'intelligence artificielle et l'apprentissage automatique",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "5",
+    "expo": "INTRODUCTION\nL'intelligence artificielle (IA) désigne les techniques qui permettent à des machines d'accomplir des tâches associées à l'intelligence humaine : reconnaître une image, comprendre une langue, recommander un film.\n\nDÉVELOPPEMENT\n• Apprentissage automatique (machine learning) : au lieu de programmer des règles à la main, on laisse l'algorithme les apprendre à partir d'exemples.\n• Types d'apprentissage : supervisé (données étiquetées, par exemple des photos de chats et de chiens), non supervisé (découvrir des groupes sans étiquettes) et par renforcement (apprendre par essais, erreurs et récompenses, comme pour les jeux).\n• Apprentissage profond (deep learning) : réseaux de neurones artificiels à plusieurs couches, inspirés très librement du cerveau ; ils ont permis les progrès récents en image, voix et langage.\n• IA générative : modèles capables de produire du texte, des images, du son ou du code, entraînés sur d'énormes volumes de données.\n• Applications : diagnostic médical assisté, traduction, reconnaissance vocale, voitures autonomes, détection de fraudes, recommandations.\n• Limites et risques : biais présents dans les données, erreurs plausibles mais fausses (hallucinations), manque d'explicabilité, atteintes à la vie privée, droits d'auteur, forte consommation d'énergie.\n• Bon usage : vérifier les réponses, ne pas confier de données sensibles, citer l'usage de l'IA et rester maître de ses décisions.\n\nCONCLUSION\nL'IA est un outil puissant, pas une intelligence humaine. Son efficacité dépend des données et de l'usage qu'on en fait, ce qui demande esprit critique et réflexion éthique.\n\nQUESTION POUR LA CLASSE\nPourquoi une IA entraînée sur des données biaisées peut-elle prendre des décisions injustes ?"
+  },
+  {
+    "label": "L'Internet des objets avec Arduino et Raspberry Pi",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "5",
+    "expo": "INTRODUCTION\nUn capteur de température qui déclenche un ventilateur, un pot de fleurs qui prévient quand il a soif : l'Internet des objets (IoT) relie le monde physique au monde numérique. Arduino et Raspberry Pi sont deux cartes idéales pour s'y initier.\n\nDÉVELOPPEMENT\n• Arduino : carte à microcontrôleur, programmée en C/C++ avec l'IDE Arduino. Peu coûteuse, très économe, idéale pour lire des capteurs et commander des composants (LED, moteurs, relais).\n• Structure d'un programme Arduino : setup() s'exécute une fois au démarrage, loop() se répète indéfiniment. Fonctions utiles : pinMode, digitalWrite, analogRead, delay.\n• Raspberry Pi : mini-ordinateur complet sous Linux, programmé en Python entre autres. Il gère l'écran, le réseau, les fichiers, et dispose de broches GPIO pour brancher des composants électroniques.\n• Différence clé : l'Arduino exécute un seul programme en temps réel ; le Raspberry Pi fait tourner un système d'exploitation complet.\n• Capteurs : température et humidité (DHT11/DHT22), distance (ultrasons), lumière, humidité du sol, mouvement (PIR). Actionneurs : LED, buzzer, servomoteur, pompe.\n• Communication : Wi-Fi, Bluetooth, LoRa ; protocole léger MQTT pour envoyer les mesures vers un serveur ou un tableau de bord.\n• Projets possibles : station météo, arrosage automatique, alarme, serre connectée, suivi de consommation d'énergie.\n• Sécurité : changer les mots de passe par défaut, chiffrer les communications, mettre à jour le matériel connecté.\n\nCONCLUSION\nArduino et Raspberry Pi rendent l'électronique et la programmation accessibles et concrètes. Ils illustrent toute la chaîne de l'IoT : mesurer, décider, agir et communiquer.\n\nQUESTION POUR LA CLASSE\nQuels capteurs et actionneurs faudrait-il pour un système d'arrosage automatique d'un potager ?"
+  },
+  {
+    "label": "La blockchain et les cryptomonnaies",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "5",
+    "expo": "INTRODUCTION\nEn 2008, un document signé Satoshi Nakamoto décrit le Bitcoin, une monnaie numérique sans banque centrale. Sa technologie sous-jacente, la blockchain, intéresse bien au-delà de la finance.\n\nDÉVELOPPEMENT\n• Définition : une blockchain est un registre numérique distribué, partagé par de nombreux ordinateurs (nœuds), où les informations sont regroupées en blocs reliés entre eux.\n• Chaque bloc contient des transactions, l'empreinte (hash) du bloc précédent et sa propre empreinte. Modifier un bloc passé change toutes les empreintes suivantes, ce qui rend la fraude très visible.\n• Consensus : les participants s'accordent sur la validité des blocs. Preuve de travail (Bitcoin) : résoudre un calcul difficile, très gourmand en énergie. Preuve d'enjeu (Ethereum aujourd'hui) : valider en mettant des fonds en garantie, beaucoup moins coûteux en énergie.\n• Cryptomonnaies : Bitcoin (2009), Ethereum, etc. Elles sont très volatiles et sujettes aux arnaques ; leur valeur n'est garantie par aucun État.\n• Contrats intelligents (smart contracts) : programmes stockés sur la blockchain qui s'exécutent automatiquement quand des conditions sont remplies.\n• Autres usages : traçabilité de produits (alimentaire, diamants), certification de diplômes, vote, propriété numérique (NFT).\n• Limites : consommation d'énergie selon le mécanisme, lenteur et coûts de transaction, absence de recours en cas d'erreur, régulation encore incertaine, usages illicites.\n\nCONCLUSION\nLa blockchain apporte transparence et décentralisation, mais elle n'est pas adaptée à tous les problèmes. Il faut distinguer la technologie de la spéculation autour des cryptomonnaies.\n\nQUESTION POUR LA CLASSE\nPourquoi est-il difficile de falsifier une transaction enregistrée sur une blockchain ?"
+  },
+  {
+    "label": "La réalité virtuelle et la réalité augmentée",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "5",
+    "expo": "INTRODUCTION\nSe retrouver au milieu d'un volcan sans quitter sa chambre ou voir un meuble s'afficher dans son salon à travers son téléphone : la réalité virtuelle et la réalité augmentée modifient notre rapport à l'espace.\n\nDÉVELOPPEMENT\n• Réalité virtuelle (VR) : immersion complète dans un environnement entièrement simulé grâce à un casque, des écrans stéréoscopiques, des capteurs de mouvement et des manettes.\n• Réalité augmentée (AR) : superposition d'éléments numériques au monde réel, via un smartphone, une tablette ou des lunettes. Exemples : Pokémon GO, filtres de réseaux sociaux, essai de meubles avant achat.\n• Réalité mixte (MR) : les objets virtuels interagissent avec l'environnement réel.\n• Technologies : suivi de position (tracking), capteurs inertiels, caméras, cartographie de l'espace, moteurs 3D (Unity, Unreal Engine).\n• Défi technique : une faible latence (délai entre un mouvement et l'affichage) est indispensable pour éviter le mal des transports virtuel (cinétose).\n• Applications : jeux, formation (pilotes, chirurgiens, pompiers), architecture, visites virtuelles de musées, rééducation et thérapie, éducation.\n• Limites : coût du matériel, fatigue visuelle, isolement, protection des données (les casques captent beaucoup d'informations sur l'utilisateur).\n\nCONCLUSION\nVR et AR ouvrent de nouvelles manières d'apprendre, de travailler et de se divertir. Leur adoption dépendra de leur confort, de leur prix et de leurs usages réellement utiles.\n\nQUESTION POUR LA CLASSE\nDans quels domaines la réalité virtuelle apporte-t-elle un vrai avantage par rapport à une simple vidéo ?"
+  },
+  {
+    "label": "Le Big Data et l'analyse de données",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "5",
+    "expo": "INTRODUCTION\nChaque jour, l'humanité produit des quantités colossales de données : messages, photos, achats, relevés de capteurs. Le Big Data désigne leur collecte, leur stockage et leur analyse pour en tirer de la valeur.\n\nDÉVELOPPEMENT\n• Les « 3 V » : Volume (téraoctets, pétaoctets), Vélocité (données produites et traitées en temps réel) et Variété (textes, images, vidéos, mesures). On y ajoute souvent la Véracité (qualité et fiabilité).\n• Sources : réseaux sociaux, objets connectés, transactions bancaires, GPS, dossiers médicaux, sites web.\n• Stockage et traitement : bases de données distribuées, entrepôts de données (data warehouses), lacs de données (data lakes), outils comme Hadoop et Spark, cloud.\n• Analyse : statistiques, fouille de données (data mining), apprentissage automatique, visualisation en tableaux de bord (Excel, Power BI, Python avec pandas et matplotlib).\n• Démarche : collecter, nettoyer (supprimer erreurs et doublons), analyser, visualiser, interpréter, décider.\n• Applications : prévision météo, santé publique, détection de fraudes, recommandations de contenus, gestion du trafic dans les villes intelligentes, agriculture de précision.\n• Risques : atteinte à la vie privée, ré-identification de personnes dans des données « anonymisées », biais, surveillance, concentration du pouvoir chez quelques entreprises.\n\nCONCLUSION\nLes données sont une ressource précieuse, mais leur valeur dépend de la qualité de l'analyse et du respect des personnes concernées. Savoir lire des données est une compétence citoyenne.\n\nQUESTION POUR LA CLASSE\nQuelles données un lycée pourrait-il analyser pour améliorer la vie des élèves, sans porter atteinte à leur vie privée ?"
+  },
+  {
+    "label": "Éthique et enjeux sociétaux du numérique",
+    "classeTypeId": "cmtxcj6n00003xodxev8zqsax",
+    "enseignantId": "cmtxi7uj7000f8gdxhaw32svq",
+    "sessionId": "sess-2026-2027",
+    "date": null,
+    "periode": "5",
+    "expo": "INTRODUCTION\nLe numérique soulève des questions que la technique seule ne peut pas résoudre : ce qui est possible est-il toujours souhaitable ? L'éthique numérique cherche à guider nos choix individuels et collectifs.\n\nDÉVELOPPEMENT\n• Vie privée et surveillance : collecte massive de données, reconnaissance faciale, profilage publicitaire. Question centrale : qui contrôle nos informations ?\n• Biais et discriminations algorithmiques : un algorithme entraîné sur des données inégalitaires peut reproduire ou amplifier des injustices (recrutement, crédit, justice).\n• Désinformation : fausses nouvelles, théories du complot, hypertrucages (deepfakes), bulles de filtres qui renforcent nos opinions.\n• Fracture numérique : inégalités d'accès à Internet, aux équipements et aux compétences, entre pays et au sein d'un même pays.\n• Santé et bien-être : temps d'écran, addiction conçue par les plateformes, cyberharcèlement.\n• Travail et automatisation : métiers transformés ou supprimés, nouvelles compétences à acquérir, précarité des travailleurs de plateformes.\n• Propriété intellectuelle : droit d'auteur, logiciels libres, contenus générés par IA, plagiat.\n• Pistes d'action : cadres juridiques (RGPD, régulation de l'IA), principes de transparence, d'équité et de responsabilité, éducation aux médias et à l'information, sobriété numérique.\n\nCONCLUSION\nLe numérique n'est ni bon ni mauvais en soi : tout dépend de la manière dont il est conçu et utilisé. Être un citoyen numérique, c'est comprendre ces enjeux, développer son esprit critique et agir de façon responsable.\n\nQUESTION POUR LA CLASSE\nSelon toi, qui doit être responsable lorsqu'un algorithme prend une décision injuste : le développeur, l'entreprise ou l'utilisateur ?"
+  }
+]
