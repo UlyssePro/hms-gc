@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -42,6 +43,7 @@ interface ChatWidgetProps {
   userNumero?: string | null;
   userGenre?: string | null;
   studentClasseId?: string | null;
+  socket?: Socket | null;
 }
 
 export function ChatWidget({
@@ -54,6 +56,7 @@ export function ChatWidget({
   userNumero,
   userGenre,
   studentClasseId,
+  socket,
 }: ChatWidgetProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
@@ -158,33 +161,35 @@ export function ChatWidget({
       return process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:3001";
     };
 
-    const socket = io(getSocketUrl(), {
+    const providedSocket = socket;
+    const ownsConnection = !providedSocket;
+    const ws = providedSocket || io(getSocketUrl(), {
       transports: ["websocket"],
       reconnection: true,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000,
     });
-    socketRef.current = socket;
+    socketRef.current = ws;
 
     let connectErrorCount = 0;
 
-    socket.on("connect", () => {
+    ws.on("connect", () => {
       if (!mountedRef.current) return;
       setConnected(true);
       const currentClasseId = classeIdRef.current;
       if (currentClasseId) {
-        socket.emit("join-chat", currentClasseId);
+        ws.emit("join-chat", currentClasseId);
       }
       if (isTeacherRef.current) {
         const selectedClasse = localClassesRef.current.find(
           (c) => c.id === currentClasseId,
         );
-        socket.emit("teacher-chat-class-changed", {
+        ws.emit("teacher-chat-class-changed", {
           classeId: currentClasseId,
           libelle: selectedClasse?.libelle || "",
         });
       }
-      socket.emit("identify", {
+      ws.emit("identify", {
         userId,
         userName,
         userRole,
@@ -192,15 +197,12 @@ export function ChatWidget({
       });
     });
 
-    socket.on("disconnect", () => {
+    ws.on("disconnect", () => {
       if (!mountedRef.current) return;
       setConnected(false);
     });
 
-    socket.on("connect_error", (error) => {
-      // Au démarrage (npm run dev), le serveur socket peut mettre un instant
-      // à écouter sur le port 3001 : socket.io réessaie automatiquement.
-      // On ne loggue qu'une fois pour éviter le bruit dans la console.
+    ws.on("connect_error", (error) => {
       connectErrorCount += 1;
       if (connectErrorCount === 1) {
         console.warn(
@@ -210,7 +212,7 @@ export function ChatWidget({
       }
     });
 
-    socket.on("new-chat-message", (message: Message) => {
+    ws.on("new-chat-message", (message: Message) => {
       if (!mountedRef.current) return;
       if (message.userRole?.toLowerCase() === "eleve") {
         console.log(
@@ -228,7 +230,7 @@ export function ChatWidget({
       });
     });
 
-    socket.on(
+    ws.on(
       "new-media-broadcast",
       (data: {
         mediaId: string;
@@ -247,7 +249,7 @@ export function ChatWidget({
       },
     );
 
-    socket.on(
+    ws.on(
       "teacher-chat-class-changed",
       (data: { classeId: string; libelle: string }) => {
         if (!mountedRef.current) return;
@@ -277,7 +279,7 @@ export function ChatWidget({
       },
     );
 
-    socket.on("close-all-chats", () => {
+    ws.on("close-all-chats", () => {
       if (!mountedRef.current) return;
       if (userRoleRef.current === "eleve") {
         setIsOpen(false);
@@ -286,10 +288,12 @@ export function ChatWidget({
     });
 
     return () => {
-      socket.disconnect();
+      if (ownsConnection) {
+        ws.disconnect();
+      }
       socketRef.current = null;
     };
-  }, []);
+  }, [socket, userId, userName, userRole, userImage, studentClasseId]);
 
   useEffect(() => {
     if (!showEmojiPicker) return;
@@ -660,21 +664,33 @@ export function ChatWidget({
     const isStudentWithoutMatch =
       userRole === "eleve" && (!matchesByLabel || chatDisabled);
     return (
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        disabled={isStudentWithoutMatch}
-        title={
+      <Tooltip
+        content={
           chatDisabled
             ? "Le chat a été fermé par l'enseignant."
             : isStudentWithoutMatch
               ? "Le chat sera disponible quand votre classe sera sélectionnée par un enseignant."
-              : undefined
+              : "Ouvrir le chat"
         }
-        className="fixed bottom-4 right-4 z-50 flex items-center justify-center h-12 w-12 rounded-full bg-[#1488fc] text-white shadow-lg hover:bg-[#1488fc]/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        position="left"
+        wrapperClassName="fixed bottom-4 right-4 z-50 inline-flex"
       >
-        <Send className="h-5 w-5 rotate-360" />
-      </button>
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          disabled={isStudentWithoutMatch}
+          aria-label={
+            chatDisabled
+              ? "Chat fermé par l’enseignant"
+              : isStudentWithoutMatch
+                ? "Chat indisponible pour cette classe"
+                : "Ouvrir le chat"
+          }
+          className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1488fc] text-white shadow-lg transition-colors hover:bg-[#1488fc]/90 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Send className="h-5 w-5 rotate-360" />
+        </button>
+      </Tooltip>
     );
   }
 
@@ -761,32 +777,38 @@ export function ChatWidget({
             </div>
           </div>
           <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setIsMinimized((prev) => !prev)}
-              className="text-[#a4a3ac] hover:text-[#f9f6f9] transition-colors"
-            >
-              {isMinimized ? (
-                <Maximize2 className="h-4 w-4 cursor-pointer" />
-              ) : (
-                <Minus className="h-4 w-4 cursor-pointer" />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (isTeacherRef.current) {
-                  const socket = socketRef.current;
-                  if (socket?.connected) {
-                    socket.emit("close-all-chats");
+            <Tooltip content="Réduire le chat">
+              <button
+                type="button"
+                onClick={() => setIsMinimized((prev) => !prev)}
+                className="text-[#a4a3ac] hover:text-[#f9f6f9] transition-colors"
+                aria-label="Réduire le chat"
+              >
+                {isMinimized ? (
+                  <Maximize2 className="h-4 w-4 cursor-pointer" />
+                ) : (
+                  <Minus className="h-4 w-4 cursor-pointer" />
+                )}
+              </button>
+            </Tooltip>
+            <Tooltip content="Fermer le chat">
+              <button
+                type="button"
+                onClick={() => {
+                  if (isTeacherRef.current) {
+                    const socket = socketRef.current;
+                    if (socket?.connected) {
+                      socket.emit("close-all-chats");
+                    }
                   }
-                }
-                setIsOpen(false);
-              }}
-              className="hover:text-red-700 transition-colors"
-            >
-              <X className="h-4 w-4 cursor-pointer text-red-500" />
-            </button>
+                  setIsOpen(false);
+                }}
+                className="hover:text-red-700 transition-colors"
+                aria-label="Fermer le chat"
+              >
+                <X className="h-4 w-4 cursor-pointer text-red-500" />
+              </button>
+            </Tooltip>
           </div>
         </div>
 
@@ -867,12 +889,12 @@ export function ChatWidget({
                     <div
                       className={`relative w-full rounded-2xl px-3 py-2 text-xs ${
                         isMine
-                          ? "bg-[#1488fc] text-white rounded-br-sm"
-                          : msg.userRole === "prof"
-                            ? "bg-[#1488fc]/20 text-[rgb(243_244_246)] rounded-bl-sm"
-                            : msg.userRole === "admin"
-                              ? "bg-[rgb(239_68_68)]/20 text-[rgb(243_244_246)] rounded-bl-sm"
-                              : "bg-[rgb(55_65_81)] text-[rgb(243_244_246)] rounded-bl-sm"
+                            ? "bg-[#1488fc] text-white rounded-br-sm"
+                            : msg.userRole === "prof"
+                              ? "bg-[#1488fc]/20 text-foreground rounded-bl-sm"
+                              : msg.userRole === "admin"
+                                ? "bg-accent-red/20 text-foreground rounded-bl-sm"
+                                : "bg-[rgb(55_65_81)] text-foreground rounded-bl-sm"
                       }`}
                     >
                       {isEditing ? (
@@ -899,7 +921,7 @@ export function ChatWidget({
                               resize: "none",
                               overflowY: "auto",
                             }}
-                            className="bg-[#2c2c30] border border-[#3a3a3f] text-[rgb(243_244_246)] text-xs rounded-md px-3 py-2 outline-none"
+                            className="bg-[#2c2c30] border border-[#3a3a3f] text-foreground text-xs rounded-md px-3 py-2 outline-none"
                           />
                           <div className="flex items-center gap-2">
                             <Button
@@ -928,29 +950,33 @@ export function ChatWidget({
                             </span>
                             {isMine && (
                               <>
-                                <button
-                                  type="button"
-                                  disabled={deletingMessageId === msg.id}
-                                  onClick={() =>
-                                    startEditMessage(
-                                      msg.id,
-                                      sanitizeMessageContent(msg.content),
-                                    )
-                                  }
-                                  className="text-[10px] text-white/70 hover:text-white flex items-center gap-0.5 disabled:opacity-50 disabled:cursor-not-allowed"
-                                  title="Modifier"
-                                >
-                                  <Pencil className="h-3 w-3" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => deleteMessage(msg.id)}
-                                  disabled={deletingMessageId === msg.id}
-                                  className="text-[10px] text-white/70 hover:text-white flex items-center gap-0.5 disabled:opacity-50 disabled:cursor-not-allowed"
-                                  title="Supprimer"
-                                >
-                                  <Trash2 className="h-3 w-3" />
-                                </button>
+                                <Tooltip content="Modifier le message">
+                                  <button
+                                    type="button"
+                                    disabled={deletingMessageId === msg.id}
+                                    onClick={() =>
+                                      startEditMessage(
+                                        msg.id,
+                                        sanitizeMessageContent(msg.content),
+                                      )
+                                    }
+                                    className="text-[10px] text-white/70 hover:text-white flex items-center gap-0.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    aria-label="Modifier le message"
+                                  >
+                                    <Pencil className="h-3 w-3" />
+                                  </button>
+                                </Tooltip>
+                                <Tooltip content="Supprimer le message">
+                                  <button
+                                    type="button"
+                                    onClick={() => deleteMessage(msg.id)}
+                                    disabled={deletingMessageId === msg.id}
+                                    className="text-[10px] text-white/70 hover:text-white flex items-center gap-0.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    aria-label="Supprimer le message"
+                                  >
+                                    <Trash2 className="h-3 w-3" />
+                                  </button>
+                                </Tooltip>
                               </>
                             )}
                           </div>
@@ -968,15 +994,17 @@ export function ChatWidget({
         <div className="overflow-hidden p-2 border-t border-[#2c2c30] bg-[#171719]">
           <div className="flex items-center gap-2">
             <div className="relative">
-              <button
-                type="button"
-                onClick={() => setShowEmojiPicker((v) => !v)}
-                disabled={!classeId}
-                className="text-[#a4a3ac] hover:text-[#f9f6f9] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                aria-label="Emoji picker"
-              >
-                <Smile className="h-4 w-4" />
-              </button>
+              <Tooltip content="Choisir un emoji">
+                <button
+                  type="button"
+                  onClick={() => setShowEmojiPicker((v) => !v)}
+                  disabled={!classeId}
+                  className="text-[#a4a3ac] hover:text-[#f9f6f9] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  aria-label="Choisir un emoji"
+                >
+                  <Smile className="h-4 w-4" />
+                </button>
+              </Tooltip>
               {showEmojiPicker && (
                 <div
                   ref={emojiPickerRef}
@@ -1045,7 +1073,7 @@ export function ChatWidget({
               }}
               placeholder="Écrire un message..."
               disabled={!classeId}
-              className="w-full bg-[#1e1e21] border border-[#2c2c30] text-[rgb(243_244_246)] text-xs rounded-md px-3 py-2 outline-none"
+              className="w-full bg-[#1e1e21] border border-[#2c2c30] text-foreground text-xs rounded-md px-3 py-2 outline-none"
               style={{
                 height: textareaHeight,
                 minHeight: "36px",
@@ -1056,14 +1084,17 @@ export function ChatWidget({
               spellCheck={false}
               rows={1}
             />
-            <Button
-              size="icon"
-              onClick={sendMessage}
-              disabled={!content.trim() || !classeId}
-              className="h-8 w-8 bg-[#1488fc] hover:bg-[#1488fc]/90"
-            >
-              <Send className="h-3.5 w-3.5" />
-            </Button>
+            <Tooltip content="Envoyer le message" position="left">
+              <Button
+                size="icon"
+                onClick={sendMessage}
+                disabled={!content.trim() || !classeId}
+                className="h-8 w-8 bg-[#1488fc] hover:bg-[#1488fc]/90"
+                aria-label="Envoyer le message"
+              >
+                <Send className="h-3.5 w-3.5" />
+              </Button>
+            </Tooltip>
           </div>
         </div>
       </div>

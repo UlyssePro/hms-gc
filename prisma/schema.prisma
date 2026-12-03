@@ -100,6 +100,8 @@ model ClasseType {
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
   classes          Classe[]          @relation("ClasseClasseType")
+  evaluations      Evaluation[]
+  fpjPresences     FpjPresence[]
   levelClasse      LevelClasse?      @relation(fields: [levelClasseId], references: [id])
   programmeClasses ProgrammeClasse[]
   sujetsExposeTp   SujetExposeTp[]
@@ -119,7 +121,9 @@ model Classe {
   eleves              Eleve[]
   emploiDuTempsEleves EmploiDuTempsEleve[]
   grillesEmploiTemps  GrilleEmploiTemps[]
+  fpjPresences        FpjPresence[]
   fichesPresence      FichePresence[]
+  evaluations         Evaluation[]
 }
 
 model GenreEleve {
@@ -163,36 +167,50 @@ model Enseignant {
   session            Session?            @relation(fields: [sessionId], references: [id])
   matiere            Matiere?            @relation(fields: [matiereId], references: [id])
   grillesEmploiTemps GrilleEmploiTemps[]
+  fpjPresences       FpjPresence[]
   notes              Note[]
   fichesPresence     FichePresence[]
   sujetsExposeTp     SujetExposeTp[]
+  evaluations       Evaluation[]
 }
 
 model Eleve {
-  id            String               @id @default(cuid())
-  firstname     String
-  lastname      String
-  dob           String?
-  sob           String?
-  age           String?
-  domic         String?
-  contact       String?
-  numero        String?
-  obs           String?
-  photo         String?
-  anscol        String?
-  classeId      String?
-  genreId       String?
-  sessionId     String?
-  libeleComporte EtatComporte?
-  createdAt     DateTime             @default(now())
-  updatedAt     DateTime             @updatedAt
-  session       Session?             @relation(fields: [sessionId], references: [id])
-  genre         GenreEleve?          @relation(fields: [genreId], references: [id])
-  classe        Classe?              @relation(fields: [classeId], references: [id])
-  emploiDuTemps EmploiDuTempsEleve[]
-  notes         Note[]
+  id             String               @id @default(cuid())
+  firstname      String
+  lastname       String
+  dob            String?
+  sob            String?
+  age            String?
+  domic          String?
+  contact        String?
+  numero         String?
+  obs            String?
+  photo          String?
+  anscol         String?
+  classeId       String?
+  genreId        String?
+  sessionId      String?
+    libeleComporte String?
+    montantLivre   Float?
+    createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  session        Session?             @relation(fields: [sessionId], references: [id])
+  genre          GenreEleve?          @relation(fields: [genreId], references: [id])
+  classe         Classe?              @relation(fields: [classeId], references: [id])
+  comportement   Comportement?        @relation(fields: [libeleComporte], references: [id])
+  emploiDuTemps  EmploiDuTempsEleve[]
+  notes          Note[]
   fichesPresence FichePresence[]
+  evaluations   EvaluationSubmission[]
+}
+
+model Comportement {
+  id          String   @id
+  titre       String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  eleves      Eleve[]
 }
 
 enum EtatComporte {
@@ -212,25 +230,39 @@ enum TypeNote {
   tnQuiz
   tnExam
   tnComporte
+  tnBrute
+}
+
+model CalendrierScolaire {
+  id           String  @id
+  date         String  @unique
+  jour         Int
+  jourNom      String
+  periode      String
+  numeroJour   Int
+  estOuvrable  Boolean @default(true)
+  typeJour     String  @default("COURS")
+
+  @@index([periode], map: "idx_cal_periode")
 }
 
 model Note {
-  id         String    @id @default(cuid())
-  typeNote   TypeNote
-  date       DateTime?
+  id       String    @id @default(cuid())
+  typeNote TypeNote
+  date     DateTime?
 
   // Qui / quoi
-  profId     String?             // null pour tnComporte (note de comportement)
-  matiereId  String?             // null pour tnComporte
-  eleveId    String?             // rempli pour tnExo, tnQuiz, tnExam, tnComporte ; null pour tnET
-  numeros    Json      @default("[]")  // IDs des élèves, utilisé pour tnET
+  profId    String? // null pour tnComporte (note de comportement)
+  matiereId String? // null pour tnComporte
+  eleveId   String? // rempli pour tnExo, tnQuiz, tnExam, tnComporte ; null pour tnET
+  numeros   Json    @default("[]") // IDs des élèves, utilisé pour tnET
 
   // Une seule de ces notes est remplie, selon typeNote
-  nExo       Float?
-  nET        Float?
-  nQuiz      Float?
-  nExam      Float?
-  nComporte  Float?
+  nExo      Float?
+  nET       Float?
+  nQuiz     Float?
+  nExam     Float?
+  nComporte Float?
 
   // Lien vers la source de la note (un seul rempli, selon typeNote)
   exerciceId String?
@@ -239,18 +271,19 @@ model Note {
   exposeTpId String?
 
   // Période du lot d'examen noté (tnExam) : une note totale par élève et période
-  periode    Int?
+  periode Int?
+  nBrute  Float?
 
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  eleve      Eleve?      @relation(fields: [eleveId], references: [id], onDelete: Cascade)
-  prof       Enseignant? @relation(fields: [profId], references: [id], onDelete: Restrict)
-  matiere    Matiere?    @relation(fields: [matiereId], references: [id], onDelete: Restrict)
-  exercice   Exercice?   @relation(fields: [exerciceId], references: [id], onDelete: Cascade)
-  quiz       Quiz?       @relation(fields: [quizId], references: [id], onDelete: Cascade)
-  examen     Examen?     @relation(fields: [examenId], references: [id], onDelete: Cascade)
-  exposeTp   ExposeTp?   @relation(fields: [exposeTpId], references: [id], onDelete: Cascade)
+  eleve    Eleve?      @relation(fields: [eleveId], references: [id], onDelete: Cascade)
+  prof     Enseignant? @relation(fields: [profId], references: [id], onDelete: Restrict)
+  matiere  Matiere?    @relation(fields: [matiereId], references: [id], onDelete: Restrict)
+  exercice Exercice?   @relation(fields: [exerciceId], references: [id], onDelete: Cascade)
+  quiz     Quiz?       @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  examen   Examen?     @relation(fields: [examenId], references: [id], onDelete: Cascade)
+  exposeTp ExposeTp?   @relation(fields: [exposeTpId], references: [id], onDelete: Cascade)
 
   // Un upsert par source : une note par élève et par exercice/quiz/examen,
   // une note par exposé/TP, une note totale par élève et période d'examen
@@ -259,7 +292,6 @@ model Note {
   @@unique([eleveId, examenId])
   @@unique([exposeTpId])
   @@unique([eleveId, typeNote, periode])
-
   @@index([profId, typeNote])
   @@index([matiereId, typeNote])
   @@index([eleveId])
@@ -274,6 +306,7 @@ model LieuEcole {
   edtPrimitifs        EdtPrimitif[]
   emploiDuTempsEleves EmploiDuTempsEleve[]
   grillesEmploiTemps  GrilleEmploiTemps[]
+  fpjPresences        FpjPresence[]
 }
 
 model SaisonHoraire {
@@ -346,6 +379,30 @@ model GrilleEmploiTemps {
   @@unique([edtSemaineId, classeId, jour, position])
   @@unique([edtSemaineId, enseignantId, jour, position])
   @@index([edtSemaineId])
+}
+
+model FpjPresence {
+  id           String         @id @default(cuid())
+  date         DateTime
+  debut        String
+  fin          String
+  observations String?
+  statut       StatutPointage @default(NON_FAIT)
+  enseignantId String
+  classeId     String?
+  classeTypeId String?
+  lieuId       String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  enseignant Enseignant @relation(fields: [enseignantId], references: [id], onDelete: Cascade)
+  classe     Classe?     @relation(fields: [classeId], references: [id], onDelete: Cascade)
+  classeType ClasseType? @relation(fields: [classeTypeId], references: [id], onDelete: SetNull)
+  lieuEcole  LieuEcole?  @relation(fields: [lieuId], references: [id], onDelete: SetNull)
+
+  @@index([enseignantId, date])
+  @@index([date])
+  @@index([classeTypeId])
 }
 
 model EmploiDuTempsEleve {
@@ -431,7 +488,7 @@ model Periode {
 }
 
 model Lecon {
-  id           String   @id
+  id           String    @id
   ordre        Int
   niveau       String
   classeTypeId String
@@ -439,12 +496,12 @@ model Lecon {
   titre        String
   explication  String
   date         DateTime?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
-  retenu       Boolean  @default(true)
+  retenu Boolean @default(true)
 
-  medias       LeconMedia[]
+  medias LeconMedia[]
 
   @@index([classeTypeId, ordre])
 }
@@ -464,50 +521,55 @@ model LeconMedia {
 }
 
 model Exercice {
-  id           String   @id
+  id           String    @id
   ordre        Int
   niveau       String
   classeTypeId String
   categorie    String
   titre        String
   reponse      String
+  points       Int      @default(1)
+  championIndicesJson String?
   periode      Int?
   date         DateTime?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
-    retenu       Boolean  @default(true)
+  retenu Boolean @default(true)
 
-    notes        Note[]
+  notes Note[]
 
-    @@index([classeTypeId, ordre])
-    @@index([classeTypeId, periode, ordre])
-  }
+  @@index([classeTypeId, ordre])
+  @@index([classeTypeId, periode, ordre])
+}
 
-  model Quiz {
-  id           String   @id
+model Quiz {
+  id           String    @id
   ordre        Int
   niveau       String
   classeTypeId String
   categorie    String
   titre        String
   reponse      String
+  points       Int      @default(1)
+  championIndicesJson String?
   choix        Json?
   periode      Int?
   date         DateTime?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
-    retenu       Boolean  @default(true)
+  retenu Boolean @default(true)
 
-    notes        Note[]
+  notes Note[]
+  evaluations EvaluationQuestion[]
 
-    @@index([classeTypeId, ordre])
-    @@index([classeTypeId, periode, ordre])
-  }
+  @@index([classeTypeId, ordre])
+  @@index([classeTypeId, periode, ordre])
+}
 
-  model Examen {
-  id           String   @id
+model Examen {
+  id           String    @id
   ordre        Int
   niveau       String
   classeTypeId String
@@ -516,15 +578,15 @@ model Exercice {
   titre        String
   reponse      String
   date         DateTime?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
-    retenu       Boolean  @default(true)
+  retenu Boolean @default(true)
 
-    notes        Note[]
+  notes Note[]
 
-    @@index([classeTypeId, periode, ordre])
-  }
+  @@index([classeTypeId, periode, ordre])
+}
 
 model Repartition {
   id           String   @id @default(cuid())
@@ -580,12 +642,12 @@ enum TypeExposeTp {
 }
 
 model ReponseQuiz {
-  id            String    @id @default(cuid())
+  id            String   @id @default(cuid())
   quizId        String
   eleveId       String
   selectedIndex Int
   isCorrect     Boolean
-  submittedAt   DateTime  @default(now())
+  submittedAt   DateTime @default(now())
 
   @@unique([quizId, eleveId])
   @@index([quizId, eleveId])
@@ -614,7 +676,7 @@ model ReponseExamen {
 }
 
 model FichePresence {
-  id           String    @id @default(cuid())
+  id           String   @id @default(cuid())
   eleveId      String
   classeId     String
   enseignantId String
@@ -622,13 +684,13 @@ model FichePresence {
   date         DateTime
   statut       String
   remarque     String?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  eleve        Eleve      @relation(fields: [eleveId], references: [id], onDelete: Cascade)
-  classe       Classe     @relation(fields: [classeId], references: [id], onDelete: Cascade)
-  enseignant   Enseignant @relation(fields: [enseignantId], references: [id], onDelete: Cascade)
-  session      Session?   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  eleve      Eleve      @relation(fields: [eleveId], references: [id], onDelete: Cascade)
+  classe     Classe     @relation(fields: [classeId], references: [id], onDelete: Cascade)
+  enseignant Enseignant @relation(fields: [enseignantId], references: [id], onDelete: Cascade)
+  session    Session?   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
 
   @@unique([eleveId, classeId, date, enseignantId])
   @@index([classeId, date])
@@ -636,47 +698,160 @@ model FichePresence {
 }
 
 model SujetExposeTp {
-  id             String        @id @default(cuid())
-  label          String
-  expo           String?
-  periode        Int?
-  classeTypeId   String
-  enseignantId   String
-  sessionId      String?
-  date           DateTime?
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
+  id           String    @id @default(cuid())
+  label        String
+  expo         String?
+  periode      Int?
+  classeTypeId String
+  enseignantId String
+  sessionId    String?
+  date         DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
-  classeType     ClasseType    @relation(fields: [classeTypeId], references: [id], onDelete: Cascade)
-  enseignant     Enseignant    @relation(fields: [enseignantId], references: [id], onDelete: Cascade)
-  session        Session?      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
-  exposesTp      ExposeTp[]
+  classeType ClasseType @relation(fields: [classeTypeId], references: [id], onDelete: Cascade)
+  enseignant Enseignant @relation(fields: [enseignantId], references: [id], onDelete: Cascade)
+  session    Session?   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  exposesTp  ExposeTp[]
 
   @@index([classeTypeId])
   @@index([enseignantId])
 }
 
 model ExposeTp {
-  id           String        @id @default(cuid())
-  questionId   String
-  numeros      Json
-  contenu      String
-  note         Float?
-  type         TypeExposeTp
-  date         DateTime?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  id         String       @id @default(cuid())
+  questionId String
+  numeros    Json
+  contenu    String
+  note       Float?
+  type       TypeExposeTp
+  date       DateTime?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
 
-    question     SujetExposeTp @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  question SujetExposeTp @relation(fields: [questionId], references: [id], onDelete: Cascade)
 
-    notes        Note[]
+  notes Note[]
 
-    @@index([questionId])
-  }
+  @@index([questionId])
+}
 
 model Abreviation {
   id     String @id
   abrev  String @unique
   def_us String
   def_fr String
+}
+
+model ChampionPartie {
+  id           String    @id @default(cuid())
+  enseignantId String
+  classeId     String?
+  status       String    @default("EN_ATTENTE")
+  currentSourceType String?
+  currentSourceId   String?
+  currentRound      String    @default("m1")
+  questionsJson     String?
+  qualifiedIdsJson  String?
+  roundProgressJson String?
+  completedRound2Json String?
+  finalistsJson     String?
+  tieBreakIdsJson   String?
+  faceoffScoresJson String?
+  activePlayerId    String?
+  roundDeadline     DateTime?
+  winnerId          String?
+  buzzerEleveId     String?
+  createdAt    DateTime  @default(now())
+  endedAt      DateTime?
+
+  joueurs   ChampionJoueur[]
+  reponses  ChampionReponse[]
+
+  @@index([enseignantId, status])
+  @@index([classeId, status])
+}
+
+model ChampionJoueur {
+  id        String   @id @default(cuid())
+  partieId  String
+  eleveId   String
+  score     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  partie ChampionPartie @relation(fields: [partieId], references: [id], onDelete: Cascade)
+
+  @@unique([partieId, eleveId])
+  @@index([partieId])
+}
+
+model Evaluation {
+  id           String   @id @default(cuid())
+  titre        String
+  classeId     String?
+  classeTypeId String?
+  enseignantId String
+  dureeMinutes Int
+  statut       String   @default("ACTIVE")
+  startedAt    DateTime @default(now())
+  endedAt      DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  classe      Classe?     @relation(fields: [classeId], references: [id], onDelete: Cascade)
+  classeType  ClasseType? @relation(fields: [classeTypeId], references: [id], onDelete: Cascade)
+  enseignant  Enseignant  @relation(fields: [enseignantId], references: [id], onDelete: Cascade)
+  questions   EvaluationQuestion[]
+  submissions EvaluationSubmission[]
+
+  @@index([classeId, statut])
+  @@index([classeTypeId, statut])
+  @@index([enseignantId, createdAt])
+}
+
+model EvaluationQuestion {
+  id           String @id @default(cuid())
+  evaluationId String
+  quizId       String
+  ordre        Int
+
+  evaluation Evaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  quiz       Quiz       @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@unique([evaluationId, quizId])
+  @@index([quizId])
+}
+
+model EvaluationSubmission {
+  id              String   @id @default(cuid())
+  evaluationId    String
+  eleveId         String
+  reponses        Json
+  score           Float
+  bonnesReponses  Int
+  totalQuestions  Int
+  submittedAt     DateTime @default(now())
+
+  evaluation Evaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  eleve      Eleve      @relation(fields: [eleveId], references: [id], onDelete: Cascade)
+
+  @@unique([evaluationId, eleveId])
+  @@index([eleveId, submittedAt])
+}
+
+model ChampionReponse {
+  id          String   @id @default(cuid())
+  partieId    String
+  sourceType  String
+  sourceId    String
+  eleveId     String
+  isCorrect   Boolean
+  points      Int      @default(0)
+  buzzedAt    DateTime @default(now())
+
+  partie   ChampionPartie @relation(fields: [partieId], references: [id], onDelete: Cascade)
+
+  @@index([partieId, sourceType, sourceId])
+  @@index([partieId, eleveId])
 }

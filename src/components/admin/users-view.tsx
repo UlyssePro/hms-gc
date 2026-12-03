@@ -93,6 +93,16 @@ const STATUS_LABELS: Record<string, string> = {
   SUSPENDED: "Suspendu",
 };
 
+class ApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 async function api<T>(url: string, method: string, body?: unknown): Promise<T> {
   const response = await fetch(url, {
     method,
@@ -102,8 +112,9 @@ async function api<T>(url: string, method: string, body?: unknown): Promise<T> {
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(
+    throw new ApiError(
       (data as { error?: string }).error ?? `Erreur ${response.status}`,
+      response.status,
     );
   }
   return data as T;
@@ -292,8 +303,10 @@ export function UsersView() {
   const [selectedProfileKey, setSelectedProfileKey] = useState(NONE);
   const fileRef = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<{ message: string; status: number } | null>(null);
 
   const load = useCallback(async () => {
+    setLoadError(null);
     try {
       const [userList, enseignantList, eleveList] = await Promise.all([
         api<User[]>("/api/users", "GET"),
@@ -304,7 +317,10 @@ export function UsersView() {
       setEnseignants(enseignantList);
       setEleves(eleveList);
     } catch (error) {
-      toast.error((error as Error).message);
+      const msg = (error as Error).message;
+      const status = error instanceof ApiError ? error.status : 0;
+      setLoadError({ message: msg, status });
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
@@ -505,23 +521,30 @@ export function UsersView() {
 
   return (
     <div className="animate-fadeIn">
-      <div className="rounded-2xl border border-[#1e293b] bg-[#111827]/70 p-4 mb-3 h-[6rem]">
-        <div className="flex items-center text-xs gap-2 mb-2">
-          <div className="text-white">Utilisateurs</div>
-          <div className="text-slate-500">|</div>
-          <div className="text-slate-400 mt-[2px]">
-            {filtered.length} élément(s)
+      <div className="rounded-2xl border border-[#1e293b] bg-[#111827]/70 p-4 mb-3">
+        {/* Ligne titre */}
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center text-xs gap-2">
+            <div className="text-white font-medium">Utilisateurs</div>
+            <div className="text-slate-500">|</div>
+            <div className="text-slate-400">{filtered.length} élément(s)</div>
           </div>
+          <AddButton onClick={openCreate}>
+            <UserPlus className="h-4 w-4 mr-1.5" />
+            Nouvel utilisateur
+          </AddButton>
         </div>
-        <div className="flex justify-between">
+        {/* Ligne filtres */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <SearchInput
             value={query}
             onValueChange={setQuery}
             placeholder="Rechercher..."
+            className="flex-1 min-w-[160px]"
           />
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="flex flex-wrap items-center gap-2">
             <Select value={roleFilter} onValueChange={setRoleFilter}>
-              <SelectTrigger className="sm:w-48">
+              <SelectTrigger className="w-40">
                 <SelectValue placeholder="Tous les rôles" />
               </SelectTrigger>
               <SelectContent>
@@ -532,7 +555,7 @@ export function UsersView() {
               </SelectContent>
             </Select>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="sm:w-40">
+              <SelectTrigger className="w-36">
                 <SelectValue placeholder="Tous les statuts" />
               </SelectTrigger>
               <SelectContent>
@@ -542,7 +565,6 @@ export function UsersView() {
                 <SelectItem value="SUSPENDED">Suspendus</SelectItem>
               </SelectContent>
             </Select>
-            <AddButton onClick={openCreate}>Ajouter</AddButton>
           </div>
         </div>
       </div>
@@ -554,6 +576,31 @@ export function UsersView() {
               className="min-h-[40vh]"
               label="Chargement des utilisateurs…"
             />
+          ) : loadError ? (
+            <div className="flex flex-col items-center justify-center h-64 gap-3 text-center px-6">
+              <div className="text-3xl">
+                {loadError.status === 403 ? "🔒" : loadError.status >= 500 ? "⚠️" : "❌"}
+              </div>
+              <p className="font-semibold text-slate-200">
+                {loadError.status === 403
+                  ? "Accès refusé"
+                  : loadError.status >= 500
+                  ? "Erreur serveur"
+                  : "Impossible de charger les utilisateurs"}
+              </p>
+              <p className="text-sm text-slate-400 max-w-sm">
+                {loadError.status === 403
+                  ? "Votre session a peut-être expiré ou vous n'êtes pas connecté en tant qu'administrateur."
+                  : loadError.message}
+              </p>
+              <button
+                type="button"
+                onClick={() => void load()}
+                className="mt-2 rounded-xl border border-[#1e293b] px-4 py-2 text-sm text-slate-300 hover:border-[#0072CE] hover:text-white transition-colors"
+              >
+                Réessayer
+              </button>
+            </div>
           ) : filtered.length === 0 ? (
             <div className="flex items-center justify-center h-64 text-slate-400">
               Aucun utilisateur trouvé.

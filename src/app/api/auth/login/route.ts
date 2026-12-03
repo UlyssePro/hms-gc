@@ -14,7 +14,11 @@ function getIp(request: Request): string {
   return "unknown";
 }
 
-function rateLimitKey(request: Request, role: string, identifier?: string): string {
+function rateLimitKey(
+  request: Request,
+  role: string,
+  identifier?: string,
+): string {
   const ip = getIp(request);
   const id = (identifier ?? "").trim().toLowerCase();
   return `login:${ip}:${role}:${id}`;
@@ -57,59 +61,91 @@ export async function POST(request: Request) {
           { status: 401 },
         );
       }
-      const nomEleve = `${eleve.firstname} ${eleve.lastname}`
-        .trim()
-        .toLowerCase();
-      const utilisateurs = await prisma.user.findMany({
-        select: { id: true, email: true, name: true, password: true, role: true, photo: true, genre: true, status: true, sessionId: true },
-      });
-      const comptes = utilisateurs.filter(
-        (candidate) =>
-          normalizeRole(candidate.role) === "eleve" &&
-          candidate.name.trim().toLowerCase() === nomEleve,
-      );
-      if (comptes.length !== 1) {
-        return NextResponse.json(
-          { error: "Le compte utilisateur de cet élève n'est pas configuré ou est ambigu." },
-          { status: 409 },
-        );
-      }
-      user = comptes[0];
-    } else {
-      // Login as admin or prof: check nom (name) and password
-      if (!nom || !password) {
-        return NextResponse.json(
-          { error: "Nom and password are required" },
-          { status: 400 },
-        );
-      }
-      user = await prisma.user.findFirst({
-        where: { name: nom },
+      const emailCompte = `eleve.${eleveId}@hms-gc.local`;
+      user = await prisma.user.findUnique({
+        where: { email: emailCompte },
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          password: true,
+          role: true,
+          photo: true,
+          genre: true,
+          status: true,
+          sessionId: true,
+        },
       });
       if (!user) {
-        return NextResponse.json(
-          { error: "Invalid credentials" },
-          { status: 401 },
-        );
+        // Créer automatiquement le compte utilisateur de l'élève s'il manque
+        const created = await prisma.user.create({
+          data: {
+            name: `${eleve.firstname} ${eleve.lastname}`.trim(),
+            email: emailCompte,
+            password: await bcryptjs.hash(eleveId, 12),
+            role: "eleve",
+            status: "ACTIVE",
+            photo: "",
+            genre: null,
+            sessionId: sessionId || null,
+          },
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            password: true,
+            role: true,
+            photo: true,
+            genre: true,
+            status: true,
+            sessionId: true,
+          },
+        });
+        user = created;
       }
-      const passwordMatch = await bcryptjs.compare(password, user.password);
-      if (!passwordMatch) {
-        return NextResponse.json(
-          { error: "Invalid credentials" },
-          { status: 401 },
-        );
-      }
-      // Optionally check that the role matches expected (admin/prof)
-      const normalizedRole = (await import("@/lib/role")).normalizeRole(
-        user.role,
+  } else {
+    // Login as admin or prof: check nom (name) and password
+    const nomTrimmed = typeof nom === "string" ? nom.trim() : "";
+    if (!nomTrimmed || !password) {
+      return NextResponse.json(
+        { error: "Nom and password are required" },
+        { status: 400 },
       );
-      if (role !== normalizedRole) {
-        return NextResponse.json(
-          { error: "Role does not match" },
-          { status: 401 },
-        );
-      }
     }
+    user = await prisma.user.findFirst({
+      where: { name: nomTrimmed },
+    });
+    if (!user) {
+      const targetRole = role === "admin" ? "admin" : "prof";
+      const candidates = await prisma.user.findMany({
+        where: { role: targetRole },
+      });
+      user =
+        candidates.find(
+          (u) => u.name.trim().toLowerCase() === nomTrimmed.toLowerCase(),
+        ) ?? null;
+    }
+    if (!user) {
+      return NextResponse.json(
+        { error: "Invalid credentials" },
+        { status: 401 },
+      );
+    }
+    const passwordMatch = await bcryptjs.compare(password, user.password);
+    if (!passwordMatch) {
+      return NextResponse.json(
+        { error: "Invalid credentials" },
+        { status: 401 },
+      );
+    }
+    const normalizedRole = normalizeRole(user.role);
+    if (role !== normalizedRole) {
+      return NextResponse.json(
+        { error: "Role does not match" },
+        { status: 401 },
+      );
+    }
+  }
 
     // Rotation de session : invalider les sessions actives précédentes
     // pour ce compte (une session valide à la fois, limite le vol de session).

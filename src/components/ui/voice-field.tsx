@@ -11,6 +11,7 @@ import {
   type SpellKind,
 } from "@/lib/epellation";
 import { cn } from "@/lib/utils";
+import { Tooltip } from "@/components/ui/tooltip";
 
 export type { SpellKind };
 
@@ -119,30 +120,31 @@ export function DicteeButton({
       : (error ?? (hint ? `Dicter — ${hint}` : "Dicter"));
 
   return (
-    <button
-      type="button"
-      onClick={onToggle}
-      disabled={disabled || busy}
-      title={label}
-      aria-label={label}
-      className={cn(
-        "flex cursor-pointer items-center justify-center rounded-full transition-all disabled:cursor-not-allowed disabled:opacity-50",
-        recording
-          ? "animate-pulse bg-[#fa3737] text-white"
-          : error
-            ? "text-[#fa3737]"
-            : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]",
-        className,
-      )}
-    >
-      {busy ? (
-        <Loader2 className="size-4 animate-spin" />
-      ) : recording ? (
-        <Square className="size-3 fill-current" />
-      ) : (
-        <Mic className="size-4" />
-      )}
-    </button>
+    <Tooltip content={label}>
+      <button
+        type="button"
+        onClick={onToggle}
+        disabled={disabled || busy}
+        aria-label={label}
+        className={cn(
+          "flex cursor-pointer items-center justify-center rounded-full transition-all disabled:cursor-not-allowed disabled:opacity-50",
+          recording
+            ? "animate-pulse bg-[#fa3737] text-white"
+            : error
+              ? "text-[#fa3737]"
+              : "text-[var(--foreground-muted)] hover:text-[var(--foreground)]",
+          className,
+        )}
+      >
+        {busy ? (
+          <Loader2 className="size-4 animate-spin" />
+        ) : recording ? (
+          <Square className="size-3 fill-current" />
+        ) : (
+          <Mic className="size-4" />
+        )}
+      </button>
+    </Tooltip>
   );
 }
 

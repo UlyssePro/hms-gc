@@ -20,7 +20,7 @@ export const showConfirmToast = ({
 }: ConfirmToastOptions): Promise<boolean> => {
   return new Promise((resolve) => {
     const baseClass =
-      "flex w-fit max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border p-3 text-[rgb(243_244_246)] shadow-[0_16px_40px_rgba(0,0,0,0.38)]";
+      "flex w-fit max-w-[calc(100vw-2rem)] items-start gap-3 rounded-xl border p-3 text-foreground shadow-[0_16px_40px_rgba(0,0,0,0.38)]";
 
     const toastOptions = {
       class: baseClass,
@@ -48,7 +48,7 @@ export const showConfirmToast = ({
         <div className="flex-1 space-y-1">
           <p className="font-medium">{title}</p>
           {description && (
-            <p className="text-sm text-[rgb(156_163_175)]">{description}</p>
+            <p className="text-sm text-foreground-tertiary">{description}</p>
           )}
         </div>
       </div>,

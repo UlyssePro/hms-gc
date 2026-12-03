@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { AddButton } from "@/components/ui/add-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import {
   Dialog,
   DialogContent,
@@ -507,7 +508,7 @@ export function RepartitionCalendarView() {
     <div className="animate-fadeIn">
       <HeadCardPage
         subLabel={"Contenu pédagogique"}
-        labelCount={"répartition"}
+        labelCount={"répartit°"}
         total={filtered.length}
         query={query}
         setQuery={setQuery}
@@ -587,17 +588,20 @@ export function RepartitionCalendarView() {
                         </p>
                       </div>
                       <div className="flex items-center gap-1">
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-7 w-7 text-[#2eb4e9] hover:text-[#67c7f5]"
-                          onClick={() => {
-                            setInfoItem(item);
-                            setInfoModalOpen(true);
-                          }}
-                        >
-                          <Info className="h-3.5 w-3.5" />
-                        </Button>
+                        <Tooltip content="Voir les détails de la séance">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-7 w-7 text-[#2eb4e9] hover:text-[#67c7f5]"
+                            onClick={() => {
+                              setInfoItem(item);
+                              setInfoModalOpen(true);
+                            }}
+                            aria-label="Voir les détails de la séance"
+                          >
+                            <Info className="h-3.5 w-3.5" />
+                          </Button>
+                        </Tooltip>
                       </div>
                     </div>
                   </div>
@@ -716,18 +720,26 @@ export function RepartitionCalendarView() {
           style={{ top: 0, left: 0, right: 0, bottom: 0 }}
         >
           <div className="relative flex-1 overflow-hidden bg-white">
-            <button
-              onClick={() => {
-                setPdfModalOpen(false);
-                setPdfUrl((prev) => {
-                  if (prev) URL.revokeObjectURL(prev);
-                  return null;
-                });
-              }}
-              className="absolute top-1 right-1 z-10 rounded bg-black/60 text-red-500 hover:bg-black/80 w-5 h-5 flex items-center justify-center cursor-pointer"
+            <Tooltip
+              content="Fermer l’aperçu"
+              position="left"
+              wrapperClassName="absolute inline-flex top-1 right-1 z-10"
             >
-              X
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPdfModalOpen(false);
+                  setPdfUrl((prev) => {
+                    if (prev) URL.revokeObjectURL(prev);
+                    return null;
+                  });
+                }}
+                aria-label="Fermer l’aperçu"
+                className="rounded bg-black/60 text-red-500 hover:bg-black/80 w-5 h-5 flex items-center justify-center cursor-pointer"
+              >
+                X
+              </button>
+            </Tooltip>
             {pdfUrl && (
               <iframe
                 src={pdfUrl}

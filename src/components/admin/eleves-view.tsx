@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, {
   useCallback,
@@ -23,6 +23,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import { VoiceInput } from "@/components/ui/voice-input";
 import { Label } from "@/components/ui/label";
 import { VoiceTextarea } from "@/components/ui/voice-textarea";
@@ -40,9 +41,24 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { SearchInput } from "@/components/ui/search-input";
 import { Badge } from "../ui/badge";
 import { ExportPdfButton } from "../ui/export-pdf-button";
-import { FileText, RefreshCw } from "lucide-react";
+import { periodeDeDate } from "@/lib/calendrier";
+import {
+  FileText,
+  RefreshCw,
+  Users,
+  BookOpen,
+  Eye,
+  EyeOff,
+  Hash,
+  Cake,
+  Phone,
+  MapPin,
+  Trophy,
+  CheckCircle,
+  ClipboardList,
+  GraduationCap,
+} from "lucide-react";
 import HeadCardPage from "../HeadCardPage";
-import { ETATS_COMPORTE_LABEL } from "@/lib/comporte";
 
 // ---------------------------------------------------------------------------
 // Types & constantes
@@ -53,6 +69,7 @@ const MAX_PHOTO = 5 * 1024 * 1024; // 5 Mo
 
 type Genre = { id: string; label: string; gen: string };
 type ClasseSimple = { id: string; label: string };
+type Comportement = { id: string; titre: string; description: string | null };
 type Eleve = {
   id: string;
   firstname: string;
@@ -64,6 +81,7 @@ type Eleve = {
   obs: string | null;
   photo: string | null;
   libeleComporte: string | null;
+  montantLivre: number | null;
   classeId: string | null;
   classe: { id: string; label: string } | null;
   genreId: string | null;
@@ -122,10 +140,13 @@ export function ElevesView({ scope = "all" }: { scope?: "all" | "mine" }) {
   const [eleves, setEleves] = useState<Eleve[]>([]);
   const [genres, setGenres] = useState<Genre[]>([]);
   const [classes, setClasses] = useState<ClasseSimple[]>([]);
+  const [comportements, setComportements] = useState<Comportement[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [filterClasse, setFilterClasse] = useState<string>(ALL);
   const [filterGenre, setFilterGenre] = useState<string>(ALL);
+  const [viewMode, setViewMode] = useState<"cards" | "livre">("cards");
+  const [showTotal, setShowTotal] = useState(true);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Eleve | null>(null);
   const [enseignantInfo, setEnseignantInfo] = useState<{
@@ -138,12 +159,13 @@ export function ElevesView({ scope = "all" }: { scope?: "all" | "mine" }) {
   const [calendrier, setCalendrier] = useState<{
     periodes: { code: string; nom: string; debut: string; fin: string }[];
   } | null>(null);
+  const periodeCourante = periodeDeDate(new Date(), calendrier);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [pdfModalOpen, setPdfModalOpen] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
 
   const load = useCallback(async () => {
-    const [el, ge, cl, cal] = await Promise.all([
+    const [el, ge, cl, comp, cal] = await Promise.all([
       getJson<Eleve[]>(
         `/api/eleves${scope === "mine" ? "?scope=mine" : ""}`,
         [],
@@ -153,6 +175,7 @@ export function ElevesView({ scope = "all" }: { scope?: "all" | "mine" }) {
         `/api/classes${scope === "mine" ? "?scope=mine" : ""}`,
         [],
       ),
+      getJson<Comportement[]>("/api/comportements", []),
       getJson<{
         periodes: { code: string; nom: string; debut: string; fin: string }[];
       }>("/api/enseignant/calendrier", { periodes: [] }),
@@ -160,6 +183,7 @@ export function ElevesView({ scope = "all" }: { scope?: "all" | "mine" }) {
     setEleves(el);
     setGenres(ge);
     setClasses(cl);
+    setComportements(comp);
     setCalendrier(cal);
   }, [scope]);
 
@@ -232,7 +256,7 @@ export function ElevesView({ scope = "all" }: { scope?: "all" | "mine" }) {
 
   const handleDelete = async (e: Eleve) => {
     const ok = await showConfirmToast({
-      title: `Supprimer « ${e.firstname} ${e.lastname} » ?`,
+      title: `Supprimer Â« ${e.firstname} ${e.lastname} Â» ?`,
       description: "Ses notes et son emploi du temps seront aussi supprimés.",
       confirmLabel: "Supprimer",
       destructive: true,
@@ -242,6 +266,43 @@ export function ElevesView({ scope = "all" }: { scope?: "all" | "mine" }) {
       await api(`/api/eleves/${e.id}`, "DELETE");
       toast.success("Élève supprimé");
       await load();
+    } catch (err) {
+      toast.error((err as Error).message);
+    }
+  };
+
+  const handleMontantChange = (id: string, value: string) => {
+    setEleves((prev) =>
+      prev.map((e) =>
+        e.id === id
+          ? {
+              ...e,
+              montantLivre: (() => {
+                const c = String(value).replace(/\s/g, "").replace(",", ".");
+                return c === ""
+                  ? null
+                  : Number.isFinite(Number(c))
+                    ? Number(c)
+                    : e.montantLivre;
+              })(),
+            }
+          : e,
+      ),
+    );
+  };
+
+  const handleMontantSave = async (id: string, value: string) => {
+    try {
+      await api(`/api/eleves/${id}`, "PATCH", {
+        montantLivre: (() => {
+          const c = String(value).replace(/\s/g, "").replace(",", ".");
+          return c === ""
+            ? null
+            : Number.isFinite(Number(c))
+              ? Number(c)
+              : null;
+        })(),
+      });
     } catch (err) {
       toast.error((err as Error).message);
     }
@@ -475,14 +536,38 @@ export function ElevesView({ scope = "all" }: { scope?: "all" | "mine" }) {
         </div>
 
         <div className="flex justify-between">
-          <SearchInput value={search} onValueChange={setSearch} />
+          <div className="flex items-center gap-2">
+            <SearchInput value={search} onValueChange={setSearch} />
+            <Tooltip content="Afficher les élèves en cartes">
+              <Button
+                type="button"
+                variant={viewMode === "cards" ? "default" : "outline"}
+                size="icon"
+                onClick={() => setViewMode("cards")}
+                aria-label="Afficher les élèves en cartes"
+              >
+                <Users className="h-4 w-4 text-sky-400" />
+              </Button>
+            </Tooltip>
+            <Tooltip content="Afficher les élèves en livre">
+              <Button
+                type="button"
+                variant={viewMode === "livre" ? "default" : "outline"}
+                size="icon"
+                onClick={() => setViewMode("livre")}
+                aria-label="Afficher les élèves en livre"
+              >
+                <BookOpen className="h-4 w-4 text-amber-400" />
+              </Button>
+            </Tooltip>
+          </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Select value={filterClasse} onValueChange={setFilterClasse}>
-              <SelectTrigger className="w-[12rem]">
+              <SelectTrigger className="w-28">
                 <SelectValue placeholder="Classe" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={ALL}>Toutes les classes</SelectItem>
+                <SelectItem value={ALL}>Classes</SelectItem>
                 {classes.map((c) => (
                   <SelectItem key={c.id} value={c.id}>
                     {c.label}
@@ -491,11 +576,11 @@ export function ElevesView({ scope = "all" }: { scope?: "all" | "mine" }) {
               </SelectContent>
             </Select>
             <Select value={filterGenre} onValueChange={setFilterGenre}>
-              <SelectTrigger className="w-[10rem]">
+              <SelectTrigger className="w-28">
                 <SelectValue placeholder="Genre" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={ALL}>Tous les genres</SelectItem>
+                <SelectItem value={ALL}>Genres</SelectItem>
                 {genres.map((g) => (
                   <SelectItem key={g.id} value={g.id}>
                     {g.label}
@@ -503,17 +588,20 @@ export function ElevesView({ scope = "all" }: { scope?: "all" | "mine" }) {
                 ))}
               </SelectContent>
             </Select>
-            <AddButton onClick={openCreate}>Nouveau</AddButton>
+            <AddButton onClick={openCreate} disabled={viewMode === "livre"}>
+              Nouveau
+            </AddButton>
             <ExportPdfButton
               onClick={() => void handleExportElevesPdf()}
               disabled={
                 filtered.length === 0 ||
                 exportingPdf ||
                 enseignantLoading ||
-                !enseignantInfo
+                !enseignantInfo ||
+                viewMode === "livre"
               }
             >
-              <FileText className="h-4 w-4" />
+              <FileText className="h-4 w-4 text-red-400" />
               PDF Elèves
             </ExportPdfButton>
           </div>
@@ -528,12 +616,118 @@ export function ElevesView({ scope = "all" }: { scope?: "all" | "mine" }) {
             <div className="flex items-center justify-center h-64 text-slate-400">
               Aucune élève trouvé.
             </div>
-          ) : (
+          ) : viewMode === "livre" ? (
             <div className="h-full overflow-y-auto custom-scrollbar-hide">
+              <table className="w-full border-collapse text-sm">
+                <thead className="sticky top-0 z-10 bg-slate-900">
+                  <tr className="h-10">
+                    <th className="px-2 py-1 text-left text-[11px] font-medium text-slate-300 w-10">
+                      N°
+                    </th>
+                    <th className="px-2 py-1 text-left text-[11px] font-medium text-slate-300">
+                      Nom et prénoms
+                    </th>
+                    <th className="px-2 py-1 text-left text-[11px] font-medium text-slate-300 w-24">
+                      Classe
+                    </th>
+                    <th className="px-2 py-1 text-center text-[11px] font-medium text-slate-300 w-28">
+                      Numéro
+                    </th>
+                    <th className="px-2 py-1 text-right text-[11px] font-medium text-slate-300 w-36 pr-12">
+                      Montant
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800">
+                  {filtered.map((e, idx) => (
+                    <tr key={e.id} className="h-10 hover:bg-slate-800/40">
+                      <td className="px-2 py-1 text-slate-300">{idx + 1}</td>
+                      <td className="px-2 py-1 text-slate-200">
+                        {`${e.lastname} ${e.firstname}`.trim()}
+                      </td>
+                      <td className="px-2 py-1 text-slate-300">
+                        {e.classe?.label ?? "-"}
+                      </td>
+                      <td className="px-2 py-1 text-slate-300 text-center">
+                        {e.numero ?? "-"}
+                      </td>
+                      <td className="px-2 py-1 pr-9">
+                        <Input
+                          type="text"
+                          inputMode="decimal"
+                          defaultValue={
+                            e.montantLivre == null
+                              ? ""
+                              : e.montantLivre.toLocaleString("fr-FR", {
+                                  maximumFractionDigits: 2,
+                                })
+                          }
+                          onChange={(ev) =>
+                            handleMontantChange(e.id, ev.target.value)
+                          }
+                          onBlur={(ev) => {
+                            const parsed = ev.target.value
+                              .replace(/\s/g, "")
+                              .replace(",", ".");
+                            ev.target.value =
+                              parsed === ""
+                                ? ""
+                                : Number(parsed).toLocaleString("fr-FR", {
+                                    maximumFractionDigits: 2,
+                                  });
+                            void handleMontantSave(e.id, ev.target.value);
+                          }}
+                          className="h-8 w-36 text-right"
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr className="sticky bottom-0 z-10 bg-slate-900">
+                    <td colSpan={4} className="px-2 py-2">
+                      <div className="flex items-center justify-between h-6 rounded">
+                        <Tooltip
+                          content={
+                            showTotal ? "Masquer le total" : "Afficher le total"
+                          }
+                        >
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => setShowTotal((v) => !v)}
+                            aria-label={
+                              showTotal ? "Masquer le total" : "Afficher le total"
+                            }
+                          >
+                            {showTotal ? (
+                              <EyeOff className="h-4 w-4 text-slate-400" />
+                            ) : (
+                              <Eye className="h-4 w-4 text-slate-400" />
+                            )}
+                          </Button>
+                        </Tooltip>
+                      </div>
+                    </td>
+                    <td className="px-2 py-2 text-slate-200 text-right pr-12">
+                      {!showTotal
+                        ? filtered
+                            .reduce((acc, e) => acc + (e.montantLivre ?? 0), 0)
+                            .toLocaleString("fr-FR", {
+                              maximumFractionDigits: 0,
+                            })
+                        : "•••"}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          ) : (
               <div className="h-full">
                 {filtered.length === 0 ? (
                   <Empty
-                    icon="🎓"
+                    icon={<GraduationCap className="h-4 w-4 text-indigo-400" />}
                     msg={
                       eleves.length === 0
                         ? "Aucun élève enregistré."
@@ -546,6 +740,7 @@ export function ElevesView({ scope = "all" }: { scope?: "all" | "mine" }) {
                       <EleveCard
                         key={e.id}
                         eleve={e}
+                        comportements={comportements}
                         enseignantInfo={enseignantInfo}
                         calendrier={calendrier}
                         onEdit={() => openEdit(e)}
@@ -557,7 +752,6 @@ export function ElevesView({ scope = "all" }: { scope?: "all" | "mine" }) {
                   </div>
                 )}
               </div>
-            </div>
           )}
         </div>
       </div>
@@ -568,7 +762,10 @@ export function ElevesView({ scope = "all" }: { scope?: "all" | "mine" }) {
           eleve={editing}
           genres={genres}
           classes={classes}
+          comportements={comportements}
           teacherMode={scope === "mine"}
+          initialGenreId={filterGenre !== ALL ? filterGenre : undefined}
+          initialClasseId={filterClasse !== ALL ? filterClasse : undefined}
           onClose={() => setFormOpen(false)}
           onSaved={load}
         />
@@ -580,18 +777,26 @@ export function ElevesView({ scope = "all" }: { scope?: "all" | "mine" }) {
           style={{ top: 0, left: 0, right: 0, bottom: 0 }}
         >
           <div className="relative flex-1 overflow-hidden bg-white">
-            <button
-              onClick={() => {
-                setPdfModalOpen(false);
-                setPdfUrl((prev) => {
-                  if (prev) URL.revokeObjectURL(prev);
-                  return null;
-                });
-              }}
-              className="absolute top-1 right-1 z-10 rounded bg-black/60 text-red-500 hover:bg-black/80 w-5 h-5 flex items-center justify-center cursor-pointer"
+            <Tooltip
+              content="Fermer l’aperçu"
+              position="left"
+              wrapperClassName="absolute inline-flex top-1 right-1 z-10"
             >
-              X
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPdfModalOpen(false);
+                  setPdfUrl((prev) => {
+                    if (prev) URL.revokeObjectURL(prev);
+                    return null;
+                  });
+                }}
+                aria-label="Fermer l’aperçu"
+                className="rounded bg-black/60 text-red-500 hover:bg-black/80 w-5 h-5 flex items-center justify-center cursor-pointer"
+              >
+                X
+              </button>
+            </Tooltip>
             {pdfUrl && (
               <iframe
                 src={pdfUrl}
@@ -611,12 +816,14 @@ export function ElevesView({ scope = "all" }: { scope?: "all" | "mine" }) {
 // ---------------------------------------------------------------------------
 function EleveCard({
   eleve,
+  comportements,
   onEdit,
   onDelete,
   enseignantInfo,
   calendrier,
 }: {
   eleve: Eleve;
+  comportements?: Comportement[];
   onEdit?: () => void;
   onDelete?: () => void;
   enseignantInfo: {
@@ -640,8 +847,24 @@ function EleveCard({
   const [notesSelectedPeriode, setNotesSelectedPeriode] = useState<
     string | null
   >(null);
+  const notesPeriodeInitialisee = useRef(false);
+  const periodeCourante = periodeDeDate(new Date(), calendrier);
 
   const handleExportNotesPdf = async () => {
+    if (!notesPeriodeInitialisee.current) {
+      if (notesSelectedPeriode) {
+        notesPeriodeInitialisee.current = true;
+      } else {
+        const periode = calendrier?.periodes.find(
+          (item) =>
+            Number(item.code.replace(/[^0-9]/g, "")) === periodeCourante,
+        );
+        if (periode) {
+          setNotesSelectedPeriode(periode.code);
+          notesPeriodeInitialisee.current = true;
+        }
+      }
+    }
     setNotesModalOpen(true);
   };
 
@@ -754,7 +977,7 @@ function EleveCard({
         if (periode) {
           doc.setFontSize(9);
           doc.text(
-            `PÉRIODE : ${periode.code} — ${periode.nom}`,
+            `PÉRIODE : ${periode.code} â€” ${periode.nom}`,
             margin + 22,
             currentY,
           );
@@ -1107,7 +1330,32 @@ function EleveCard({
         { align: "center" },
       );
 
-      let y = 49;
+      // Photo de l'élève
+      try {
+        const photoRes = await fetch(
+          eleve.photo || badgeForGen(eleve.genre?.gen),
+        );
+        if (photoRes.ok) {
+          const photoBlob = await photoRes.blob();
+          const photoDataUrl = await new Promise<string | null>((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () =>
+              resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(photoBlob);
+          });
+          if (photoDataUrl) {
+            const format = photoDataUrl.startsWith("data:image/png")
+              ? "PNG"
+              : "JPEG";
+            doc.addImage(photoDataUrl, format, pageWidth / 2 - 10, 46, 20, 20);
+          }
+        }
+      } catch {
+        // photo facultative
+      }
+
+      let y = 72;
       const section = (title: string) => {
         if (y > pageHeight - 28) {
           doc.addPage();
@@ -1160,7 +1408,11 @@ function EleveCard({
             doc.setTextColor(148, 163, 184);
             const totalPages = (doc.internal as any).getNumberOfPages?.() || 1;
             const currentPage = (doc.internal as any).getCurrentPage?.() || 1;
-            doc.text(`Page ${currentPage}/${totalPages}`, margin, pageHeight - 7);
+            doc.text(
+              `Page ${currentPage}/${totalPages}`,
+              margin,
+              pageHeight - 7,
+            );
           },
         });
         y = ((doc as any).lastAutoTable?.finalY ?? y) + 5;
@@ -1181,8 +1433,14 @@ function EleveCard({
           ],
           ["Domicile", safeText(eleve.domic)],
           ["Année scolaire", annee],
-          ["Enseignant / matière", `${enseignant} — ${matiere}`],
-          ["Comportement", safeText(eleve.libeleComporte)],
+          ["Enseignant / matière", `${enseignant} â€” ${matiere}`],
+          [
+            "Comportement",
+            safeText(
+              comportements?.find((c) => c.id === eleve.libeleComporte)
+                ?.titre ?? eleve.libeleComporte,
+            ),
+          ],
           ["Observations", safeText(eleve.obs)],
         ],
         { 0: { cellWidth: 48, fontStyle: "bold" }, 1: { cellWidth: 120 } },
@@ -1203,7 +1461,7 @@ function EleveCard({
             average === null
               ? "Aucune note disponible"
               : average >= 10
-                ? "Moyenne ≥ 10"
+                ? "Moyenne â‰¥ 10"
                 : "Moyenne < 10",
           ],
           ["Présences", counts.PRESENT || 0, "Statut PRESENT"],
@@ -1613,17 +1871,17 @@ function EleveCard({
               {
                 label: "Notes",
                 onClick: () => void handleExportNotesPdf(),
-                icon: "🏆",
+                icon: <FileText className="h-4 w-4 text-red-400" />,
               },
               {
                 label: "Présence",
                 onClick: () => void handleExportPresencePdf(),
-                icon: "✅",
+                icon: <CheckCircle className="h-4 w-4 text-emerald-400" />,
               },
               {
                 label: "Récap",
                 onClick: () => void handleExportRecapPdf(),
-                icon: "📋",
+                icon: <ClipboardList className="h-4 w-4 text-purple-400" />,
               },
             ]}
           />
@@ -1631,17 +1889,17 @@ function EleveCard({
       </div>
 
       <div className="mt-3 space-y-1 border-t border-slate-800 pt-3 text-[11px] text-slate-400">
-        <InfoRow icon="🔢" text={eleve.numero} />
-        <InfoRow icon="🎂" text={eleve.dob} />
+        <InfoRow icon={<Hash className="h-3.5 w-3.5 text-cyan-400" />} text={eleve.numero} />
+        <InfoRow icon={<Cake className="h-3.5 w-3.5 text-pink-400" />} text={eleve.dob} />
 
         <InfoRow
-          icon="📞"
+          icon={<Phone className="h-3.5 w-3.5 text-green-400" />}
           text={formatPhoneNumber(
             !eleve.contact ? "0000000000" : eleve.contact,
           )}
         />
 
-        <InfoRow icon="📍" text={eleve.domic} />
+        <InfoRow icon={<MapPin className="h-3.5 w-3.5 text-orange-400" />} text={eleve.domic} />
         {!eleve.dob && !eleve.numero && !eleve.contact && !eleve.domic && (
           <span className="text-slate-600">
             Aucune information complémentaire
@@ -1653,7 +1911,7 @@ function EleveCard({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              Observation — {eleve.firstname} {eleve.lastname}
+              Observation â€” {eleve.firstname} {eleve.lastname}
             </DialogTitle>
             <DialogDescription>
               Projet et remarques dédiés à l'élève.
@@ -1671,18 +1929,26 @@ function EleveCard({
           style={{ top: 0, left: 0, right: 0, bottom: 0 }}
         >
           <div className="relative flex-1 overflow-hidden bg-white">
-            <button
-              onClick={() => {
-                setPdfModalOpen(false);
-                setPdfUrl((prev) => {
-                  if (prev) URL.revokeObjectURL(prev);
-                  return null;
-                });
-              }}
-              className="absolute top-1 right-1 z-10 rounded bg-black/60 text-red-500 hover:bg-black/80 w-5 h-5 flex items-center justify-center cursor-pointer"
+            <Tooltip
+              content="Fermer l’aperçu"
+              position="left"
+              wrapperClassName="absolute inline-flex top-1 right-1 z-10"
             >
-              X
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPdfModalOpen(false);
+                  setPdfUrl((prev) => {
+                    if (prev) URL.revokeObjectURL(prev);
+                    return null;
+                  });
+                }}
+                aria-label="Fermer l’aperçu"
+                className="rounded bg-black/60 text-red-500 hover:bg-black/80 w-5 h-5 flex items-center justify-center cursor-pointer"
+              >
+                X
+              </button>
+            </Tooltip>
             {pdfUrl && (
               <iframe
                 src={pdfUrl}
@@ -1699,7 +1965,7 @@ function EleveCard({
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>
-                Présences — {eleve.firstname} {eleve.lastname}
+                Présences â€” {eleve.firstname} {eleve.lastname}
               </DialogTitle>
               <DialogDescription>
                 {eleve.numero ? `Numéro : ${eleve.numero}` : ""} |{" "}
@@ -1758,17 +2024,19 @@ function EleveCard({
                 />
               </div>
               <div className="flex justify-between items-center">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  onClick={() => {
-                    setSelectedPeriode(null);
-                    setSelectedDate(null);
-                  }}
-                  title="Rafraîchir"
-                >
-                  <RefreshCw className="h-4 w-4" />
-                </Button>
+                <Tooltip content="Rafraîchir">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => {
+                      setSelectedPeriode(null);
+                      setSelectedDate(null);
+                    }}
+                    aria-label="Rafraîchir"
+                  >
+                    <RefreshCw className="h-4 w-4 text-yellow-400" />
+                  </Button>
+                </Tooltip>
                 <div className="flex gap-3">
                   <Button
                     variant="outline"
@@ -1782,7 +2050,7 @@ function EleveCard({
                       (!selectedDate && !selectedPeriode) || exportingPdf
                     }
                   >
-                    {exportingPdf ? "Chargement…" : "Afficher"}
+                    {exportingPdf ? "Chargementâ€¦" : "Afficher"}
                   </Button>
                 </div>
               </div>
@@ -1796,7 +2064,7 @@ function EleveCard({
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle>
-                Relevé de notes — {eleve.firstname} {eleve.lastname}
+                Relevé de notes â€” {eleve.firstname} {eleve.lastname}
               </DialogTitle>
               <DialogDescription>
                 Sélectionnez une période pour filtrer, ou laissez vide pour tout
@@ -1819,7 +2087,12 @@ function EleveCard({
                     <SelectItem value="">Toutes les périodes</SelectItem>
                     {calendrier?.periodes.map((p) => (
                       <SelectItem key={p.code} value={p.code}>
-                        {p.code} — {p.nom}
+                        {p.code} â€” {p.nom}
+                        <span className="text-red-600">
+                          {Number(p.code.replace(/\D/g, "")) === periodeCourante
+                            ? " *"
+                            : ""}
+                        </span>
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -1833,7 +2106,7 @@ function EleveCard({
                   Annuler
                 </Button>
                 <Button onClick={handleNotesAfficher} disabled={exportingPdf}>
-                  {exportingPdf ? "Chargement…" : "Afficher"}
+                  {exportingPdf ? "Chargementâ€¦" : "Afficher"}
                 </Button>
               </div>
             </div>
@@ -1844,7 +2117,7 @@ function EleveCard({
   );
 }
 
-function InfoRow({ icon, text }: { icon: string; text: string | null }) {
+function InfoRow({ icon, text }: { icon: React.ReactNode; text: string | null }) {
   return (
     <div className="flex items-center gap-1.5 truncate">
       <span>{icon}</span>
@@ -1856,7 +2129,7 @@ function InfoRow({ icon, text }: { icon: string; text: string | null }) {
 // ---------------------------------------------------------------------------
 // État vide
 // ---------------------------------------------------------------------------
-function Empty({ icon, msg }: { icon: string; msg: string }) {
+function Empty({ icon, msg }: { icon: React.ReactNode; msg: string }) {
   return (
     <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-10 text-center">
       <div className="text-3xl">{icon}</div>
@@ -1872,22 +2145,32 @@ function EleveFormDialog({
   eleve,
   genres,
   classes,
+  comportements,
   teacherMode = false,
+  initialGenreId,
+  initialClasseId,
   onClose,
   onSaved,
 }: {
   eleve: Eleve | null;
   genres: Genre[];
   classes: ClasseSimple[];
+  comportements: Comportement[];
   teacherMode?: boolean;
+  initialGenreId?: string;
+  initialClasseId?: string;
   onClose: () => void;
   onSaved: () => Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
   const [firstname, setFirstname] = useState(eleve?.firstname ?? "");
   const [lastname, setLastname] = useState(eleve?.lastname ?? "");
-  const [genreId, setGenreId] = useState(eleve?.genreId ?? NONE);
-  const [classeId, setClasseId] = useState(eleve?.classeId ?? NONE);
+  const [genreId, setGenreId] = useState(
+    eleve?.genreId ?? initialGenreId ?? NONE,
+  );
+  const [classeId, setClasseId] = useState(
+    eleve?.classeId ?? initialClasseId ?? NONE,
+  );
   const [dob, setDob] = useState(eleve?.dob ?? "");
   const [contact, setContact] = useState(eleve?.contact ?? "");
   const [numero, setNumero] = useState(eleve?.numero ?? "");
@@ -2145,7 +2428,7 @@ function EleveFormDialog({
                 )}
               </div>
               <p className="text-[11px] text-slate-500">
-                PNG, JPG, WEBP ou GIF — max 5 Mo.
+                PNG, JPG, WEBP ou GIF â€” max 5 Mo.
               </p>
             </div>
           </div>
@@ -2170,7 +2453,7 @@ function EleveFormDialog({
             <Field label="Genre">
               <Select value={genreId} onValueChange={setGenreId}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Sélectionner…" />
+                  <SelectValue placeholder="Sélectionnerâ€¦" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={NONE}>Non précisé</SelectItem>
@@ -2185,7 +2468,7 @@ function EleveFormDialog({
             <Field label="Classe">
               <Select value={classeId} onValueChange={setClasseId}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Sélectionner…" />
+                  <SelectValue placeholder="Sélectionnerâ€¦" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={NONE}>Aucune</SelectItem>
@@ -2210,7 +2493,7 @@ function EleveFormDialog({
               <VoiceInput
                 spell="code"
                 value={numero}
-                placeholder="N° élève"
+                placeholder="NÂ° élève"
                 onValueChange={(v) => setNumero(v)}
                 onDictated={(v) => setNumero(suffixeNumero(v))}
                 onBlur={() => setNumero(suffixeNumero())}
@@ -2238,7 +2521,7 @@ function EleveFormDialog({
           {eleve && (
             <div className="flex flex-col gap-4 sm:flex-row">
               <div className="flex-1">
-                <Field label="État de comportement">
+                <Field label="Comportement">
                   <Select
                     value={libeleComporte}
                     onValueChange={setLibeleComporte}
@@ -2248,13 +2531,11 @@ function EleveFormDialog({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value={NONE}>Non renseigné</SelectItem>
-                      {Object.entries(ETATS_COMPORTE_LABEL).map(
-                        ([code, label]) => (
-                          <SelectItem key={code} value={code}>
-                            {label}
-                          </SelectItem>
-                        ),
-                      )}
+                      {comportements.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.titre}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </Field>
@@ -2264,7 +2545,7 @@ function EleveFormDialog({
                   label="Note de comportement (/20)"
                   hint={
                     loadingNote
-                      ? "Chargement…"
+                      ? "Chargementâ€¦"
                       : "Vider le champ supprime la note."
                   }
                 >
@@ -2274,7 +2555,7 @@ function EleveFormDialog({
                     min={0}
                     max={20}
                     step={0.25}
-                    placeholder="—"
+                    placeholder="â€”"
                     disabled={loadingNote}
                     onValueChange={(v) => setNComporte(v)}
                   />
@@ -2286,7 +2567,7 @@ function EleveFormDialog({
           <Field label="Observation">
             <VoiceTextarea
               value={obs}
-              placeholder="Remarques éventuelles…"
+              placeholder="Remarques éventuellesâ€¦"
               onValueChange={(v) => setObs(v)}
             />
           </Field>
@@ -2297,7 +2578,7 @@ function EleveFormDialog({
             Annuler
           </Button>
           <Button onClick={handleSubmit} disabled={busy}>
-            {busy ? "Enregistrement…" : eleve ? "Enregistrer" : "Créer"}
+            {busy ? "Enregistrementâ€¦" : eleve ? "Enregistrer" : "Créer"}
           </Button>
         </DialogFooter>
       </DialogContent>

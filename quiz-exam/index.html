@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Examen Informatique</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="quiz-container">
+      <!-- Écran des questions -->
+      <div id="quiz-screen">
+        <div class="quiz-header">
+          <span class="quiz-title">Examen Informatique</span>
+          <div class="header-right">
+            <span class="timer-badge" id="timer-display">⏱️ 03:00</span>
+            <span class="progress-text" id="progress-text"
+              >Question 1 / 20</span
+            >
+          </div>
+        </div>
+
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <span class="topic-badge" id="topic-badge">Thème</span>
+        <div class="question-text" id="question-text">Chargement...</div>
+
+        <div class="hint-box" id="hint-box"></div>
+
+        <div class="quiz-footer">
+          <button type="button" class="btn btn-next" id="next-btn">
+            Question suivante →
+          </button>
+        </div>
+      </div>
+
+      <!-- Écran de correction final pour le professeur -->
+      <!-- Écran final protégé par code PIN Professeur -->
+      <div class="score-screen" id="score-screen">
+        <!-- Zone de verrouillage -->
+        <div id="pin-lock-box" class="pin-box">
+          <h2>🔒 Fin du Quiz</h2>
+          <p class="score-message">
+            Entrez le code PIN professeur pour afficher le corrigé :
+          </p>
+          <div class="pin-input-group">
+            <input
+              type="password"
+              id="pin-input"
+              class="pin-input"
+              placeholder="Code PIN"
+              maxlength="10"
+            />
+            <button type="button" class="btn btn-next" id="unlock-btn">
+              Déverrouiller
+            </button>
+          </div>
+          <p id="pin-error" class="pin-error">Code PIN incorrect.</p>
+        </div>
+
+        <!-- Zone de correction (cachée tant que le PIN n'est pas validé) -->
+        <div id="correction-content" style="display: none">
+          <h2>✅ Correction Professeur</h2>
+          <p class="score-message">
+            Voici les réponses attendues pour chacune des 20 questions :
+          </p>
+
+          <div class="correction-list" id="correction-list"></div>
+
+          <button
+            type="button"
+            class="btn btn-next btn-restart"
+            id="restart-btn"
+          >
+            Nouvelle partie
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

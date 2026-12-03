@@ -38,6 +38,10 @@ export default function AdminPage() {
     return <RepartitionsPlanningView />;
   }
 
+  if (activeTab === "utilisateurs") {
+    return <UsersView />;
+  }
+
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 rounded-2xl border border-[#1e293b] bg-[#111827]/60 p-10 text-center">
       <span className="text-4xl">🚧</span>

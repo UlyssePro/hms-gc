@@ -36,38 +36,64 @@ export async function GET(req: NextRequest) {
         { status: 400 },
       );
     }
+    const dateFromBound = new Date(`${dateFrom}T00:00:00.000Z`);
+    const dateToBound = new Date(`${dateTo}T23:59:59.999Z`);
 
-    const grilles = await prisma.grilleEmploiTemps.findMany({
-      where: {
-        enseignantId,
-        date: {
-          gte: new Date(dateFrom),
-          lte: new Date(dateTo),
+    const [grilles, fpjPresences] = await Promise.all([
+      prisma.grilleEmploiTemps.findMany({
+        where: {
+          enseignantId,
+          date: {
+            gte: dateFromBound,
+            lte: dateToBound,
+          },
+          statut: "FAIT",
         },
-        statut: "FAIT",
-      },
-      select: {
-        id: true,
-        jour: true,
-        position: true,
-        statut: true,
-        task: true,
-        annee: true,
-        date: true,
-        horaireId: true,
-        classeId: true,
-        classe: { select: { id: true, label: true } },
-        enseignantId: true,
-        enseignant: { select: { id: true, nom: true, prenom: true } },
-        matiereId: true,
-        matiere: { select: { id: true, label: true } },
-        lieuId: true,
-        lieuEcole: { select: { id: true, label: true } },
-      },
-      orderBy: [{ date: "asc" }, { position: "asc" }],
-    });
+        select: {
+          id: true,
+          jour: true,
+          position: true,
+          statut: true,
+          task: true,
+          annee: true,
+          date: true,
+          horaireId: true,
+          classeId: true,
+          classe: { select: { id: true, label: true } },
+          enseignantId: true,
+          enseignant: { select: { id: true, nom: true, prenom: true } },
+          matiereId: true,
+          matiere: { select: { id: true, label: true } },
+          lieuId: true,
+          lieuEcole: { select: { id: true, label: true } },
+        },
+        orderBy: [{ date: "asc" }, { position: "asc" }],
+      }),
+      prisma.fpjPresence.findMany({
+        where: {
+          enseignantId,
+          date: {
+            gte: dateFromBound,
+            lte: dateToBound,
+          },
+        },
+        select: {
+          id: true,
+          date: true,
+          debut: true,
+          fin: true,
+          observations: true,
+          statut: true,
+          classeId: true,
+          classeTypeId: true,
+          classe: { select: { id: true, label: true } },
+          classeType: { select: { id: true, label: true } },
+        },
+        orderBy: [{ date: "asc" }, { debut: "asc" }],
+      }),
+    ]);
 
-    return NextResponse.json({ grilles });
+    return NextResponse.json({ grilles, fpjPresences });
   } catch (error) {
     console.error("Erreur GET edt/fait-mois :", error);
     return NextResponse.json(

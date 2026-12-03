@@ -317,14 +317,14 @@ export default function LoginPage() {
                         {eleves.map((e) => (
                           <SelectItem key={e.id} value={e.id}>
                             {e.firstname} {e.lastname}{" "}
-                            <span className="text-[rgb(156_163_175)]">
+                            <span className="text-foreground-tertiary">
                               (N° {e.numero || "?"})
                             </span>
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
-                    <p className="text-xs text-[rgb(156_163_175)]">
+                    <p className="text-xs text-foreground-tertiary">
                       Pas de mot de passe — sélectionnez simplement votre nom
                     </p>
                   </div>
@@ -343,7 +343,7 @@ export default function LoginPage() {
                     <SelectItem key={s.id} value={s.id}>
                       {s.label}
                       {s.isCurrent ? (
-                        <span className="ml-2 text-xs text-[rgb(156_163_175)]">
+                        <span className="ml-2 text-xs text-foreground-tertiary">
                           (en cours)
                         </span>
                       ) : null}
@@ -357,10 +357,10 @@ export default function LoginPage() {
               type="submit"
               className={`w-full ${
                 role === "admin"
-                  ? "bg-[rgb(255_77_77)] text-white hover:bg-[rgb(240_70_70)]"
+                  ? "bg-accent-red text-white hover:bg-[rgb(240_70_70)]"
                   : role === "prof"
-                    ? "bg-[rgb(108_230_241)] text-[rgb(17_24_40)] hover:bg-[rgb(94_217_229)]"
-                    : "bg-[rgb(168_85_247)] text-white hover:bg-[rgb(150_75_230)]"
+                    ? "bg-accent-cyan text-[rgb(17_24_40)] hover:bg-[rgb(94_217_229)]"
+                    : "bg-accent-purple text-white hover:bg-[rgb(150_75_230)]"
               }`}
               disabled={
                 !sessionId || (role === "eleve" && (!classe || !eleveId))

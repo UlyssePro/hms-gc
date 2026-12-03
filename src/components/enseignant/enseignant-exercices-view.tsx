@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import type { Socket } from "socket.io-client";
 
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import {
   Dialog,
   DialogContent,
@@ -45,6 +46,7 @@ import {
   type CalendrierScolaire,
 } from "@/lib/repartition";
 import { getClasseBadgeClass } from "@/lib/badge-colors";
+import { periodeDeDate } from "@/lib/calendrier";
 import HeadCardPage from "../HeadCardPage";
 import SpeechPlayer from "../speech/SpeechPlayer";
 
@@ -465,41 +467,47 @@ function ReponsesModal({
                       <span className="mr-1 text-[11px] text-red-300">
                         Confirmer ?
                       </span>
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant="ghost"
-                        className="h-6 w-6 text-[#34d399] hover:text-[#6ee7b7]"
-                        disabled={deletingEleveId === r.eleveId}
-                        onClick={() => void supprimerReponse(r)}
-                        title="Confirmer la suppression"
-                      >
-                        <CheckCircle className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant="ghost"
-                        className="h-6 w-6 text-slate-400 hover:text-slate-200"
-                        disabled={deletingEleveId === r.eleveId}
-                        onClick={() => setConfirmingEleveId(null)}
-                        title="Annuler la suppression"
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
+                      <Tooltip content="Confirmer la suppression">
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          className="h-6 w-6 text-[#34d399] hover:text-[#6ee7b7]"
+                          disabled={deletingEleveId === r.eleveId}
+                          onClick={() => void supprimerReponse(r)}
+                          aria-label="Confirmer la suppression"
+                        >
+                          <CheckCircle className="h-4 w-4" />
+                        </Button>
+                      </Tooltip>
+                      <Tooltip content="Annuler la suppression">
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          className="h-6 w-6 text-slate-400 hover:text-slate-200"
+                          disabled={deletingEleveId === r.eleveId}
+                          onClick={() => setConfirmingEleveId(null)}
+                          aria-label="Annuler la suppression"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </Tooltip>
                     </div>
                   ) : (
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="ghost"
-                      className="h-7 w-7 text-red-500 hover:text-red-400"
-                      disabled={deletingEleveId === r.eleveId}
-                      onClick={() => setConfirmingEleveId(r.eleveId)}
-                      title="Supprimer la réponse de cet élève"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    <Tooltip content="Supprimer la réponse de cet élève">
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        className="h-7 w-7 text-red-500 hover:text-red-400"
+                        disabled={deletingEleveId === r.eleveId}
+                        onClick={() => setConfirmingEleveId(r.eleveId)}
+                        aria-label="Supprimer la réponse de cet élève"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </Tooltip>
                   )}
                 </div>
               </div>
@@ -751,6 +759,7 @@ export function EnseignantExercicesView({
   const [lotDialogOpen, setLotDialogOpen] = useState(false);
   const [notesLotDialogOpen, setNotesLotDialogOpen] = useState(false);
   const [lotPeriode, setLotPeriode] = useState<string>(NONE);
+  const lotPeriodeInitialisee = useRef(false);
   const [lotClasseTypeId, setLotClasseTypeId] = useState<string>(NONE);
   const socketRef = useRef<Socket | null | undefined>(socket);
   socketRef.current = socket;
@@ -789,6 +798,8 @@ export function EnseignantExercicesView({
     };
   }, [socket]);
 
+  const periodeCourante = periodeDeDate(new Date(), calendrier);
+
   // Periodes disponibles dans la banque d exercices
   const periodesDisponibles = useMemo(() => {
     const set = new Set<number>();
@@ -797,6 +808,23 @@ export function EnseignantExercicesView({
     }
     return [...set].sort((a, b) => a - b);
   }, [exercices]);
+
+  useEffect(() => {
+    if (lotPeriodeInitialisee.current) return;
+    if (lotPeriode !== NONE) {
+      lotPeriodeInitialisee.current = true;
+      return;
+    }
+    if (
+      periodeCourante === null ||
+      !periodesDisponibles.includes(periodeCourante)
+    ) {
+      return;
+    }
+
+    setLotPeriode(String(periodeCourante));
+    lotPeriodeInitialisee.current = true;
+  }, [lotPeriode, periodesDisponibles, periodeCourante]);
 
   // Lancement par lot : les exercices d une periode partent ensemble.
   const lancerLot = useCallback(
@@ -1157,18 +1185,26 @@ export function EnseignantExercicesView({
         handleExportPdf={handleExportExercicesPdf}
         headerActions={
           <div className="flex items-center gap-2">
-            <Button
-              className="rounded-xl bg-[#22c55e] font-semibold text-white hover:bg-[#16a34a]"
-              onClick={() => setLotDialogOpen(true)}
-              disabled={!!socket && !socket.connected}
-              title={
+            <Tooltip
+              content={
                 lotLance
                   ? "Un lot d exercices est deja en cours"
                   : "Lancer les exercices d une periode"
               }
             >
-              <Zap className="h-4 w-4" />
-            </Button>
+              <Button
+                className="rounded-xl bg-[#22c55e] font-semibold text-white hover:bg-[#16a34a]"
+                onClick={() => setLotDialogOpen(true)}
+                disabled={!!socket && !socket.connected}
+                aria-label={
+                  lotLance
+                    ? "Un lot d'exercices est déjà en cours"
+                    : "Lancer les exercices d'une période"
+                }
+              >
+                <Zap className="h-4 w-4" />
+              </Button>
+            </Tooltip>
           </div>
         }
         filtres={filtres}
@@ -1375,6 +1411,9 @@ export function EnseignantExercicesView({
                     {periodesDisponibles.map((p) => (
                       <SelectItem key={p} value={String(p)}>
                         Periode {p}
+                        <span className="text-red-600">
+                          {p === periodeCourante ? " *" : ""}
+                        </span>
                       </SelectItem>
                     ))}
                   </SelectContent>

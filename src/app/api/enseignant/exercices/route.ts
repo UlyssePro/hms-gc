@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getEdtActor } from "@/lib/enseignant-auth";
+import { parseFaceoffClues } from "@/lib/champion-engine";
 import { NextRequest, NextResponse } from "next/server";
 import { calendrierEtSemaineCourante } from "@/lib/repartition-queries";
 
@@ -14,6 +15,7 @@ type ExerciceRow = {
   categorie: string;
   niveau: string;
   date: string | null;
+  indices: string[];
 };
 
 type ClasseTypeRow = {
@@ -110,6 +112,8 @@ export async function GET(req: NextRequest) {
           niveau: true,
           periode: true,
           date: true,
+          points: true,
+          championIndicesJson: true,
         },
         orderBy: [{ ordre: "asc" }, { date: "asc" }],
       }),
@@ -122,10 +126,13 @@ export async function GET(req: NextRequest) {
       }),
     ]);
 
-    const exercices: ExerciceRow[] = exercicesRows.map((item) => ({
-      ...item,
-      date: item.date ? item.date.toISOString() : null,
-    }));
+    const exercices: ExerciceRow[] = exercicesRows.map(
+      ({ championIndicesJson, ...item }) => ({
+        ...item,
+        date: item.date ? item.date.toISOString() : null,
+        indices: parseFaceoffClues(championIndicesJson),
+      }),
+    );
 
     return NextResponse.json({
       classeTypes,

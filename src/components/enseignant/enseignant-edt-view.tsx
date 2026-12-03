@@ -3,9 +3,10 @@
 import { Fragment, useContext, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import { ExportPdfButton } from "@/components/ui/export-pdf-button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
-import { FileText, FileUp, ClipboardCheck } from "lucide-react";
+import { FileText, FileUp, ClipboardCheck, Pencil, Plus } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -14,13 +15,23 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { EdtPrimitifModal } from "@/components/enseignant/edt-primitif-modal";
-import { convertDayToLetter } from "@/lib/fpj.utils";
+import {
+  EdtFpjEntryDialog,
+  type FpjPresenceItem,
+} from "@/components/enseignant/edt-fpj-entry-dialog";
+import { EdtFpjPresencesDialog } from "@/components/enseignant/edt-fpj-presences-dialog";
+import {
+  convertDayToLetter,
+  fusionnerCreneauxFpj,
+  nombreEnLettresFrancais,
+  type FpjCourseLine,
+} from "@/lib/fpj.utils";
 import { getClasseColorRgb } from "@/lib/badge-colors";
-import { getSignatureRandomization } from "@/lib/signature-randomization";
 import {
   couleurMatiere,
   creneauxParSection,
   libelleHoraire,
+  minutesDepuisMinuit,
   type HoraireLike,
 } from "@/lib/edt";
 import {
@@ -58,61 +69,15 @@ function semaineAujourdhuiEdt(
   return fallbackId ?? null;
 }
 
-function nombreEnLettres(nombre: number): string {
-  if (nombre === 0) return "zéro";
-  if (nombre > 999) return String(nombre);
-  const unite = [
-    "",
-    "un",
-    "deux",
-    "trois",
-    "quatre",
-    "cinq",
-    "six",
-    "sept",
-    "huit",
-    "neuf",
-    "dix",
-    "onze",
-    "douze",
-    "treize",
-    "quatorze",
-    "quinze",
-    "seize",
-    "dix-sept",
-    "dix-huit",
-    "dix-neuf",
-  ];
-  const dizaine = [
-    "",
-    "",
-    "vingt",
-    "trente",
-    "quarante",
-    "cinquante",
-    "soixante",
-    "soixante",
-    "quatre-vingt",
-    "quatre-vingt",
-  ];
-  if (nombre < 20) return unite[nombre];
-  if (nombre < 100) {
-    const d = Math.floor(nombre / 10);
-    const u = nombre % 10;
-    if (d === 7 || d === 9) {
-      return `${dizaine[d]}-${unite[10 + u]}`;
-    }
-    if (u === 1 && d !== 8) {
-      return `${dizaine[d]}-et-un`;
-    }
-    return `${dizaine[d]}${u ? "-" + unite[u] : ""}`;
-  }
-  const c = Math.floor(nombre / 100);
-  const r = nombre % 100;
-  if (c === 1) {
-    return `cent${r ? " " + nombreEnLettres(r) : ""}`;
-  }
-  return `${unite[c]} cents${r ? " " + nombreEnLettres(r) : ""}`;
+function formatDuration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+  return `${hours}h${remainingMinutes ? String(remainingMinutes).padStart(2, "0") : ""}`;
+}
+
+function formatHoraireTime(value: string): string {
+  const [hours, minutes] = value.split(":");
+  return `${Number(hours)}h${minutes}`;
 }
 
 type Jour = { valeur: number; label: string };
@@ -135,6 +100,17 @@ type Semaine = {
 };
 type Saison = { id: string; label: string; periode: string };
 type Ref = { id: string; label: string };
+type FpjPresencePayload = {
+  date: string;
+  debut: string;
+  fin: string;
+  observations: string | null;
+  statut: string;
+  classeId: string | null;
+  classeTypeId: string | null;
+  classe: { id: string; label: string } | null;
+  classeType: { id: string; label: string } | null;
+};
 
 type EdtData = {
   jours: Jour[];
@@ -218,56 +194,60 @@ function CoursePill({
   }, [course.task]);
   const taskLabels = taskItems.map((item) => item.label).join(", ");
   return (
-    <button
-      type="button"
-      onClick={(event) => {
-        if (draggedId) {
-          event.preventDefault();
-          return;
-        }
-        onOpen();
-      }}
-      draggable={draggable}
-      onDragStart={(event) => {
-        if (!draggable) return;
-        onDragStart(course.id);
-        event.dataTransfer.setData("text/plain", course.id);
-        event.dataTransfer.effectAllowed = "move";
-      }}
-      onDragEnd={onDragEnd}
-      className="group h-[2.6rem] w-full rounded-md border px-1.5 py-1 text-left transition duration-150 hover:brightness-[1.35]"
-      style={{
-        background,
-        borderColor,
-        color: "#ffffff",
-        opacity: draggedId === course.id ? 0.5 : 1,
-      }}
-      title="Modifier ce cours"
+    <Tooltip
+      content="Modifier ce cours"
+      wrapperClassName="relative block h-[2.6rem] w-full"
     >
-      <span className="flex h-2 items-center gap-1.5 px-2">
-        <span className="min-w-0 flex-1 truncate text-[10px] font-semibold leading-tight">
-          {course.classe?.label ?? "Classe"}
+      <button
+        type="button"
+        onClick={(event) => {
+          if (draggedId) {
+            event.preventDefault();
+            return;
+          }
+          onOpen();
+        }}
+        draggable={draggable}
+        onDragStart={(event) => {
+          if (!draggable) return;
+          onDragStart(course.id);
+          event.dataTransfer.setData("text/plain", course.id);
+          event.dataTransfer.effectAllowed = "move";
+        }}
+        onDragEnd={onDragEnd}
+        className="group h-full w-full rounded-md border px-1.5 py-1 text-left transition duration-150 hover:brightness-[1.35]"
+        style={{
+          background,
+          borderColor,
+          color: "#ffffff",
+          opacity: draggedId === course.id ? 0.5 : 1,
+        }}
+      >
+        <span className="flex h-2 items-center gap-1.5 px-2">
+          <span className="min-w-0 flex-1 truncate text-[10px] font-semibold leading-tight">
+            {course.classe?.label ?? "Classe"}
+          </span>
+          {course.task && (
+            <ClipboardCheck className="h-3 w-3 shrink-0 text-slate-300" />
+          )}
+          {course.statut === "VERROUILLE" && (
+            <span className="ml-auto shrink-0 text-[14px]">🔒</span>
+          )}
+          {course.statut === "FAIT" && (
+            <span className="ml-auto shrink-0 text-[14px] text-emerald-400">
+              ✓
+            </span>
+          )}
         </span>
-        {course.task && (
-          <ClipboardCheck className="h-3 w-3 shrink-0 text-slate-300" />
+        {(taskLabels || course.lieuEcole?.label) && (
+          <div className="flex min-w-0 items-center justify-between gap-1 text-[9px] leading-tight opacity-80 mt-1 px-2">
+            <span className="min-w-0 truncate">
+              {taskLabels || course.lieuEcole?.label || "Salle —"}
+            </span>
+          </div>
         )}
-        {course.statut === "VERROUILLE" && (
-          <span className="ml-auto shrink-0 text-[14px]">🔒</span>
-        )}
-        {course.statut === "FAIT" && (
-          <span className="ml-auto shrink-0 text-[14px] text-emerald-400">
-            ✓
-          </span>
-        )}
-      </span>
-      {(taskLabels || course.lieuEcole?.label) && (
-        <div className="flex min-w-0 items-center justify-between gap-1 text-[9px] leading-tight opacity-80 mt-1 px-2">
-          <span className="min-w-0 truncate">
-            {taskLabels || course.lieuEcole?.label || "Salle —"}
-          </span>
-        </div>
-      )}
-    </button>
+      </button>
+    </Tooltip>
   );
 }
 
@@ -281,9 +261,17 @@ export function EnseignantEdtView() {
   const [modalOuvert, setModalOuvert] = useState(false);
   const [modalJour, setModalJour] = useState<number>(1);
   const [modalPosition, setModalPosition] = useState<number>(1);
+  const [fpjEntryOpen, setFpjEntryOpen] = useState(false);
+  const [fpjEntryDate, setFpjEntryDate] = useState("");
+  const [fpjEntryDayLabel, setFpjEntryDayLabel] = useState("");
+  const [fpjPresenceToEdit, setFpjPresenceToEdit] =
+    useState<FpjPresenceItem | null>(null);
+  const [fpjManagerOpen, setFpjManagerOpen] = useState(false);
+  const [fpjManagerReloadKey, setFpjManagerReloadKey] = useState(0);
   const [edtModalKey, setEdtModalKey] = useState<string | null>(null);
   const [edtModalLoaded, setEdtModalLoaded] = useState(false);
   const [toutesClasses, setToutesClasses] = useState<Ref[]>([]);
+  const [tousTypesClasse, setTousTypesClasse] = useState<Ref[]>([]);
   const [toutesSalles, setToutesSalles] = useState<Ref[]>([]);
   const nav = useEnseignantNav();
 
@@ -318,6 +306,17 @@ export function EnseignantEdtView() {
   const [coursDraggedId, setCoursDraggedId] = useState<string | null>(null);
 
   const semaine = data.semainesEdt.find((item) => item.id === semaineId);
+
+  function ouvrirSaisieFpj(jour: Jour) {
+    const date = semaine ? parseLocalDate(semaine.debut) : new Date();
+    date.setDate(date.getDate() + jour.valeur - 1);
+    setFpjPresenceToEdit(null);
+    setFpjEntryDate(
+      `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`,
+    );
+    setFpjEntryDayLabel(jour.label);
+    setFpjEntryOpen(true);
+  }
 
   const defaultEnseignantId = nav.user?.profile?.id ?? null;
   const defaultMatiereId = useMemo(() => {
@@ -371,17 +370,24 @@ export function EnseignantEdtView() {
     let alive = true;
     (async () => {
       try {
-        const [classesRes, lieuxRes] = await Promise.all([
+        const [classesRes, lieuxRes, classeTypesRes] = await Promise.all([
           fetch("/api/classes?scope=all", { credentials: "include" }),
           fetch("/api/lieux", { credentials: "include" }),
+          fetch("/api/classe-types", { credentials: "include" }),
         ]);
         if (!classesRes.ok || !lieuxRes.ok) return;
         const [classesJson, lieuxJson] = await Promise.all([
           classesRes.json().catch(() => []),
           lieuxRes.json().catch(() => []),
         ]);
+        const classeTypesJson = classeTypesRes.ok
+          ? await classeTypesRes.json().catch(() => [])
+          : [];
         if (alive) {
           setToutesClasses(classesJson as Ref[]);
+          setTousTypesClasse(
+            Array.isArray(classeTypesJson) ? (classeTypesJson as Ref[]) : [],
+          );
           setToutesSalles(lieuxJson as Ref[]);
         }
       } catch {}
@@ -561,6 +567,19 @@ export function EnseignantEdtView() {
   }, [data.grilles]);
 
   const semaineNumero = semaine?.numero;
+  const dateActuelle = new Date();
+  const moisFpjActuel = `${dateActuelle.getFullYear()}-${String(dateActuelle.getMonth() + 1).padStart(2, "0")}`;
+
+  useEffect(() => {
+    if (loading || data.grilles.length > 0) return;
+
+    toast.info(
+      semaineNumero
+        ? `Aucun cours dans l’EDT pour la semaine S${semaineNumero}. Vous pouvez ajouter une présence avec le bouton + du jour concerné.`
+        : "Aucune donnée trouvée. Vous pouvez ajouter une présence avec le bouton + du jour concerné.",
+      { id: "edt-semaine-vide" },
+    );
+  }, [data.grilles.length, loading, semaineNumero]);
 
   const calendrierEdt: CalendrierScolaire = useMemo(
     () => ({
@@ -609,19 +628,9 @@ export function EnseignantEdtView() {
 
   const canExportEdtPdf = edtPrimitifCount > 0;
 
-  const canExportFpjPdf = useMemo(() => {
-    if (!semaineId) return false;
-    const semaine = data.semainesEdt.find((s) => s.id === semaineId);
-    if (!semaine) return false;
-    const moisCourant = new Date(semaine.debut).getMonth();
-    return data.grilles.some((g) => {
-      if (g.edtSemaineId !== semaineId) return false;
-      if (!g.task) return false;
-      const date = g.date ? new Date(g.date) : null;
-      if (!date) return false;
-      return date.getMonth() === moisCourant;
-    });
-  }, [data.grilles, data.semainesEdt, semaineId]);
+  const canExportFpjPdf = Boolean(
+    semaineId && data.semainesEdt.some((item) => item.id === semaineId),
+  );
 
   const positionsCours = useMemo(
     () =>
@@ -1258,8 +1267,10 @@ export function EnseignantEdtView() {
         59,
         999,
       );
-      const dateFrom = debutMois.toISOString().slice(0, 10);
-      const dateTo = finMois.toISOString().slice(0, 10);
+      const formatLocalDate = (date: Date) =>
+        `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+      const dateFrom = formatLocalDate(debutMois);
+      const dateTo = formatLocalDate(finMois);
 
       const res = await fetch(
         `/api/edt/fait-mois?dateFrom=${encodeURIComponent(dateFrom)}&dateTo=${encodeURIComponent(dateTo)}`,
@@ -1273,19 +1284,19 @@ export function EnseignantEdtView() {
       }
       const payload = (await res.json().catch((e) => {
         throw new Error(`JSON parse error: ${e.message}`);
-      })) as { grilles?: any[] };
+      })) as { grilles?: any[]; fpjPresences?: FpjPresencePayload[] };
       const grilles = Array.isArray(payload.grilles) ? payload.grilles : [];
       const grillesFait = grilles.filter((g) => {
         const statut =
           typeof g.statut === "string" ? g.statut.trim().toUpperCase() : "";
         return statut === "FAIT";
       });
+      const fpjPresences = Array.isArray(payload.fpjPresences)
+        ? payload.fpjPresences
+        : [];
 
-      const horaireParId = new Map(
-        (data.tousHoraires || []).map((h: any) => [
-          h.id,
-          `${h.debut} - ${h.fin}`,
-        ]),
+      const horaireParPosition = new Map(
+        creneaux.map((horaire) => [horaire.position, horaire] as const),
       );
 
       const { jsPDF } = await import("jspdf");
@@ -1294,14 +1305,14 @@ export function EnseignantEdtView() {
       const doc = new jsPDF("p", "mm", "a4");
 
       const pageWidth = doc.internal.pageSize.getWidth();
-      const pageHeight = doc.internal.pageSize.getHeight();
+      const margin = 8;
 
       try {
         const logoRes = await fetch("/uploads/logos/logo-memo.png");
         if (logoRes.ok) {
           const logoBlob = await logoRes.blob();
           const logoUrl = URL.createObjectURL(logoBlob);
-          doc.addImage(logoUrl, "PNG", 14, 8, 18, 18);
+          doc.addImage(logoUrl, "PNG", margin, 7, 22, 22);
           URL.revokeObjectURL(logoUrl);
         }
       } catch {
@@ -1309,30 +1320,44 @@ export function EnseignantEdtView() {
       }
 
       doc.setFontSize(8);
-      doc.text("COLLEGE PRIVE", 34, 11);
-      doc.text("HOUSSEN MEMORIAL SCHOOL", 34, 15);
-      doc.text("B.P 284 - TEL 034 77 401 49", 34, 19);
+      doc.text("COLLEGE PRIVE HOUSSEN MEMOIRIAL SCHOOL", pageWidth / 2, 9, {
+        align: "center",
+      });
+      doc.text("ARRETE D4OUVERTURE N°108/2018-MEN du 22/05/2018", pageWidth / 2, 13, {
+        align: "center",
+      });
+      doc.text("B.P.284 - TEL 038 28 952 90", pageWidth / 2, 17, {
+        align: "center",
+      });
+      doc.text("TANAMBAO MORAFENO - TOLIARA 601", pageWidth / 2, 21, {
+        align: "center",
+      });
 
-      doc.setFontSize(12);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
       doc.text(
-        "FICHE DE PRESENCE JOURNALIERE DES FORMATEURS VACATAIRES",
+        "FICHE DE PRESENCE JOURNALIERE DES ENSEIGNANTS VACATAIRES",
         pageWidth / 2,
-        25,
+        31,
         { align: "center" },
       );
-      doc.setDrawColor(0, 0, 0);
-      doc.line(34, 26, pageWidth - 33, 26);
+      doc.setFont("helvetica", "normal");
 
       const moisLabel = debutMois
         .toLocaleDateString("fr-FR", { month: "long" })
-        .replace(/^\p{L}/u, (match) => match.toUpperCase());
-      doc.setFontSize(10);
-      doc.text(`MOIS DE : ${moisLabel} / ${debutMois.getFullYear()}`, 14, 33);
+        .toLocaleUpperCase("fr-FR");
+      const profSess = nav.user?.profile?.profSess?.trim();
+      const anneeScolaire =
+        profSess && /^\d{4}-\d{4}$/.test(profSess)
+          ? profSess
+          : debutMois.getMonth() >= 7
+            ? `${debutMois.getFullYear()}-${debutMois.getFullYear() + 1}`
+            : `${debutMois.getFullYear() - 1}-${debutMois.getFullYear()}`;
+      doc.setFontSize(9);
+      doc.text(`ANNEE SCOLAIRE : ${anneeScolaire}`, margin, 39);
+      doc.text(`MOIS DE ${moisLabel}`, margin, 44);
 
       const enseignantNom = nav.user?.name ?? "";
-      if (enseignantNom) {
-        doc.text(`ENSEIGNANT : ${enseignantNom}`, 14, 37);
-      }
 
       const connectedEnseignant =
         data.enseignants.find((e) => e.id === nav.user?.profile?.id) ??
@@ -1350,64 +1375,23 @@ export function EnseignantEdtView() {
       const fpjTitle = `FPJ - ${moisLabel} ${debutMois.getFullYear()}${profPrenom ? ` - ${profPrenom}` : ""}`;
       doc.setProperties({
         title: fpjTitle,
-        subject: "Fiche de présence journalière des formateurs vacataires",
+        subject: "Fiche de présence journalière des enseignants vacataires",
         author: enseignantNom || "HMS",
       });
 
       const matiereLabel = connectedEnseignant?.matiere?.label ?? "";
-      const enseignantContact = connectedEnseignant?.contact ?? "";
-
-      if (enseignantContact) {
-        doc.text(`TEL : ${enseignantContact}`, 110, 37);
-      }
-
+      doc.text(`NOM ET PRENOM ENSEIGNANT : ${enseignantNom}`, margin, 49);
       if (matiereLabel) {
-        doc.text(`MATIERE : ${matiereLabel}`, 14, 41);
+        doc.text(`MATIERE : ${matiereLabel}`, pageWidth - margin, 49, {
+          align: "right",
+        });
       }
 
-      const tableStartY = enseignantNom ? (matiereLabel ? 45 : 41) : 37;
-
-      let signatureUrl: string | null = null;
-      const userName = nav.user?.name ?? "";
-      const signatureBaseName = userName
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^A-Za-z0-9 ]/g, "")
-        .trim();
-      const candidates = signatureBaseName
-        ? [
-            `/uploads/signatures/Signat-${encodeURIComponent(userName)}.png`,
-            `/uploads/signatures/Signat-${encodeURIComponent(signatureBaseName)}.png`,
-            ...(() => {
-              const parts = signatureBaseName.split(" ").filter(Boolean);
-              if (parts.length >= 2) {
-                const rotated = [
-                  parts[parts.length - 1],
-                  ...parts.slice(0, parts.length - 1),
-                ].join(" ");
-                return [
-                  `/uploads/signatures/Signat-${encodeURIComponent(rotated)}.png`,
-                ];
-              }
-              return [];
-            })(),
-          ]
-        : [];
-      try {
-        for (const url of candidates) {
-          const signatureRes = await fetch(url);
-          if (signatureRes.ok) {
-            const signatureBlob = await signatureRes.blob();
-            signatureUrl = URL.createObjectURL(signatureBlob);
-            break;
-          }
-        }
-      } catch {
-        // ignore
-      }
+      const tableStartY = 54;
 
       const body: any[] = [];
-      const totalHours = grillesFait.length;
+      const bodyStatuts: Array<string | null> = [];
+      let totalMinutes = 0;
 
       const sorted = [...grillesFait].sort((a, b) => {
         const dateA = a.date ? new Date(a.date).getTime() : 0;
@@ -1416,18 +1400,142 @@ export function EnseignantEdtView() {
         return (a.position || 0) - (b.position || 0);
       });
 
-      for (const g of sorted) {
-        const d = g.date ? new Date(g.date) : null;
-        const dayLabel = d ? convertDayToLetter(d.getDay()) : "";
-        const dateLabel = d
-          ? `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`
-          : "";
-        const horaireLabel = g.horaireId
-          ? horaireParId.get(g.horaireId) || "-"
-          : "-";
-        const classeLabel = g.classe?.label || "-";
+      const cours: FpjCourseLine[] = [];
+      for (const [index, g] of sorted.entries()) {
+        const parsedDate = g.date ? new Date(g.date) : null;
+        const d =
+          parsedDate && Number.isFinite(parsedDate.getTime())
+            ? parsedDate
+            : null;
+        const dateKey = d
+          ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+          : `sans-date-${index}`;
+        const classeId =
+          g.classeId ??
+          g.classe?.id ??
+          g.classe?.label ??
+          `sans-classe-${index}`;
+        const horaire = horaireParPosition.get(g.position);
+        const horaireDebut = horaire
+          ? minutesDepuisMinuit(horaire.debut)
+          : null;
+        const horaireFin = horaire ? minutesDepuisMinuit(horaire.fin) : null;
+        const hasValidTime =
+          horaireDebut !== null &&
+          horaireFin !== null &&
+          horaireFin > horaireDebut;
+        cours.push({
+          dateKey,
+          dateSort: d?.getTime() ?? 0,
+          jour: d ? convertDayToLetter(d.getDay()) : "",
+          dateLabel: d
+            ? `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`
+            : "",
+          classeId: String(classeId),
+          classeLabel: g.classe?.label || "-",
+          debutMinutes: hasValidTime ? horaireDebut : null,
+          finMinutes: hasValidTime ? horaireFin : null,
+          debutLabel: hasValidTime ? horaire?.debut ?? null : null,
+          finLabel: hasValidTime ? horaire?.fin ?? null : null,
+          position: g.position || 0,
+          observations: "",
+          statut: "FAIT",
+        });
+      }
 
-        body.push([dayLabel, dateLabel, horaireLabel, classeLabel, "1H", ""]);
+      for (const [index, presence] of fpjPresences.entries()) {
+        const d = presence.date ? new Date(presence.date) : null;
+        const dateValide = d && Number.isFinite(d.getTime()) ? d : null;
+        const dateKey = dateValide
+          ? `${dateValide.getFullYear()}-${String(dateValide.getMonth() + 1).padStart(2, "0")}-${String(dateValide.getDate()).padStart(2, "0")}`
+          : `sans-date-presence-${index}`;
+        const debutMinutes =
+          typeof presence.debut === "string"
+            ? minutesDepuisMinuit(presence.debut)
+            : null;
+        const finMinutes =
+          typeof presence.fin === "string"
+            ? minutesDepuisMinuit(presence.fin)
+            : null;
+        const hasValidTime =
+          debutMinutes !== null &&
+          finMinutes !== null &&
+          finMinutes > debutMinutes;
+        const classeId =
+          presence.classeId ??
+          (presence.classeTypeId
+            ? `type:${presence.classeTypeId}`
+            : null) ??
+          (presence.classeType?.id
+            ? `type:${presence.classeType.id}`
+            : null) ??
+          presence.classe?.id ??
+          presence.classe?.label ??
+          `sans-classe-presence-${index}`;
+        cours.push({
+          dateKey,
+          dateSort: dateValide?.getTime() ?? 0,
+          jour: dateValide ? convertDayToLetter(dateValide.getDay() || 7) : "",
+          dateLabel: dateValide
+            ? `${String(dateValide.getDate()).padStart(2, "0")}/${String(dateValide.getMonth() + 1).padStart(2, "0")}/${dateValide.getFullYear()}`
+            : "",
+          classeId: String(classeId),
+          classeLabel:
+            presence.classe?.label ?? presence.classeType?.label ?? "-",
+          debutMinutes: hasValidTime ? debutMinutes : null,
+          finMinutes: hasValidTime ? finMinutes : null,
+          debutLabel: hasValidTime ? presence.debut : null,
+          finLabel: hasValidTime ? presence.fin : null,
+          position: debutMinutes ?? 0,
+          observations:
+            typeof presence.observations === "string"
+              ? presence.observations
+              : "",
+          statut:
+            typeof presence.statut === "string"
+              ? presence.statut.trim().toUpperCase()
+              : "",
+        });
+      }
+
+      const lignesFpj = fusionnerCreneauxFpj(cours);
+
+      let semainePrecedente: string | null = null;
+      for (const line of lignesFpj) {
+        let semaine = line.dateKey;
+        if (!semaine.startsWith("sans-date-")) {
+          const date = new Date(line.dateSort);
+          date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+          semaine = `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+        }
+        if (semainePrecedente && semaine !== semainePrecedente) {
+          body.push(["", "", "", "", "", "", ""]);
+          bodyStatuts.push(null);
+        }
+        semainePrecedente = semaine;
+
+        const dureeMinutes =
+          line.debutMinutes !== null && line.finMinutes !== null
+            ? line.finMinutes - line.debutMinutes
+            : null;
+        if (dureeMinutes !== null && line.statut === "FAIT") {
+          totalMinutes += dureeMinutes;
+        }
+
+        const horaireLabel =
+          line.debutLabel !== null && line.finLabel !== null
+            ? `${formatHoraireTime(line.debutLabel)}-${formatHoraireTime(line.finLabel)}`
+            : "-";
+        body.push([
+          line.jour,
+          line.dateLabel,
+          line.classeLabel,
+          horaireLabel,
+          dureeMinutes === null ? "-" : formatDuration(dureeMinutes),
+          "",
+          line.observations,
+        ]);
+        bodyStatuts.push(line.statut);
       }
 
       if (!body.length) {
@@ -1435,40 +1543,53 @@ export function EnseignantEdtView() {
         return;
       }
 
-      const mergeCells: any[] = [];
-      for (const col of [0, 1]) {
-        let i = 0;
-        while (i < body.length) {
-          let j = i + 1;
-          while (
-            j < body.length &&
-            body[j][col] === body[i][col] &&
-            body[i][col] !== ""
-          ) {
-            j++;
-          }
-          const count = j - i;
-          if (count > 1) {
-            mergeCells.push({ row: i + 1, col, rowSpan: count });
-            for (let k = i + 1; k < j; k++) {
-              body[k][col] = "-";
-            }
-          }
-          i = j;
+      let rowIndex = 0;
+      while (rowIndex < body.length) {
+        const jour = body[rowIndex][0];
+        const date = body[rowIndex][1];
+        let nextRowIndex = rowIndex + 1;
+        while (
+          jour &&
+          date &&
+          nextRowIndex < body.length &&
+          body[nextRowIndex][0] === jour &&
+          body[nextRowIndex][1] === date
+        ) {
+          nextRowIndex++;
         }
+
+        const rowSpan = nextRowIndex - rowIndex;
+        if (rowSpan > 1) {
+          const styles = { halign: "center", valign: "middle" };
+          body[rowIndex][0] = { content: jour, rowSpan, styles };
+          body[rowIndex][1] = { content: date, rowSpan, styles };
+          for (let i = rowIndex + 1; i < nextRowIndex; i++) {
+            body[i].splice(0, 2);
+          }
+        }
+        rowIndex = nextRowIndex;
       }
 
       autoTable(doc, {
         head: [
-          ["JOURS", "DATES", "HORAIRES", "CLASSES", "DUREES", "OBSERVATIONS"],
+          [
+            "JOURS",
+            "DATES",
+            "CLASSES",
+            "HORAIRES",
+            "DUREES",
+            "EMARGEMENT",
+            "OBSERVATIONS",
+          ],
         ],
         body,
         startY: tableStartY,
+        margin: { top: 16, right: margin, bottom: margin, left: margin },
         theme: "grid",
-        ...(mergeCells.length ? { mergeCells } : {}),
         styles: {
-          fontSize: 10,
-          cellPadding: { top: 1.2, bottom: 0.6 },
+          fontSize: 8,
+          cellPadding: { top: 1, bottom: 1 },
+          minCellHeight: 7.2,
           halign: "center",
           valign: "middle",
           textColor: [30, 30, 20],
@@ -1483,25 +1604,27 @@ export function EnseignantEdtView() {
           valign: "middle",
         },
         columnStyles: {
-          0: { halign: "center", valign: "middle", cellWidth: 22 },
-          1: { halign: "center", valign: "middle", cellWidth: 28 },
-          2: { halign: "center", valign: "middle", cellWidth: 50 },
-          3: { halign: "center", valign: "middle", cellWidth: 22 },
-          4: { halign: "center", valign: "middle", cellWidth: 20 },
-          5: { halign: "center", valign: "middle", cellWidth: 40 },
+          0: { cellWidth: 23 },
+          1: { cellWidth: 23 },
+          2: { cellWidth: 23 },
+          3: { cellWidth: 36 },
+          4: { cellWidth: 14 },
+          5: { cellWidth: 37 },
+          6: { cellWidth: 38 },
         },
         foot: [
           [
             {
-              content: "TOTAL",
+              content: "TOTAL:",
               colSpan: 4,
-              styles: { halign: "right", fontStyle: "bold", cellPadding: 4 },
-            },
-            {
-              content: `${totalHours}H`,
               styles: { halign: "center", fontStyle: "bold" },
             },
-            { content: "", styles: { halign: "center" } },
+            {
+              content: formatDuration(totalMinutes),
+              styles: { halign: "center", fontStyle: "bold" },
+            },
+            { content: "" },
+            { content: "" },
           ],
         ],
         footStyles: {
@@ -1513,97 +1636,97 @@ export function EnseignantEdtView() {
         },
         showHead: "firstPage",
         showFoot: "lastPage",
-        didDrawCell: (cellData: any) => {
+        didParseCell: (hookData) => {
           if (
-            cellData.column.index === 5 &&
-            cellData.cell &&
-            cellData.cell.section === "body" &&
-            signatureUrl
+            hookData.section === "body" &&
+            hookData.column.index >= 2 &&
+            bodyStatuts[hookData.row.index] === "NON_FAIT"
           ) {
-            try {
-              const randomization = getSignatureRandomization();
-              const cellHeight = cellData.cell.height || 8;
-              const cellWidth = cellData.cell.width || 30;
-              const baseWidth = Math.max(
-                10,
-                Math.min(cellWidth * 0.65, cellHeight * 0.85),
-              );
-              const baseHeight = Math.max(6, baseWidth * 0.6);
-              const imgWidth = baseWidth * randomization.widthFactor;
-              const imgHeight = baseHeight * randomization.heightFactor;
-              const x =
-                cellData.cell.x +
-                (cellWidth - imgWidth) / 2 +
-                randomization.offsetX;
-              const y =
-                cellData.cell.y +
-                (cellHeight - imgHeight) / 2 +
-                randomization.offsetY;
-
-              // doc.addImage(signatureUrl, "PNG", x, y, imgWidth, imgHeight);
-            } catch {
-              // ignore
-            }
-          }
-        },
-        didDrawPage: (data: any) => {
-          doc.setFontSize(8);
-          doc.setTextColor(150, 150, 150);
-          doc.text(
-            `HMS - FPJ-${moisLabel}-${debutMois.getFullYear()}`,
-            pageWidth - 14,
-            pageHeight - 10,
-            { align: "right" },
-          );
-          if (data.pageNumber > 1) {
-            doc.text("Suite", pageWidth / 2, 10, { align: "center" });
+            hookData.cell.styles.fillColor = [229, 231, 235];
+            hookData.cell.styles.textColor = [31, 41, 55];
           }
         },
       });
 
-      const finalY = (doc as any).lastAutoTable?.finalY ?? tableStartY + 20;
+      const tableFinalY = (doc as any).lastAutoTable?.finalY ?? tableStartY;
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const heuresEntieres = Math.floor(totalMinutes / 60);
+      const minutesRestantes = totalMinutes % 60;
+      const totalEnLettres =
+        minutesRestantes === 0
+          ? `${nombreEnLettresFrancais(heuresEntieres)} (${heuresEntieres})`
+          : `${nombreEnLettresFrancais(heuresEntieres, true)} ${heuresEntieres === 1 ? "heure" : "heures"} et ${nombreEnLettresFrancais(minutesRestantes, true)} ${minutesRestantes === 1 ? "minute" : "minutes"} (${formatDuration(totalMinutes)})`;
+      const arreteText = `Arrêtée la liste des heures effectuées au nombre de ${totalEnLettres}.`;
       doc.setFontSize(10);
-      doc.setTextColor(0, 0, 0);
+      const arreteLines = doc.splitTextToSize(
+        arreteText,
+        pageWidth - margin * 2,
+      );
+      const arreteLineHeight = 4.5;
+      let arreteY = tableFinalY + 6;
+      let legendY =
+        tableFinalY + 5 + arreteLines.length * arreteLineHeight + 3;
+      const footerZoneStart = pageHeight - 17;
+      if (legendY + 4.5 > footerZoneStart) {
+        doc.addPage();
+        arreteY = 19;
+        legendY = 18 + arreteLines.length * arreteLineHeight + 3;
+      }
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(30, 30, 30);
+      doc.text(arreteLines, margin, arreteY);
+      doc.setFillColor(229, 231, 235);
+      doc.rect(margin, legendY, 3.5, 3.5, "F");
+      doc.setFontSize(10);
+      doc.setTextColor(30, 30, 30);
       doc.text(
-        `Arrêtée la liste des heures effectuées au nombre de ${nombreEnLettres(totalHours)} (${totalHours}).`,
-        14,
-        finalY + 8,
+        "Les lignes grises correspondent aux heures non effectuées.",
+        margin + 5,
+        legendY + 3,
       );
 
       const totalPages =
         (doc.internal as any).getNumberOfPages?.() ||
         doc.internal.pages?.length ||
         1;
-      for (let i = 1; i <= totalPages; i++) {
-        doc.setPage(i);
+      const year = new Date().getFullYear();
+      for (let page = 1; page <= totalPages; page++) {
+        doc.setPage(page);
+        doc.setFont("helvetica", "normal");
         doc.setFontSize(8);
         doc.setTextColor(150, 150, 150);
-        doc.text(`Page ${i}/${totalPages}`, 14, pageHeight - 10, {
+        if (page > 1) {
+          doc.text("Suite", pageWidth / 2, 10, { align: "center" });
+        }
+        doc.text(`Page ${page}/${totalPages}`, margin, pageHeight - 10, {
           align: "left",
         });
-        if (totalPages > 1 && i < totalPages) {
+        doc.text(
+          `HMS - FPJ-${moisLabel}-${debutMois.getFullYear()}`,
+          pageWidth - margin,
+          pageHeight - 10,
+          { align: "right" },
+        );
+        if (totalPages > 1 && page < totalPages) {
           doc.text("A suivre", pageWidth / 2, pageHeight - 10, {
             align: "center",
           });
         }
         doc.setFontSize(7);
         doc.setTextColor(180, 180, 180);
-        (doc as any).setFontStyle?.("italic") ??
-          doc.setFont("helvetica", "italic");
+        doc.setFont("helvetica", "italic");
         doc.text(
-          `Andlys's Creations - ${new Date().getFullYear()}`,
+          `Andlys's Creations - ${year}`,
           pageWidth + 22,
           pageHeight - 4,
           { align: "right", angle: 90 },
         );
-        (doc as any).setFontStyle?.("normal") ??
-          doc.setFont("helvetica", "normal");
+        doc.setFont("helvetica", "normal");
       }
 
       const pdfBytes = doc.output("arraybuffer");
       const blob = new Blob([pdfBytes], { type: "application/pdf" });
       const blobUrl = URL.createObjectURL(blob);
-      if (signatureUrl) URL.revokeObjectURL(signatureUrl);
       setFpjPdfUrl(blobUrl);
       setFpjModalOpen(true);
     } catch (error) {
@@ -1648,6 +1771,7 @@ export function EnseignantEdtView() {
         }
         edtPrimitifOnClick={() => setEdtPrimitifOpen(true)}
         saisonId={saisonId}
+        saisonActiveId={data.saisonActiveId}
         onSaisonChange={(value) => {
           try {
             localStorage.setItem("edt-saison-prof", value);
@@ -1673,41 +1797,58 @@ export function EnseignantEdtView() {
       <div className="mt-2 h-[calc(100vh-12.4rem)] rounded-2xl border border-[#1e293b] bg-[#111827]/40 p-2">
         {loading ? (
           <LoadingSpinner className="h-64 w-full" label="Chargement..." />
-        ) : data.grilles.length === 0 ? (
-          <div className="flex h-64 flex-col items-center justify-center gap-1 text-center text-slate-400">
-            <span className="text-sm font-medium text-slate-300">
-              Aucun cours cette semaine
-            </span>
-            <span className="text-xs">
-              {semaineNumero
-                ? `La semaine S${semaineNumero} ne contient aucun cours dans votre EDT.`
-                : "Aucune donnée trouvée."}
-            </span>
-            <span className="text-xs text-slate-500">
-              Utilisez les flèches ‹ › ou le select pour changer de semaine.
-            </span>
-          </div>
         ) : (
           <div className="space-y-1.5">
             <div className="grid grid-cols-[7rem_repeat(6,minmax(0,1fr))] gap-1.5">
-              <div className="flex items-center justify-center rounded-lg bg-[#0f172a] px-2 text-[11px] uppercase tracking-wide text-slate-500">
+              <div className="relative flex items-center justify-center rounded-lg bg-[#0f172a] px-2 text-[11px] uppercase tracking-wide text-slate-500">
                 {loading
                   ? ""
                   : data.saisons.length === 0 || creneaux.length === 0
                     ? "Horaire"
                     : "Horaire"}
+                <Tooltip
+                  content="Modifier les présences enregistrées du mois"
+                  position="top"
+                  wrapperClassName="absolute right-0 mr-2 inline-flex"
+                  disabled={fpjManagerOpen}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setFpjManagerOpen(true)}
+                    className="flex size-6 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-[#1e293b] hover:text-[#8fd0ff]"
+                    aria-label="Modifier les présences enregistrées du mois actuel"
+                  >
+                    <Pencil className="size-4" />
+                  </button>
+                </Tooltip>
               </div>
               {data.jours.map((jour) => (
                 <div
                   key={jour.valeur}
-                  className={`flex items-center justify-center rounded-lg px-2 py-2 text-center text-xs font-semibold ${jour.valeur === jourActuel ? "bg-[#0072CE]/25 text-[#8fd0ff] ring-1 ring-[#0072CE]/50" : "bg-[#0f172a] text-slate-300"}`}
+                  className={`relative flex items-center justify-center rounded-lg px-2 py-2 pr-8 text-center text-xs font-semibold ${jour.valeur === jourActuel ? "bg-[#0072CE]/25 text-[#8fd0ff] ring-1 ring-[#0072CE]/50" : "bg-[#0f172a] text-slate-300"}`}
                 >
-                  {jour.label}
-                  {jour.valeur === jourActuel && (
-                    <span className="ml-1 text-[10px] font-normal opacity-80">
-                      (auj.)
-                    </span>
-                  )}
+                  <span className="truncate">
+                    {jour.label}
+                    {jour.valeur === jourActuel && (
+                      <span className="ml-1 text-[10px] font-normal opacity-80">
+                        (auj.)
+                      </span>
+                    )}
+                  </span>
+                  <Tooltip
+                    content={`Ajouter une présence pour ${jour.label}`}
+                    position="top"
+                    wrapperClassName="absolute right-0 mr-2 inline-flex"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => ouvrirSaisieFpj(jour)}
+                      className="flex size-6 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-[#1e293b] hover:text-[#8fd0ff]"
+                      aria-label={`Ajouter une présence pour ${jour.label}`}
+                    >
+                      <Plus className="size-4" />
+                    </button>
+                  </Tooltip>
                 </div>
               ))}
             </div>
@@ -1808,16 +1949,21 @@ export function EnseignantEdtView() {
                               />
                             ))}
                             {cellCourses.length === 0 && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  ouvrirCellule(jour.valeur, creneau.position)
-                                }
-                                className="flex h-[2.8rem] w-full items-center justify-center rounded-md text-lg text-slate-700 opacity-0 transition-opacity hover:bg-[#1e293b]/60 hover:text-[#8fd0ff] group-hover:opacity-100"
-                                aria-label={`Placer un cours ${jour.label} ${libelleHoraire(creneau.debut, creneau.fin)}`}
+                              <Tooltip
+                                content={`Placer un cours ${jour.label} ${libelleHoraire(creneau.debut, creneau.fin)}`}
+                                wrapperClassName="relative flex min-h-0 w-full flex-1"
                               >
-                                +
-                              </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    ouvrirCellule(jour.valeur, creneau.position)
+                                  }
+                                  className="flex h-full min-h-0 w-full items-center justify-center rounded-md text-lg text-slate-700 opacity-0 transition-opacity hover:bg-[#1e293b]/60 hover:text-[#8fd0ff] group-hover:opacity-100"
+                                  aria-label={`Placer un cours ${jour.label} ${libelleHoraire(creneau.debut, creneau.fin)}`}
+                                >
+                                  +
+                                </button>
+                              </Tooltip>
                             )}
                           </div>
                         );
@@ -1875,6 +2021,48 @@ export function EnseignantEdtView() {
         )}
       </div>
 
+      <EdtFpjEntryDialog
+        open={fpjEntryOpen}
+        onOpenChange={(open) => {
+          setFpjEntryOpen(open);
+          if (!open) setFpjPresenceToEdit(null);
+        }}
+        onSaved={() => {
+          if (fpjPresenceToEdit) {
+            setFpjPresenceToEdit(null);
+            setFpjManagerReloadKey((key) => key + 1);
+            setFpjManagerOpen(true);
+          }
+        }}
+        dateInitiale={fpjEntryDate}
+        jourLabel={fpjEntryDayLabel}
+        classes={toutesClasses}
+        classeTypes={tousTypesClasse}
+        salles={toutesSalles}
+        initialPresence={fpjPresenceToEdit}
+      />
+      <EdtFpjPresencesDialog
+        open={fpjManagerOpen}
+        onOpenChange={setFpjManagerOpen}
+        month={moisFpjActuel}
+        reloadKey={fpjManagerReloadKey}
+        onEdit={(presence) => {
+          const date = presence.date.slice(0, 10);
+          setFpjPresenceToEdit(presence);
+          setFpjEntryDate(date);
+          setFpjEntryDayLabel(
+            new Date(`${date}T00:00:00.000Z`).toLocaleDateString("fr-FR", {
+              day: "2-digit",
+              month: "2-digit",
+              year: "numeric",
+              timeZone: "UTC",
+            }),
+          );
+          setFpjManagerOpen(false);
+          setFpjEntryOpen(true);
+        }}
+      />
+
       {modalOuvert && (
         <CoursDialog
           key={edtModalKey ?? "empty"}
@@ -1911,18 +2099,26 @@ export function EnseignantEdtView() {
           style={{ top: 0, left: 0, right: 0, bottom: 0 }}
         >
           <div className="relative flex-1 overflow-hidden bg-white">
-            <button
-              onClick={() => {
-                setEdtPdfModalOpen(false);
-                setEdtPdfUrl((prev) => {
-                  if (prev) URL.revokeObjectURL(prev);
-                  return null;
-                });
-              }}
-              className="absolute top-1 right-1 z-10 rounded bg-black/60 text-red-500 hover:bg-black/80 w-5 h-5 flex items-center justify-center cursor-pointer"
+            <Tooltip
+              content="Fermer l’aperçu"
+              position="left"
+              wrapperClassName="absolute inline-flex top-1 right-1 z-10"
             >
-              X
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setEdtPdfModalOpen(false);
+                  setEdtPdfUrl((prev) => {
+                    if (prev) URL.revokeObjectURL(prev);
+                    return null;
+                  });
+                }}
+                aria-label="Fermer l’aperçu"
+                className="rounded bg-black/60 text-red-500 hover:bg-black/80 w-5 h-5 flex items-center justify-center cursor-pointer"
+              >
+                X
+              </button>
+            </Tooltip>
             {edtPdfUrl && (
               <iframe
                 src={edtPdfUrl}
@@ -1940,18 +2136,26 @@ export function EnseignantEdtView() {
           style={{ top: 0, left: 0, right: 0, bottom: 0 }}
         >
           <div className="relative flex-1 overflow-hidden bg-white">
-            <button
-              onClick={() => {
-                setFpjModalOpen(false);
-                setFpjPdfUrl((prev) => {
-                  if (prev) URL.revokeObjectURL(prev);
-                  return null;
-                });
-              }}
-              className="absolute top-1 right-1 z-10 rounded bg-black/60 text-red-500 hover:bg-black/80 w-5 h-5 flex items-center justify-center cursor-pointer"
+            <Tooltip
+              content="Fermer l’aperçu"
+              position="left"
+              wrapperClassName="absolute inline-flex top-1 right-1 z-10"
             >
-              X
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFpjModalOpen(false);
+                  setFpjPdfUrl((prev) => {
+                    if (prev) URL.revokeObjectURL(prev);
+                    return null;
+                  });
+                }}
+                aria-label="Fermer l’aperçu"
+                className="rounded bg-black/60 text-red-500 hover:bg-black/80 w-5 h-5 flex items-center justify-center cursor-pointer"
+              >
+                X
+              </button>
+            </Tooltip>
             {fpjPdfUrl && (
               <iframe
                 src={fpjPdfUrl}

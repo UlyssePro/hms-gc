@@ -17,6 +17,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import {
   Dialog,
   DialogContent,
@@ -36,6 +37,7 @@ import {
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { JOURS_EDT, libelleHoraire, type HoraireLike } from "@/lib/edt";
+import BtnSave from "../ui/BtnSave";
 
 const NONE = "__none__";
 
@@ -651,13 +653,16 @@ export function CoursDialog({
                       className="flex items-center gap-1.5"
                     >
                       <span>{item.label || item.id}</span>
-                      <button
-                        type="button"
-                        onClick={() => removeTaskItem(index)}
-                        className="text-slate-400 hover:text-slate-200"
-                      >
-                        ×
-                      </button>
+                      <Tooltip content={`Retirer ${item.label || item.id}`}>
+                        <button
+                          type="button"
+                          onClick={() => removeTaskItem(index)}
+                          aria-label={`Retirer ${item.label || item.id}`}
+                          className="text-slate-400 hover:text-slate-200"
+                        >
+                          ×
+                        </button>
+                      </Tooltip>
                     </Badge>
                   ))}
                 </div>
@@ -705,13 +710,7 @@ export function CoursDialog({
             <Button variant="outline" onClick={onClose} disabled={busy}>
               Annuler
             </Button>
-            <Button onClick={enregistrer} disabled={busy}>
-              {busy
-                ? "Enregistrement…"
-                : cours
-                  ? "Enregistrer"
-                  : "Placer le cours"}
-            </Button>
+            <BtnSave enregistrer={enregistrer} busy={busy} newData={cours} />
           </div>
         </DialogFooter>
       </DialogContent>

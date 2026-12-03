@@ -16,6 +16,7 @@ const NOTE_SELECT = {
   nQuiz: true,
   nExam: true,
     nComporte: true,
+    nBrute: true,
     periode: true,
     exerciceId: true,
   quizId: true,
@@ -49,6 +50,7 @@ const TYPES_NOTE = [
   "tnQuiz",
   "tnExam",
   "tnComporte",
+  "tnBrute",
 ] as const;
 type TypeNote = (typeof TYPES_NOTE)[number];
 
@@ -213,13 +215,13 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json(savedComporte);
     }
 
-    if (!profId) {
+    if (!profId && typeNote !== "tnBrute") {
       return NextResponse.json(
         { error: "Accès réservé aux enseignants pour cette note." },
         { status: 403 },
       );
     }
-    if (!matiereId) {
+    if (!matiereId && typeNote !== "tnBrute") {
       return NextResponse.json(
         { error: "Aucune matière associée à votre compte enseignant." },
         { status: 400 },
@@ -231,10 +233,11 @@ export async function PUT(req: NextRequest) {
       tnET: { exposeTpId: String(body.exposeTpId ?? "").trim() || null },
       tnQuiz: { quizId: String(body.quizId ?? "").trim() || null },
       tnExam: { examenId: String(body.examenId ?? "").trim() || null },
+      tnBrute: {},
     }[typeNote];
 
     const sourceId = Object.values(sourceIds)[0];
-    if (!sourceId) {
+    if (!sourceId && typeNote !== "tnBrute") {
       return NextResponse.json(
         { error: "La source de la note est requise." },
         { status: 400 },
@@ -256,9 +259,13 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    const noteField = { tnExo: "nExo", tnET: "nET", tnQuiz: "nQuiz", tnExam: "nExam" }[
-      typeNote
-    ] as "nExo" | "nET" | "nQuiz" | "nExam";
+    const noteField = {
+      tnExo: "nExo",
+      tnET: "nET",
+      tnQuiz: "nQuiz",
+      tnExam: "nExam",
+      tnBrute: "nBrute",
+    }[typeNote] as "nExo" | "nET" | "nQuiz" | "nExam" | "nBrute";
     const date = body.date ? new Date(body.date) : new Date();
 
     // ---- tnET : note collective, les élèves sont dans `numeros` ----
@@ -294,6 +301,66 @@ export async function PUT(req: NextRequest) {
         ? await prisma.note.update({ where: { id: existing.id }, data, select: NOTE_SELECT })
         : await prisma.note.create({ data, select: NOTE_SELECT });
       return NextResponse.json(saved);
+    }
+
+    // ---- tnBrute : note brute par élève et par période (saisie manuelle) ----
+    if (typeNote === "tnBrute") {
+      const eleveId = String(body.eleveId ?? "").trim();
+      if (!eleveId) {
+        return NextResponse.json({ error: "L'élève est requis." }, { status: 400 });
+      }
+      const periode = body.periode != null ? Number(body.periode) : null;
+      if (periode === null || !Number.isFinite(periode)) {
+        return NextResponse.json(
+          { error: "La période est requise." },
+          { status: 400 },
+        );
+      }
+      const noteVideBrute =
+        rawNote === undefined ||
+        rawNote === null ||
+        String(rawNote).trim() === "";
+      const noteBrute = noteVideBrute
+        ? null
+        : Number(String(rawNote).replace(",", "."));
+      if (
+        noteBrute !== null &&
+        (!Number.isFinite(noteBrute) || noteBrute < 0 || noteBrute > 20)
+      ) {
+        return NextResponse.json(
+          { error: "La note doit être un nombre entre 0 et 20." },
+          { status: 400 },
+        );
+      }
+      if (noteBrute === null) {
+        await prisma.note.deleteMany({
+          where: { eleveId, typeNote: "tnBrute", periode },
+        });
+        return NextResponse.json({ ok: true, deleted: true });
+      }
+      const savedBrute = await prisma.note.upsert({
+        where: {
+          eleveId_typeNote_periode: { eleveId, typeNote: "tnBrute", periode },
+        },
+        create: {
+          typeNote: "tnBrute",
+          date,
+          profId,
+          matiereId,
+          eleveId,
+          numeros: [],
+          nBrute: noteBrute,
+          periode,
+        },
+        update: {
+          date,
+          profId,
+          matiereId,
+          nBrute: noteBrute,
+        },
+        select: NOTE_SELECT,
+      });
+      return NextResponse.json(savedBrute);
     }
 
     // ---- tnExo / tnQuiz / tnExam : note par élève ----

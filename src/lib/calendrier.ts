@@ -46,7 +46,7 @@ export function midiUtc(annee: number, mois: number, jour: number): Date {
  */
 export function periodeDeDate(
   date: Date | string | null | undefined,
-  calendrier: CalendrierScolaire | null | undefined,
+  calendrier: Pick<CalendrierScolaire, "periodes"> | null | undefined,
 ): number | null {
   if (!date || !calendrier) return null;
   const d = date instanceof Date ? date : new Date(date);

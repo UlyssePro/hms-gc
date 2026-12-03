@@ -279,7 +279,7 @@ export function EleveDashboardView() {
 
                   <Widget
                     titre="Mes résultats"
-                    icon={<Trophy className="h-4 w-4" />}
+                    icon={<Trophy className="h-4 w-4 text-red-400" />}
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between text-sm">
@@ -324,7 +324,7 @@ export function EleveDashboardView() {
 
                   <Widget
                     titre="Ma classe"
-                    icon={<Users className="h-4 w-4" />}
+                    icon={<Users className="h-4 w-4 text-orange-400" />}
                     action={
                       data?.classe ? (
                         <span className="text-xs text-[#94a3b8]">
@@ -350,7 +350,7 @@ export function EleveDashboardView() {
 
                   <Widget
                     titre="Leçons récentes"
-                    icon={<BookOpen className="h-4 w-4" />}
+                    icon={<BookOpen className="h-4 w-4 text-amber-400" />}
                   >
                     {data && data.leconsRecentes.length > 0 ? (
                       <ul className="space-y-2">
@@ -383,7 +383,7 @@ export function EleveDashboardView() {
 
                   <Widget
                     titre="Examens à venir"
-                    icon={<ClipboardList className="h-4 w-4" />}
+                    icon={<ClipboardList className="h-4 w-4 text-yellow-400" />}
                   >
                     {data && data.examensAvenir.length > 0 ? (
                       <ul className="space-y-2">
@@ -418,7 +418,7 @@ export function EleveDashboardView() {
 
                   <Widget
                     titre="Notes récentes"
-                    icon={<FileText className="h-4 w-4" />}
+                    icon={<FileText className="h-4 w-4 text-lime-400" />}
                   >
                     {data && data.notesRecentes.length > 0 ? (
                       <ul className="space-y-2">

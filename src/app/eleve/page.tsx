@@ -7,14 +7,24 @@ import { EleveEdtView } from "@/components/eleve/eleve-edt-view";
 import { EleveLeconsView } from "@/components/eleve/eleve-lecons-view";
 import { EleveExercicesView } from "@/components/eleve/eleve-exercices-view";
 import { EleveQuizView } from "@/components/eleve/eleve-quiz-view";
+import { ChampionView } from "@/components/eleve/champion-view";
 import { EleveExamensView } from "@/components/eleve/eleve-examens-view";
+import { EleveEvaluationsView } from "@/components/eleve/eleve-evaluations-view";
 import { EleveRepartitionsView } from "@/components/eleve/eleve-repartitions-view";
 import { MediathequeView } from "@/components/mediatheque-view";
 import { ExposeTpView } from "@/components/enseignant/expose-tp-view";
 
 export default function EleveDashboard() {
-  const { activeTab, setActiveTab, socket, user, exposeTpLance, examenLance, leconLance } =
-    useEleveNav();
+  const {
+    activeTab,
+    setActiveTab,
+    socket,
+    user,
+    exposeTpLance,
+    examenLance,
+    evaluationLance,
+    leconLance,
+  } = useEleveNav();
 
   if (activeTab === "notes") {
     return <EleveNotesView />;
@@ -51,6 +61,19 @@ export default function EleveDashboard() {
     return <EleveQuizView />;
   }
 
+  if (activeTab === "champion") {
+    return <ChampionView socket={socket} user={user} />;
+  }
+
+  if (activeTab === "evaluations") {
+    return (
+      <EleveEvaluationsView
+        launchEvent={evaluationLance}
+        socket={socket}
+      />
+    );
+  }
+
   if (activeTab === "examens") {
     return <EleveExamensView
       launchEvent={examenLance}
@@ -70,7 +93,8 @@ export default function EleveDashboard() {
       repartitions: "Répartitions",
       exercices: "Exercices",
       expose_tp: "Exposés et TP",
-      quiz: "Quiz & Exercices",
+       quiz: "Quiz & Exercices",
+       champion: "Question pour un champion",
       examens: "Examens",
       medias: "Médiathèque",
       chat: "Chat",

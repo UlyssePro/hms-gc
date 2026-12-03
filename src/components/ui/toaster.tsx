@@ -29,9 +29,9 @@ export function Toaster() {
         },
         classNames: {
           toast:
-            "group flex items-start gap-3 rounded-xl border bg-[rgb(15_23_42)/95] p-3 text-[rgb(241_245_249)] shadow-[0_16px_40px_rgba(0,0,0,0.38)] backdrop-blur-xl",
+            "group flex items-start gap-3 rounded-xl border bg-[rgb(15_23_42)/95] p-3 text-foreground shadow-[0_16px_40px_rgba(0,0,0,0.38)] backdrop-blur-xl",
           title: "text-sm font-semibold leading-5 text-inherit",
-          description: "mt-1 text-xs leading-5 text-[rgb(148_163_184)]",
+          description: "mt-1 text-xs leading-5 text-foreground-tertiary",
           icon: "mt-0.5 h-5 w-5 shrink-0",
           success:
             "border-emerald-300/80 bg-emerald-950/80 text-emerald-300",

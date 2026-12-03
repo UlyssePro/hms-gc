@@ -16,9 +16,15 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { ExportPdfButton } from "./ui/export-pdf-button";
-import { CalendrierScolaire, libelleSemaineEtendu } from "@/lib/calendrier";
+import {
+  CalendrierScolaire,
+  libelleSemaineEtendu,
+  periodeDeDate,
+} from "@/lib/calendrier";
 import { usePathname } from "next/navigation";
 import { useAide } from "@/hooks/use-aide";
+import { LoadingSpinner } from "./ui/loading-spinner";
+import { Tooltip } from "./ui/tooltip";
 
 type ClasseTypeRow = {
   id: string;
@@ -109,6 +115,7 @@ type HCP = {
   subLabel: string;
   labelCount?: string;
   total?: number;
+  searchOnly?: boolean;
   query?: string;
   setQuery?: React.Dispatch<React.SetStateAction<string>>;
   classeTypeId?: string;
@@ -119,6 +126,7 @@ type HCP = {
   semaineActive?: number | null | undefined;
   periodeFilter?: string;
   setPeriodeFilter?: React.Dispatch<React.SetStateAction<string>>;
+  periodeCourante?: number | null;
   calendrier?: CalendrierScolaire | null;
   semaineCourante?: number | null;
   handleExportPdf?: () => Promise<void>;
@@ -148,6 +156,7 @@ type HCP = {
   /** Actions affichées dans l'en-tête, juste après le bouton PDF. */
   headerActions?: React.ReactNode;
   saisonId?: string;
+  saisonActiveId?: string | null;
   onSaisonChange?: (value: string) => void;
   saisons?: { id: string; label: string; periode?: string }[];
   importerDisabled?: boolean;
@@ -161,6 +170,7 @@ const HeadCardPage = ({
   subLabel,
   labelCount,
   total,
+  searchOnly = false,
   query,
   setQuery,
   classeTypeId,
@@ -171,6 +181,7 @@ const HeadCardPage = ({
   semaineActive,
   periodeFilter,
   setPeriodeFilter,
+  periodeCourante,
   calendrier,
   semaineCourante,
   handleExportPdf,
@@ -182,6 +193,7 @@ const HeadCardPage = ({
   edtPrimitifOnClick,
   headerActions,
   saisonId,
+  saisonActiveId,
   onSaisonChange,
   saisons,
   importerDisabled,
@@ -195,6 +207,29 @@ const HeadCardPage = ({
     saisons != null ||
     onImporter != null ||
     onExportFpj != null;
+  const periodeCouranteEffective =
+    periodeCourante ?? periodeDeDate(new Date(), calendrier);
+  const periodeInitialisee = React.useRef(false);
+
+  React.useEffect(() => {
+    if (
+      periodeInitialisee.current ||
+      periodeFilter === undefined ||
+      !setPeriodeFilter
+    ) {
+      return;
+    }
+
+    if (periodeFilter !== (NONE ?? "__none__")) {
+      periodeInitialisee.current = true;
+      return;
+    }
+
+    if (periodeCouranteEffective === null) return;
+
+    setPeriodeFilter(String(periodeCouranteEffective));
+    periodeInitialisee.current = true;
+  }, [NONE, periodeCouranteEffective, periodeFilter, setPeriodeFilter]);
 
   const edtPdfDisabled =
     !handleExportPdf || (showEdtControls ? !hasEdtPrimitifData : false);
@@ -212,26 +247,29 @@ const HeadCardPage = ({
   return (
     <div className="rounded-2xl border border-[#1e293b] bg-[#111827]/70 p-4 mb-3">
       <div className="mb-2 flex items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <div className="text-white">{subLabel}</div>
           <div className="text-slate-500">|</div>
           <div className="text-slate-400 mt-[2px]">{total} élément(s)</div>
         </div>
       </div>
-      <div className="flex justify-end">
+      <div className="flex justify-end flex-wrap gap-2">
         {showEdtControls && (
           <div className="flex flex-col gap-2 sm:flex-row">
             {isPathEleve && saisons && saisons.length > 0 && (
               <div className="w-full flex items-center gap-3">
                 <div>
                   <Select value={saisonId} onValueChange={onSaisonChange}>
-                    <SelectTrigger className="w-54">
+                    <SelectTrigger className="w-full text-left sm:w-64">
                       <SelectValue placeholder="Saison" />
                     </SelectTrigger>
                     <SelectContent>
                       {saisons.map((s) => (
                         <SelectItem key={s.id} value={s.id}>
                           {s.label} · {s.periode}
+                          <span className="text-red-600">
+                            {s.id === saisonActiveId ? " *" : ""}
+                          </span>
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -239,31 +277,33 @@ const HeadCardPage = ({
                 </div>
                 <div>
                   {ouvrirAide && showEdtControls && (
-                    <button
-                      type="button"
-                      onClick={() => ouvrirAide(activeTab ?? undefined)}
-                      className="rounded-lg border border-[#1e293b] p-1.5 text-[#d6d5de] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
-                      aria-label="Aide"
-                      title="Aide sur cette page x"
-                    >
-                      <HelpCircle className="h-3.5 w-3.5" />
-                    </button>
+                    <Tooltip content="Aide sur cette page">
+                      <button
+                        type="button"
+                        onClick={() => ouvrirAide(activeTab ?? undefined)}
+                        className="rounded-lg border border-[#1e293b] p-1.5 text-[#d6d5de] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
+                        aria-label="Aide sur cette page"
+                      >
+                        <HelpCircle className="h-3.5 w-3.5" />
+                      </button>
+                    </Tooltip>
                   )}
                 </div>
               </div>
             )}
             {isPathProf && (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 {ouvrirAide && showEdtControls && (
-                  <button
-                    type="button"
-                    onClick={() => ouvrirAide(activeTab ?? undefined)}
-                    className="rounded-lg border border-[#1e293b] p-1.5 text-[#d6d5de] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
-                    aria-label="Aide"
-                    title="Aide sur cette page x"
-                  >
-                    <HelpCircle className="h-3.5 w-3.5" />
-                  </button>
+                  <Tooltip content="Aide sur cette page">
+                    <button
+                      type="button"
+                      onClick={() => ouvrirAide(activeTab ?? undefined)}
+                      className="rounded-lg border border-[#1e293b] p-1.5 text-[#d6d5de] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
+                      aria-label="Aide sur cette page"
+                    >
+                      <HelpCircle className="h-3.5 w-3.5" />
+                    </button>
+                  </Tooltip>
                 )}
 
                 <Button
@@ -277,37 +317,42 @@ const HeadCardPage = ({
             )}
             {isPathProf && saisons && onSaisonChange && (
               <Select value={saisonId} onValueChange={onSaisonChange}>
-                <SelectTrigger className="w-55">
+                <SelectTrigger className="w-full text-left sm:w-64">
                   <SelectValue placeholder="Saison" />
                 </SelectTrigger>
                 <SelectContent>
                   {saisons.map((item) => (
                     <SelectItem key={item.id} value={item.id}>
                       {item.label} · {item.periode}
+                      <span className="text-red-600">
+                        {item.id === saisonActiveId ? " *" : ""}
+                      </span>
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             )}
             {isPathProf && (
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  disabled={!semaineActive || semaineActive <= 1}
-                  onClick={() =>
-                    setSemaine && semaineActive && setSemaine(semaineActive - 1)
-                  }
-                  aria-label="Semaine précédente"
-                >
-                  <ChevronLeft className="text-[#cfd2d4] hover:text-[#edf1f5]" />
-                </Button>
-                <div className="w-58">
+              <div className="flex items-center gap-2 flex-wrap">
+                <Tooltip content="Semaine précédente">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    disabled={!semaineActive || semaineActive <= 1}
+                    onClick={() =>
+                      setSemaine &&
+                      semaineActive &&
+                      setSemaine(semaineActive - 1)
+                    }
+                    aria-label="Semaine précédente"
+                  >
+                    <ChevronLeft className="text-[#cfd2d4] hover:text-[#edf1f5]" />
+                  </Button>
+                </Tooltip>
+                <div className="w-full sm:w-[15rem]">
                   <Select
                     value={
-                      semaineActive == null
-                        ? "all"
-                        : String(semaineActive)
+                      semaineActive == null ? "all" : String(semaineActive)
                     }
                     onValueChange={(v) => {
                       if (v === "all") {
@@ -317,11 +362,11 @@ const HeadCardPage = ({
                       }
                     }}
                   >
-                    <SelectTrigger className="text-left">
+                    <SelectTrigger className="w-full text-left">
                       <SelectValue placeholder="Semaine" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">Toutes les semaines</SelectItem>
+                      <SelectItem value="all">Semaines</SelectItem>
                       {calendrier &&
                         calendrier.semaines.map((s) => (
                           <SelectItem key={s.n} value={String(s.n)}>
@@ -334,20 +379,25 @@ const HeadCardPage = ({
                     </SelectContent>
                   </Select>
                 </div>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  disabled={
-                    !semaineActive ||
-                    (derniereSemaine != null && semaineActive >= derniereSemaine)
-                  }
-                  onClick={() =>
-                    setSemaine && semaineActive && setSemaine(semaineActive + 1)
-                  }
-                  aria-label="Semaine suivante"
-                >
-                  <ChevronRight className="text-[#cfd2d4] hover:text-[#edf1f5]" />
-                </Button>
+                <Tooltip content="Semaine suivante">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    disabled={
+                      !semaineActive ||
+                      (derniereSemaine != null &&
+                        semaineActive >= derniereSemaine)
+                    }
+                    onClick={() =>
+                      setSemaine &&
+                      semaineActive &&
+                      setSemaine(semaineActive + 1)
+                    }
+                    aria-label="Semaine suivante"
+                  >
+                    <ChevronRight className="text-[#cfd2d4] hover:text-[#edf1f5]" />
+                  </Button>
+                </Tooltip>
               </div>
             )}
             {isPathProf && (
@@ -356,10 +406,14 @@ const HeadCardPage = ({
                 disabled={importerDisabled}
                 onClick={onImporter}
                 title="Copier l'EDT de référence dans la semaine sélectionnée"
-                className="flex items-center gap-2 w-38 justify-start"
+                className="flex items-center gap-2 w-full sm:w-30 justify-start"
               >
-                <FileUp className="h-4 w-4" />
-                {importerLoading ? "Importation..." : "Importer"}
+                {importerLoading ? (
+                  <LoadingSpinner className="h-4 w-4" label="" />
+                ) : (
+                  <FileUp className="h-4 w-4" />
+                )}
+                Importer
               </Button>
             )}
             {isPathProf && handleExportPdf && !edtPdfDisabled && (
@@ -383,8 +437,8 @@ const HeadCardPage = ({
           </div>
         )}
         {!showEdtControls && (
-          <div className="w-full flex items-center justify-between">
-            <div className="flex items-center gap-2">
+          <div className="flex w-full flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <SearchInput
                 value={query && query}
                 onValueChange={setQuery && setQuery}
@@ -392,20 +446,22 @@ const HeadCardPage = ({
                 autoFocus
               />
               {ouvrirAide && (
-                <button
-                  type="button"
-                  onClick={() => ouvrirAide(activeTab ?? undefined)}
-                  className="shrink-0 rounded-[0.75rem] border border-[#1e293b] p-2 text-[#d6d5de] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
-                  aria-label="Aide"
-                  title="Aide sur cette page"
-                >
-                  <HelpCircle className="h-4 w-4" />
-                </button>
+                <Tooltip content="Aide sur cette page">
+                  <button
+                    type="button"
+                    onClick={() => ouvrirAide(activeTab ?? undefined)}
+                    className="shrink-0 rounded-[0.75rem] border border-[#1e293b] p-2 text-[#d6d5de] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0] "
+                    aria-label="Aide sur cette page"
+                  >
+                    <HelpCircle className="h-4 w-4" />
+                  </button>
+                </Tooltip>
               )}
             </div>
-            <div className="flex items-center gap-2">
+            {!searchOnly && (
+            <div className="flex items-center gap-2 flex-wrap">
               <Select value={classeTypeId} onValueChange={setClasseTypeId}>
-                <SelectTrigger className="w-42 text-left">
+                <SelectTrigger className="w-full sm:w-25 text-left">
                   <SelectValue placeholder="Niveau" />
                 </SelectTrigger>
                 <SelectContent>
@@ -418,24 +474,26 @@ const HeadCardPage = ({
                     ))}
                 </SelectContent>
               </Select>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  disabled={!semaineActive || semaineActive <= 1}
-                  onClick={() =>
-                    setSemaine && semaineActive && setSemaine(semaineActive - 1)
-                  }
-                  aria-label="Semaine précédente"
-                >
-                  <ChevronLeft className="text-[#cfd2d4] hover:text-[#edf1f5]" />
-                </Button>
-                <div className="w-58">
+              <div className="flex items-center gap-2 w-full sm:w-80">
+                <Tooltip content="Semaine précédente">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    disabled={!semaineActive || semaineActive <= 1}
+                    onClick={() =>
+                      setSemaine &&
+                      semaineActive &&
+                      setSemaine(semaineActive - 1)
+                    }
+                    aria-label="Semaine précédente"
+                  >
+                    <ChevronLeft className="text-[#cfd2d4] hover:text-[#edf1f5]" />
+                  </Button>
+                </Tooltip>
+                <div className="w-full sm:w-58">
                   <Select
                     value={
-                      semaineActive == null
-                        ? "all"
-                        : String(semaineActive)
+                      semaineActive == null ? "all" : String(semaineActive)
                     }
                     onValueChange={(v) => {
                       if (v === "all") {
@@ -471,46 +529,51 @@ const HeadCardPage = ({
                     </SelectContent>
                   </Select>
                 </div>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  disabled={
-                    !semaineActive ||
-                    (derniereSemaine != null && semaineActive >= derniereSemaine)
-                  }
-                  onClick={() =>
-                    setSemaine && semaineActive && setSemaine(semaineActive + 1)
-                  }
-                  aria-label="Semaine suivante"
-                >
-                  <ChevronRight className="text-[#cfd2d4] hover:text-[#edf1f5]" />
-                </Button>
-                  </div>
-                {periodeFilter !== undefined && (
-                  <div className="flex items-center gap-2">
-                    <Select
-                      value={
-                        periodeFilter == null ? NONE : periodeFilter
-                      }
-                      onValueChange={setPeriodeFilter}
-                    >
-                      <SelectTrigger className="w-[12rem] text-left">
-                        <SelectValue placeholder="Toutes les périodes" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value={NONE ?? "__none__"}>Toutes les périodes</SelectItem>
-                        {calendrier?.periodes.map((p, idx) => (
-                          <SelectItem
-                            key={p.code}
-                            value={String(idx + 1)}
-                          >
-                            {p.nom}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
+                <Tooltip content="Semaine suivante">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    disabled={
+                      !semaineActive ||
+                      (derniereSemaine != null &&
+                        semaineActive >= derniereSemaine)
+                    }
+                    onClick={() =>
+                      setSemaine &&
+                      semaineActive &&
+                      setSemaine(semaineActive + 1)
+                    }
+                    aria-label="Semaine suivante"
+                  >
+                    <ChevronRight className="text-[#cfd2d4] hover:text-[#edf1f5]" />
+                  </Button>
+                </Tooltip>
+              </div>
+              {periodeFilter !== undefined && (
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Select
+                    value={periodeFilter == null ? NONE : periodeFilter}
+                    onValueChange={setPeriodeFilter}
+                  >
+                    <SelectTrigger className="w-36 text-left">
+                      <SelectValue placeholder="Périodes" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={NONE ?? "__none__"}>
+                        Périodes
+                      </SelectItem>
+                      {calendrier?.periodes.map((p, idx) => (
+                        <SelectItem key={p.code} value={String(idx + 1)}>
+                          {p.nom}
+                          <span className="text-red-600">
+                            {idx + 1 === periodeCouranteEffective ? " *" : ""}
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
               {handleExportPdf && filtres && (
                 <ExportPdfButton
                   onClick={() => void handleExportPdf()}
@@ -528,6 +591,30 @@ const HeadCardPage = ({
               )}
               {headerActions}
             </div>
+            )}
+            {searchOnly && periodeFilter !== undefined && (
+              <div className="flex items-center gap-2 flex-wrap">
+                <Select
+                  value={periodeFilter == null ? NONE : periodeFilter}
+                  onValueChange={setPeriodeFilter}
+                >
+                  <SelectTrigger className="w-36 text-left">
+                    <SelectValue placeholder="Périodes" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NONE ?? "__none__"}>Périodes</SelectItem>
+                    {calendrier?.periodes.map((periode, index) => (
+                      <SelectItem key={periode.code} value={String(index + 1)}>
+                        {periode.nom}
+                        <span className="text-red-600">
+                          {index + 1 === periodeCouranteEffective ? " *" : ""}
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
           </div>
         )}
       </div>

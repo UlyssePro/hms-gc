@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Play, Pause, Square, Gauge, Volume2, Plus, Minus } from "lucide-react";
 import { Button } from "../ui/button";
+import { Tooltip } from "../ui/tooltip";
 import {
   Select,
   SelectContent,
@@ -168,46 +169,54 @@ export default function SpeechPlayer({ text }: SpeechPlayerProps) {
 
   return (
     <div className="rounded-2xl border border-[#1e293b] bg-[#111827]/70 p-2 flex items-center gap-2">
-      <Button
-        onClick={togglePlayPause}
-        disabled={!text.trim()}
-        aria-label={status === "playing" ? "Pause" : "Lecture"}
-        variant="default"
-        className="p-3"
-      >
-        {status === "playing" ? <Pause size={12} /> : <Play size={12} />}
-      </Button>
-      <Button
-        type="button"
-        onClick={stop}
-        title="Arrêter"
-        variant="destructive"
-        className="p-3"
-      >
-        <Square size={12} />
-      </Button>
-      <div className="flex items-center gap-1">
+      <Tooltip content={status === "playing" ? "Mettre en pause" : "Lire"}>
         <Button
-          onClick={() => changeRate(-0.1)}
-          disabled={rate <= 0.5}
-          aria-label="Diminuer la vitesse"
-          variant="outline"
+          onClick={togglePlayPause}
+          disabled={!text.trim()}
+          aria-label={status === "playing" ? "Pause" : "Lecture"}
+          variant="default"
           className="p-3"
         >
-          <Minus size={12} />
+          {status === "playing" ? <Pause size={12} /> : <Play size={12} />}
         </Button>
+      </Tooltip>
+      <Tooltip content="Arrêter la lecture">
+        <Button
+          type="button"
+          onClick={stop}
+          aria-label="Arrêter la lecture"
+          variant="destructive"
+          className="p-3"
+        >
+          <Square size={12} />
+        </Button>
+      </Tooltip>
+      <div className="flex items-center gap-1">
+        <Tooltip content="Diminuer la vitesse">
+          <Button
+            onClick={() => changeRate(-0.1)}
+            disabled={rate <= 0.5}
+            aria-label="Diminuer la vitesse"
+            variant="outline"
+            className="p-3"
+          >
+            <Minus size={12} />
+          </Button>
+        </Tooltip>
         <span className="min-w-8 text-center text-xs text-purple-300">
           {rate.toFixed(1)}×
         </span>
-        <Button
-          onClick={() => changeRate(0.1)}
-          disabled={rate >= 2}
-          aria-label="Augmenter la vitesse"
-          variant="outline"
-          className="p-3"
-        >
-          <Plus size={12} />
-        </Button>
+        <Tooltip content="Augmenter la vitesse">
+          <Button
+            onClick={() => changeRate(0.1)}
+            disabled={rate >= 2}
+            aria-label="Augmenter la vitesse"
+            variant="outline"
+            className="p-3"
+          >
+            <Plus size={12} />
+          </Button>
+        </Tooltip>
       </div>
 
       <div className="flex min-w-0 flex-1 items-center gap-2">

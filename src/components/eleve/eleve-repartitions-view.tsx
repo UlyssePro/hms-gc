@@ -3,6 +3,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import {
   Dialog,
   DialogContent,
@@ -355,32 +356,47 @@ export function EleveRepartitionsView() {
                         {item.type.toUpperCase()}
                       </Badge>
                     </div>
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="ghost"
-                      className="h-7 w-7 text-[#a52bca] hover:text-[#c352e6]"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSeanceModal({
-                          id: item.id,
-                          date: item.date ?? new Date().toISOString(),
-                          classeId: "",
-                          position: null,
-                          leconId: null,
-                          exerciceId: null,
-                          quizId: null,
-                          examenId: null,
-                          contenu: item.titre,
-                          lecon: item.type === "lecon" ? { id: item.id, titre: item.titre } : null,
-                          exercice: item.type === "exercice" ? { id: item.id, titre: item.titre } : null,
-                          quiz: item.type === "quiz" ? { id: item.id, titre: item.titre } : null,
-                          examen: item.type === "examen" ? { id: item.id, titre: item.titre } : null,
-                        });
-                      }}
-                    >
-                      <Info className="h-4 w-4" />
-                    </Button>
+                    <Tooltip content="Voir les détails de la séance">
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        className="h-7 w-7 text-[#a52bca] hover:text-[#c352e6]"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSeanceModal({
+                            id: item.id,
+                            date: item.date ?? new Date().toISOString(),
+                            classeId: "",
+                            position: null,
+                            leconId: null,
+                            exerciceId: null,
+                            quizId: null,
+                            examenId: null,
+                            contenu: item.titre,
+                            lecon:
+                              item.type === "lecon"
+                                ? { id: item.id, titre: item.titre }
+                                : null,
+                            exercice:
+                              item.type === "exercice"
+                                ? { id: item.id, titre: item.titre }
+                                : null,
+                            quiz:
+                              item.type === "quiz"
+                                ? { id: item.id, titre: item.titre }
+                                : null,
+                            examen:
+                              item.type === "examen"
+                                ? { id: item.id, titre: item.titre }
+                                : null,
+                          });
+                        }}
+                        aria-label="Voir les détails de la séance"
+                      >
+                        <Info className="h-4 w-4" />
+                      </Button>
+                    </Tooltip>
                   </div>
                   <p className="mt-2 text-sm font-medium text-white line-clamp-2">
                     {item.titre}

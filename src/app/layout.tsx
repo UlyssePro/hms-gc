@@ -13,7 +13,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr">
-      <body className="min-h-screen bg-[rgb(17_24_40)] text-[rgb(243_244_246)] antialiased">
+      <body className="min-h-screen bg-[var(--surface-alt)] text-foreground antialiased">
         <div className="relative min-h-screen bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[rgb(27_34_52)] via-[rgb(17_24_40)] to-[rgb(17_24_40)]">
           {children}
         </div>

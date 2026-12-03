@@ -1,6 +1,5 @@
 import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
-import { estEtatComporte } from "@/lib/comporte";
 import { getEdtActor } from "@/lib/enseignant-auth";
 import { compareElevesByNumeroGenre } from "@/lib/eleve-order";
 import bcryptjs from "bcryptjs";
@@ -16,6 +15,7 @@ const ELEVE_SELECT = {
   obs: true,
   photo: true,
   libeleComporte: true,
+  montantLivre: true,
   classeId: true,
   classe: { select: { id: true, label: true } },
   genreId: true,
@@ -230,9 +230,13 @@ export async function POST(req: NextRequest) {
           numero: numero || null,
           obs: body.obs ? String(body.obs).trim() : null,
           photo: body.photo ? String(body.photo) : null,
-          libeleComporte: estEtatComporte(body.libeleComporte)
-            ? body.libeleComporte
-            : null,
+           libeleComporte: body.libeleComporte
+             ? String(body.libeleComporte).trim()
+             : null,
+          montantLivre:
+            body.montantLivre === undefined || body.montantLivre === null || body.montantLivre === ""
+              ? null
+              : Number(body.montantLivre),
           classeId: classeId || null,
           genreId,
           age,

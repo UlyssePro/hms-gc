@@ -4,40 +4,73 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Users, BookOpen, Search, HelpCircle } from "lucide-react";
+import {
+  Award,
+  BookOpen,
+  BookOpenCheck,
+  Bookmark,
+  BriefcaseBusiness,
+  CalendarClock,
+  CalendarDays,
+  ChartNoAxesGantt,
+  Clapperboard,
+  ClipboardCheck,
+  ClipboardClock,
+  ContactRound,
+  Database,
+  FileCheck2,
+  FileQuestion,
+  FlaskConical,
+  Gauge,
+  CircleHelp,
+  LogOut,
+  LayoutGrid,
+  LifeBuoy,
+  NotebookTabs,
+  Search,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { usePresence } from "@/hooks/use-presence";
+import { useStatePage } from "@/hooks/use-state-page";
 import { ChatWidget } from "@/components/chat-widget";
 import { BlocPresence } from "@/components/bloc-presence";
 import { AbreviationsDialog } from "@/components/ui/abbreviations-modal";
+import { LivreCompletModal } from "@/components/ui/livre-complet-modal";
 import { AideModal } from "@/components/ui/aide-modal";
 import { ConclusionModal } from "@/components/ui/conclusion-modal";
 import { RechercheFullscreenModal } from "@/components/recherche/recherche-fullscreen-modal";
+import { EnseignantWidgetsDialog } from "@/components/enseignant/enseignant-widgets-dialog";
+import { Tooltip } from "@/components/ui/tooltip";
 
 type NavItem = {
   id: string;
   label: string;
-  icon: string;
+  icon: LucideIcon;
 };
 
 const NAV_ITEMS: NavItem[] = [
-  { id: "dashboard", label: "Tableau de bord", icon: "📊" },
-  { id: "cahier_texte", label: "Leçons", icon: "📖" },
-  { id: "medias", label: "Médiathèque", icon: "🎥" },
-  { id: "exercices", label: "Exercices", icon: "📄" },
-  { id: "expose_tp", label: "Exposés et TP", icon: "🧪" },
-  { id: "quiz", label: "Quiz", icon: "❓" },
-  { id: "examens", label: "Examens", icon: "📝" },
-  { id: "repartitions", label: "Répartitions", icon: "📋" },
-  { id: "emploi_du_temps", label: "Emploi du temps", icon: "📅" },
-  { id: "calendrier", label: "Calendrier", icon: "📆" },
-  { id: "eleves", label: "Élèves", icon: "🎓" },
-  { id: "notes", label: "Notes", icon: "🏆" },
-  { id: "fiche_presence", label: "Fiche de présence", icon: "✅" },
+  { id: "dashboard", label: "Tableau de bord", icon: Gauge },
+  { id: "cahier_texte", label: "Leçons", icon: BookOpenCheck },
+  { id: "medias", label: "Médiathèque", icon: Clapperboard },
+  { id: "exercices", label: "Exercices", icon: FileQuestion },
+  { id: "expose_tp", label: "Exposés et TP", icon: FlaskConical },
+  { id: "quiz", label: "Quiz", icon: CircleHelp },
+  { id: "champion", label: "Question pour un champion", icon: Award },
+  { id: "evaluations", label: "Évaluations", icon: ClipboardCheck },
+  { id: "examens", label: "Examens", icon: FileCheck2 },
+  { id: "repartitions", label: "Répartitions", icon: ChartNoAxesGantt },
+  { id: "emploi_du_temps", label: "Emploi du temps", icon: CalendarDays },
+  { id: "calendrier", label: "Calendrier", icon: CalendarClock },
+  { id: "eleves", label: "Élèves", icon: ContactRound },
+  { id: "notes", label: "Notes", icon: NotebookTabs },
+  { id: "fiche_presence", label: "Fiche de présence", icon: ClipboardClock },
 ];
 
 export type EnseignantShellUser = {
@@ -89,16 +122,29 @@ export function EnseignantShell({
   initialActiveTab?: string;
 }) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState(initialActiveTab ?? "dashboard");
-  const [loaded, setLoaded] = useState(false);
+  const pathname = usePathname();
+  const isFullscreen = pathname?.includes("champion-ecran") ?? false;
+  const qpcResync = useRef(false);
+  const enabledTabs = NAV_ITEMS.map((item) => item.id);
+  const initialTab = enabledTabs.includes(initialActiveTab ?? "dashboard")
+    ? (initialActiveTab ?? "dashboard")
+    : "dashboard";
+  const { activeTab, setActiveTab, loaded } = useStatePage({
+    userId: user.id,
+    initialTab,
+    enabledTabs,
+    skipRestore: true,
+  });
   const [open, setOpen] = useState(false);
   const [presenceOpen, setPresenceOpen] = useState(false);
   const [abreviationsOpen, setAbreviationsOpen] = useState(false);
+  const [livreOpen, setLivreOpen] = useState(false);
   const [aideOpen, setAideOpen] = useState(false);
   const [conclusionOpen, setConclusionOpen] = useState(false);
   const [aideSection, setAideSection] = useState<string | null>(null);
   const [rechercheOpen, setRechercheOpen] = useState(false);
   const [rechercheMinimized, setRechercheMinimized] = useState(false);
+  const [widgetsOpen, setWidgetsOpen] = useState(false);
   const presence = usePresence({
     ...user,
     genre: null,
@@ -109,6 +155,22 @@ export function EnseignantShell({
   const [chatClasses, setChatClasses] = useState<
     { id: string; libelle: string }[]
   >([]);
+
+  // Partie QPC en cours après un rafraîchissement : on revient sur l'onglet QPC
+  useEffect(() => {
+    const socket = presence.socket;
+    if (!socket) return;
+    const onResync = (d: { partieId?: string; resync?: boolean }) => {
+      if (d?.resync && d.partieId) {
+        qpcResync.current = true;
+        setActiveTab("champion");
+      }
+    };
+    socket.on("launch-champion", onResync);
+    return () => {
+      socket.off("launch-champion", onResync);
+    };
+  }, [presence.socket]);
 
   useEffect(() => {
     let alive = true;
@@ -121,30 +183,18 @@ export function EnseignantShell({
         };
         if (
           alive &&
+          !qpcResync.current &&
           data.activeTab &&
           NAV_ITEMS.some((item) => item.id === data.activeTab)
         ) {
           setActiveTab(data.activeTab);
         }
       } catch {}
-      if (alive) setLoaded(true);
     })();
     return () => {
       alive = false;
     };
   }, []);
-
-  useEffect(() => {
-    if (!loaded) return;
-    try {
-      void fetch("/api/state-page", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ activeTab }),
-      });
-    } catch {}
-  }, [activeTab, loaded]);
 
   useEffect(() => {
     let alive = true;
@@ -198,6 +248,7 @@ export function EnseignantShell({
 
   const logout = async () => {
     try {
+      await fetch("/api/backup", { method: "POST", credentials: "include" }).catch(() => {});
       await fetch("/api/auth/logout", {
         method: "POST",
         credentials: "include",
@@ -219,7 +270,7 @@ export function EnseignantShell({
           className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0072CE] text-lg"
           aria-label="Conclusion de l'application"
         >
-          🎓
+          <BriefcaseBusiness className="h-5 w-5" aria-hidden="true" />
         </button>
         <div className="leading-tight">
           <div className="text-sm font-bold text-[#f9f6f9]">HMS-GC</div>
@@ -233,15 +284,13 @@ export function EnseignantShell({
             key={item.id}
             type="button"
             onClick={() => navigate(item.id)}
-            className={`flex w-full items-center gap-3 rounded-xl px-3 py-[6px] text-left text-sm transition-colors duration-200 ${
+            className={`flex w-full items-center gap-3 rounded-xl px-3 py-[6px] text-left text-[13px] transition-colors duration-200 ${
               activeTab === item.id
                 ? "bg-[#0072CE] text-[#eef9ff]"
                 : "text-[#d6d5de] hover:bg-[#1e293b]"
             }`}
           >
-            <div className="text-base w-5 text-center" aria-hidden>
-              {item.icon}
-            </div>
+            <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="truncate">{item.label}</span>
           </button>
         ))}
@@ -281,14 +330,27 @@ export function EnseignantShell({
           onClick={() => void logout()}
           className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#1e293b] bg-[#0f172a] px-3 py-2 text-sm text-[#d6d5de] transition-colors duration-200 hover:border-[#ef4444]/50 hover:text-[#f87171]"
         >
-          <span aria-hidden>🚪</span> Se déconnecter
+          <LogOut className="h-4 w-4" /> Se déconnecter
         </button>
       </div>
     </div>
   );
 
-  const activeLabel =
-    NAV_ITEMS.find((item) => item.id === activeTab)?.label ?? "Tableau de bord";
+  const activeItem = NAV_ITEMS.find((item) => item.id === activeTab) ?? {
+    label: "Tableau de bord",
+    icon: Gauge,
+  };
+  const ActiveIcon = activeItem.icon;
+
+  if (isFullscreen) {
+    return (
+      <EnseignantNavContext.Provider
+        value={{ activeTab, setActiveTab, user, ouvrirAide }}
+      >
+        <div className="min-h-screen bg-[#0b1220]">{children}</div>
+      </EnseignantNavContext.Provider>
+    );
+  }
 
   return (
     <EnseignantNavContext.Provider
@@ -310,7 +372,7 @@ export function EnseignantShell({
           </div>
         )}
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="z-30 flex items-center justify-between gap-3 border-b border-[#1e293b] bg-[#111827]/95 px-4 py-3 backdrop-blur lg:px-6">
+          <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[#1e293b] bg-[#111827]/95 px-4 py-3 backdrop-blur lg:px-6">
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -320,57 +382,105 @@ export function EnseignantShell({
               >
                 ☰
               </button>
-              <h1 className="text-sm font-semibold text-[#f9f6f9]">
-                {activeLabel}
+              <h1 className="flex min-w-0 items-center gap-2 text-sm font-semibold text-[#f9f6f9]">
+                <span className="text-[#00A3E0]">
+                  <ActiveIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                </span>
+                <span className="truncate">{activeItem.label}</span>
               </h1>
             </div>
             <div className="relative">
-              <button
-                id="presence-button"
-                type="button"
-                onClick={() => setPresenceOpen((v) => !v)}
-                className="relative rounded-[0.75rem] border border-[#1e293b] p-2 text-[#0072CE] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0] mr-2"
-                aria-label="Utilisateurs connectés"
-              >
-                <Users className="h-4 w-4" />
-                {presence.onlineUsers.filter((u) => u.userId !== user.id)
-                  .length > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#0072CE] text-[10px] font-semibold text-white">
-                    {
-                      presence.onlineUsers.filter((u) => u.userId !== user.id)
-                        .length
-                    }
-                  </span>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setAbreviationsOpen(true)}
-                className="rounded-[0.75rem] border border-[#1e293b] p-2 text-[#7c3aed] transition-colors hover:border-[#7c3aed] hover:text-[#a78bfa]"
-                aria-label="Abréviations"
-                title="Sigles et abréviations"
-              >
-                <BookOpen className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setRechercheMinimized(false);
-                  setRechercheOpen(true);
-                }}
-                className="ml-2 rounded-[0.75rem] border border-[#1e293b] p-2 text-[#059669] transition-colors hover:border-[#059669] hover:text-[#34d399]"
-                aria-label="Recherche"
-              >
-                <Search className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => ouvrirAide(activeTab)}
-                className="ml-2 rounded-[0.75rem] border border-[#1e293b] p-2 text-[#d97706] transition-colors hover:border-[#d97706] hover:text-[#fbbf24]"
-                aria-label="Aide"
-              >
-                <HelpCircle className="h-4 w-4" />
-              </button>
+              <Tooltip content="Utilisateurs connectés" position="bottom">
+                <button
+                  id="presence-button"
+                  type="button"
+                  onClick={() => setPresenceOpen((v) => !v)}
+                  className="relative mr-2 rounded-[0.75rem] border border-[#1e293b] p-2 text-[#94a3b8] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
+                  aria-label="Utilisateurs connectés"
+                >
+                  <Users className="h-4 w-4" />
+                  {presence.onlineUsers.filter((u) => u.userId !== user.id)
+                    .length > 0 && (
+                    <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#0072CE] text-[10px] font-semibold text-white">
+                      {
+                        presence.onlineUsers.filter(
+                          (u) => u.userId !== user.id,
+                        ).length
+                      }
+                    </span>
+                  )}
+                </button>
+              </Tooltip>
+              <Tooltip content="Sigles et abréviations" position="bottom">
+                <button
+                  type="button"
+                  onClick={() => setAbreviationsOpen(true)}
+                  className="rounded-[0.75rem] border border-[#1e293b] p-2 text-[#94a3b8] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
+                  aria-label="Abréviations"
+                >
+                  <Bookmark className="h-4 w-4" />
+                </button>
+              </Tooltip>
+              <Tooltip content="Livre complet" position="bottom">
+                <button
+                  type="button"
+                  onClick={() => setLivreOpen(true)}
+                  className="ml-2 rounded-[0.75rem] border border-[#1e293b] p-2 text-[#94a3b8] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
+                  aria-label="Livre complet"
+                >
+                  <BookOpen className="h-4 w-4" />
+                </button>
+              </Tooltip>
+              <Tooltip content="Recherche" position="bottom">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRechercheMinimized(false);
+                    setRechercheOpen(true);
+                  }}
+                  className="ml-2 rounded-[0.75rem] border border-[#1e293b] p-2 text-[#94a3b8] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
+                  aria-label="Recherche"
+                >
+                  <Search className="h-4 w-4" />
+                </button>
+              </Tooltip>
+              <Tooltip content="Sauvegarder la base de données" position="bottom">
+                <button
+                  type="button"
+                  onClick={() =>
+                    void fetch("/api/backup", {
+                      method: "POST",
+                      credentials: "include",
+                    })
+                      .then(() => toast.success("Sauvegarde effectuée"))
+                      .catch(() => toast.error("Erreur de sauvegarde"))
+                  }
+                  className="ml-2 rounded-[0.75rem] border border-[#1e293b] p-2 text-[#94a3b8] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
+                  aria-label="Sauvegarder la base"
+                >
+                  <Database className="h-4 w-4" />
+                </button>
+              </Tooltip>
+              <Tooltip content="Aide" position="bottom">
+                <button
+                  type="button"
+                  onClick={() => ouvrirAide(activeTab)}
+                  className="ml-2 rounded-[0.75rem] border border-[#1e293b] p-2 text-[#94a3b8] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
+                  aria-label="Aide"
+                >
+                  <LifeBuoy className="h-4 w-4" />
+                </button>
+              </Tooltip>
+              <Tooltip content="Widgets" position="bottom">
+                <button
+                  type="button"
+                  onClick={() => setWidgetsOpen(true)}
+                  className="ml-2 rounded-[0.75rem] border border-[#1e293b] p-2 text-[#94a3b8] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
+                  aria-label="Widgets"
+                >
+                  <LayoutGrid className="h-4 w-4" />
+                </button>
+              </Tooltip>
               {presenceOpen && (
                 <BlocPresence
                   onlineUsers={presence.onlineUsers}
@@ -392,11 +502,13 @@ export function EnseignantShell({
         userImage={user.photo ?? null}
         userNumero={null}
         userGenre={null}
+        socket={presence.socket}
       />
       <AbreviationsDialog
         open={abreviationsOpen}
         onOpenChange={setAbreviationsOpen}
       />
+      <LivreCompletModal open={livreOpen} onOpenChange={setLivreOpen} />
       <AideModal
         open={aideOpen}
         onOpenChange={setAideOpen}
@@ -412,6 +524,10 @@ export function EnseignantShell({
         minimized={rechercheMinimized}
         onMinimizedChange={setRechercheMinimized}
         onOpenChange={setRechercheOpen}
+      />
+      <EnseignantWidgetsDialog
+        open={widgetsOpen}
+        onOpenChange={setWidgetsOpen}
       />
     </EnseignantNavContext.Provider>
   );

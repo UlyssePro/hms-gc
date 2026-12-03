@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import {
   CALENDRIER_VIDE,
@@ -264,15 +265,16 @@ export function EleveNotesView() {
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             {/* Navigation par période (identique à la page Notes du prof) */}
             <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label="Période précédente"
-                title="Période précédente"
-                onClick={() => setPeriodeFilter(periodePrecedente)}
-              >
-                <ChevronLeft className="text-[#cfd2d4] hover:text-[#edf1f5]" />
-              </Button>
+              <Tooltip content="Période précédente">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label="Période précédente"
+                  onClick={() => setPeriodeFilter(periodePrecedente)}
+                >
+                  <ChevronLeft className="text-[#cfd2d4] hover:text-[#edf1f5]" />
+                </Button>
+              </Tooltip>
               <Select value={periodeFilter} onValueChange={setPeriodeFilter}>
                 <SelectTrigger className="w-[15rem] text-left">
                   <SelectValue placeholder="Toutes les périodes" />
@@ -290,15 +292,16 @@ export function EleveNotesView() {
                   ))}
                 </SelectContent>
               </Select>
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label="Période suivante"
-                title="Période suivante"
-                onClick={() => setPeriodeFilter(periodeSuivante)}
-              >
-                <ChevronRight className="text-[#cfd2d4] hover:text-[#edf1f5]" />
-              </Button>
+              <Tooltip content="Période suivante">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label="Période suivante"
+                  onClick={() => setPeriodeFilter(periodeSuivante)}
+                >
+                  <ChevronRight className="text-[#cfd2d4] hover:text-[#edf1f5]" />
+                </Button>
+              </Tooltip>
             </div>
 
             <Select value={matiereFilter} onValueChange={setMatiereFilter}>

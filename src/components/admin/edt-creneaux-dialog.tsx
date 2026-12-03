@@ -13,6 +13,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import {
   Dialog,
   DialogContent,
@@ -564,15 +565,17 @@ export function CreneauxDialog({
                         modifié
                       </span>
                     )}
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      disabled={busy}
-                      onClick={() => supprimerCreneau(l)}
-                      aria-label="Supprimer ce créneau"
-                    >
-                      ✕
-                    </Button>
+                    <Tooltip content="Supprimer ce créneau">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        disabled={busy}
+                        onClick={() => supprimerCreneau(l)}
+                        aria-label="Supprimer ce créneau"
+                      >
+                        ✕
+                      </Button>
+                    </Tooltip>
                   </div>
                 </div>
               ))}

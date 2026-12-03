@@ -1,0 +1,119 @@
+{
+   "comportements":[
+      {
+        "id": "1",
+        "titre": "Élève appliqué et consciencieux",
+        "description": "s'investit pleinement dans toutes les tâches."
+      },
+      {
+        "id": "2",
+        "titre": "Fait preuve de sérieux et de régularité",
+        "description": "fournit un travail constant."
+      },
+      {
+        "id": "3",
+        "titre": "Doit gagner en rigueur",
+        "description": "le soin et la précision sont à améliorer."
+      },
+      {
+        "id": "4",
+        "titre": "Manque de régularité",
+        "description": "l'implication dans le travail est trop variable."
+      },
+      {
+        "id": "5",
+        "titre": "Travail superficiel",
+        "description": "doit approfondir ses efforts et éviter de bâcler."
+      },
+      {
+        "id": "6",
+        "titre": "Participation active et pertinente",
+        "description": "dynamise la classe de manière positive."
+      },
+      {
+        "id": "7",
+        "titre": "Élève volontaire",
+        "description": "s'implique et propose spontanément ses idées."
+      },
+      {
+        "id": "8",
+        "titre": "Participation trop discrète",
+        "description": "doit oser prendre la parole en public."
+      },
+      {
+        "id": "9",
+        "titre": "Élève passif",
+        "description": "reste spectateur du cours, doit se mobiliser davantage."
+      },
+      {
+        "id": "10",
+        "titre": "Prend la parole à mauvais escient",
+        "description": "doit apprendre à attendre son tour."
+      },
+      {
+        "id": "11",
+        "titre": "Élève autonome et organisé",
+        "description": "sait gérer son travail seul et anticiper."
+      },
+      {
+        "id": "12",
+        "titre": "En gain d'autonomie",
+        "description": "progresse bien dans la gestion de ses affaires."
+      },
+      {
+        "id": "13",
+        "titre": "Manque d'organisation",
+        "description": "oublie régulièrement son matériel ou ses devoirs."
+      },
+      {
+        "id": "14",
+        "titre": "Dépend de l'adulte",
+        "description": "sollicite une aide systématique avant d'essayer seul."
+      },
+      {
+        "id": "15",
+        "titre": "Attitude exemplaire",
+        "description": "respectueux, calme et à l'écoute des consignes."
+      },
+      {
+        "id": "16",
+        "titre": "Élève attentif",
+        "description": "fait preuve d'une bonne capacité de concentration."
+      },
+      {
+        "id": "17",
+        "titre": "Facilement distrait",
+        "description": "se déconcentre vite ou bavarde avec ses voisins."
+      },
+      {
+        "id": "18",
+        "titre": "Comportement agité",
+        "description": "perturbe le bon déroulement du cours, doit se canaliser."
+      },
+      {
+        "id": "19",
+        "titre": "Manque d'écoute",
+        "description": "ne respecte pas toujours les consignes données."
+      },
+      {
+        "id": "20",
+        "titre": "Esprit coopératif",
+        "description": "travaille très bien en groupe et aide ses camarades."
+      },
+      {
+        "id": "21",
+        "titre": "Élève respectueux et bienveillant",
+        "description": "attitude positive envers ses pairs et les adultes."
+      },
+      {
+        "id": "22",
+        "titre": "Doit veiller au respect d'autrui",
+        "description": "a tendance à couper la parole ou à rejeter les idées des autres."
+      },
+      {
+        "id": "23",
+        "titre": "A tendance à s'isoler",
+        "description": "doit s'ouvrir davantage au travail d'équipe."
+      }
+   ]
+}

@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { AddButton } from "@/components/ui/add-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import { ExportPdfButton } from "@/components/ui/export-pdf-button";
 
 import {
@@ -34,7 +35,7 @@ import { VoiceTextarea } from "@/components/ui/voice-textarea";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { showConfirmToast } from "@/lib/toast.actions";
 import { getClasseBadgeClass } from "@/lib/badge-colors";
-import { type CalendrierScolaire } from "@/lib/calendrier";
+import { periodeDeDate, type CalendrierScolaire } from "@/lib/calendrier";
 import {
   X,
   Calendar,
@@ -217,11 +218,33 @@ export function ExposeTpView({
     () => new Date().toISOString().split("T")[0],
   );
   const [periodeFilter, setPeriodeFilter] = useState<string>(ALL);
+  const periodeFilterInitialisee = useRef(false);
   const [dialog, setDialog] = useState<DialogState | null>(null);
   const [sujetDialog, setSujetDialog] = useState<SujetDialogState | null>(null);
   const [eleveDialog, setEleveDialog] = useState(false);
   const [classeTypes, setClasseTypes] = useState<ClasseTypeRef[]>([]);
   const [calendrier, setCalendrier] = useState<CalendrierScolaire | null>(null);
+  const periodeCourante = periodeDeDate(new Date(), calendrier);
+  const periodesSelect = useMemo(() => {
+    const disponibles = new Map<number, string>();
+    calendrier?.periodes.forEach((periode, index) => {
+      disponibles.set(index + 1, periode.nom);
+    });
+    sujets.forEach((sujet) => {
+      if (typeof sujet.periode === "number" && sujet.periode > 0) {
+        disponibles.set(
+          sujet.periode,
+          disponibles.get(sujet.periode) ?? `Période ${sujet.periode}`,
+        );
+      }
+    });
+    if (disponibles.size === 0) {
+      for (let periode = 1; periode <= 5; periode += 1) {
+        disponibles.set(periode, `Période ${periode}`);
+      }
+    }
+    return [...disponibles.entries()].sort(([a], [b]) => a - b);
+  }, [calendrier, sujets]);
   const [enseignantInfo, setEnseignantInfo] = useState<{
     nom?: string;
     prenom?: string;
@@ -240,12 +263,42 @@ export function ExposeTpView({
   // Modale de suivi des thèmes du lot : s'ouvre au lancement
   const [sujetsLotOpen, setSujetsLotOpen] = useState(false);
   const [lotPeriode, setLotPeriode] = useState<string>(NONE);
+  const lotPeriodeInitialisee = useRef(false);
   const [lotType, setLotType] = useState<"EXPOS" | "TP">("EXPOS");
   const [lotClasseTypeId, setLotClasseTypeId] = useState<string>(ALL);
   const [launchPicker, setLaunchPicker] = useState<SujetExposeTp | null>(null);
   const [expoView, setExpoView] = useState<SujetExposeTp | null>(null);
   const socketRef = useRef<Socket | null | undefined>(socket);
   socketRef.current = socket;
+
+  useEffect(() => {
+    if (periodeFilterInitialisee.current) return;
+    if (periodeFilter !== ALL) {
+      periodeFilterInitialisee.current = true;
+      return;
+    }
+    if (periodeCourante === null) return;
+
+    setPeriodeFilter(String(periodeCourante));
+    periodeFilterInitialisee.current = true;
+  }, [periodeCourante, periodeFilter]);
+
+  useEffect(() => {
+    if (lotPeriodeInitialisee.current) return;
+    if (lotPeriode !== NONE) {
+      lotPeriodeInitialisee.current = true;
+      return;
+    }
+    if (
+      periodeCourante === null ||
+      !sujets.some((sujet) => sujet.periode === periodeCourante)
+    ) {
+      return;
+    }
+
+    setLotPeriode(String(periodeCourante));
+    lotPeriodeInitialisee.current = true;
+  }, [lotPeriode, periodeCourante, sujets]);
 
   const [eleveLaunch, setEleveLaunch] = useState<LotEleve | null>(null);
   const eleveLaunchEvent = role === "eleve" ? (launchEvent ?? null) : null;
@@ -273,14 +326,14 @@ export function ExposeTpView({
         }),
         getJson<ClasseTypeRef[]>("/api/classe-types", []),
       ]);
-      setSujets(data.items);
-      setClasseTypes(clTypes);
+      setSujets(Array.isArray(data.items) ? data.items : []);
+      setClasseTypes(Array.isArray(clTypes) ? clTypes : []);
       setCalendrier(data.calendrier ?? null);
       // Les classes sont aussi chargées dans l'onglet Sujets : la modale
       // de suivi du lot les utilise pour afficher les groupes (prenom, numero).
       if (isTeacher) {
         const cl = await getJson<ClasseRef[]>("/api/classes?scope=mine", []);
-        setClasses(cl);
+        setClasses(Array.isArray(cl) ? cl : []);
       }
       if (isTeacher) {
         const [nt, sj] = await Promise.all([
@@ -390,10 +443,15 @@ export function ExposeTpView({
     let alive = true;
     (async () => {
       // Le lot est envoyé en entier : on garde les sujets que l'élève possède
-      const data = await getJson<SujetExposeTp[]>("/api/sujet-expose-tp", []);
+      const data = await getJson<{ items: SujetExposeTp[] }>(
+        "/api/sujet-expose-tp",
+        { items: [] },
+      );
       if (!alive) return;
-      const ids = new Set(data.map((s) => s.id));
-      const sujetsLot = lot.filter((s) => ids.has(s.sujetId));
+      const ids = new Set((data.items ?? []).map((s) => s.id));
+      const sujetsLot = (Array.isArray(ev?.sujets) ? ev!.sujets : []).filter(
+        (s) => ids.has(s.sujetId),
+      );
       if (sujetsLot.length === 0) return;
       setEleveLaunch({
         lotId: ev!.lotId,
@@ -561,10 +619,11 @@ export function ExposeTpView({
       const params = new URLSearchParams({ periode: String(payload.periode) });
       if (payload.classeTypeId)
         params.set("classeTypeId", payload.classeTypeId);
-      const sujetsLot = await getJson<SujetExposeTp[]>(
+      const data = await getJson<{ items: SujetExposeTp[] }>(
         `/api/sujet-expose-tp?${params.toString()}`,
-        [],
+        { items: [] },
       );
+      const sujetsLot = Array.isArray(data.items) ? data.items : [];
       if (sujetsLot.length === 0) {
         toast.error("Aucun sujet pour cette période.");
         return;
@@ -661,13 +720,14 @@ export function ExposeTpView({
   const [sujetsPdfModalOpen, setSujetsPdfModalOpen] = useState(false);
 
   const handleExportSujetsPdf = async () => {
-    if (!filteredSujets.length) return;
+    if (!Array.isArray(filteredSujets) || !filteredSujets.length) return;
     setExportingSujetsPdf(true);
     try {
       const { jsPDF } = await import("jspdf");
       const autoTable = (await import("jspdf-autotable")).default;
 
-      const classeLabelMap = new Map(classeTypes.map((c) => [c.id, c.label]));
+      const safeClasseTypes = Array.isArray(classeTypes) ? classeTypes : [];
+      const classeLabelMap = new Map(safeClasseTypes.map((c) => [c.id, c.label]));
 
       const doc = new jsPDF("p", "mm", "a4");
 
@@ -734,9 +794,9 @@ export function ExposeTpView({
       if (schoolYear) {
         doc.setFontSize(9);
         doc.text(`ANNEE SCOLAIRE : ${schoolYear}`, margin + 22, currentY);
-        const periodeSelectionnee = calendrier?.periodes.find(
-          (p) => p.code === periodeFilter,
-        );
+        const periodeSelectionnee = Array.isArray(calendrier?.periodes)
+          ? calendrier.periodes.find((p) => p.code === periodeFilter)
+          : undefined;
         const periodeLabel =
           periodeFilter === ALL
             ? "Toutes les périodes"
@@ -751,7 +811,7 @@ export function ExposeTpView({
 
       const tableStartY = currentY + 1;
 
-      const rows = filteredSujets
+      const rows = (Array.isArray(filteredSujets) ? filteredSujets : [])
         .slice()
         .sort((a, b) => {
           const pa = a.periode ?? Number.MAX_SAFE_INTEGER;
@@ -869,7 +929,7 @@ export function ExposeTpView({
 
         {isTeacher && (
           <div className="flex flex-wrap justify-between gap-2">
-            <div>
+            <div className="flex items-center">
               <SearchInput
                 value={query}
                 onValueChange={setQuery}
@@ -907,11 +967,11 @@ export function ExposeTpView({
                 />
               )}
               <Select value={classeFilter} onValueChange={setClasseFilter}>
-                <SelectTrigger className="w-[12rem]">
-                  <SelectValue placeholder="Toutes les classes" />
+                <SelectTrigger className="w-25">
+                  <SelectValue placeholder="Classes" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={ALL}>Toutes les classes</SelectItem>
+                  <SelectItem value={ALL}>Classes</SelectItem>
                   {(tab === "sujets" ? classeTypes : classes).map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.label}
@@ -921,14 +981,17 @@ export function ExposeTpView({
               </Select>
               {tab === "sujets" && (
                 <Select value={periodeFilter} onValueChange={setPeriodeFilter}>
-                  <SelectTrigger className="w-[12rem]">
-                    <SelectValue placeholder="Toutes les périodes" />
+                  <SelectTrigger className="w-36">
+                    <SelectValue placeholder="Périodes" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={ALL}>Toutes les périodes</SelectItem>
-                    {calendrier?.periodes.map((p, index) => (
-                      <SelectItem key={p.code} value={String(index + 1)}>
-                        {p.nom}
+                    <SelectItem value={ALL}>Périodes</SelectItem>
+                    {periodesSelect.map(([periode, nom]) => (
+                      <SelectItem key={periode} value={String(periode)}>
+                        {nom}
+                        <span className="text-red-600">
+                          {periode === periodeCourante ? " *" : ""}
+                        </span>
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -971,23 +1034,31 @@ export function ExposeTpView({
                     <FileText className="h-4 w-4" />
                     PDF sujets
                   </ExportPdfButton>
-                  <Button
-                    className="h-[2.2rem] rounded-xl bg-[#22c55e] font-semibold text-white hover:bg-[#16a34a]"
-                    onClick={() => {
-                      setLotPeriode(NONE);
-                      setLotType("EXPOS");
-                      setLotClasseTypeId(ALL);
-                      setLotDialogOpen(true);
-                    }}
-                    disabled={!!socket && !socket.connected}
-                    title={
+                  <Tooltip
+                    content={
                       lotLance
                         ? "Un lot d'exposés/TP est déjà en cours"
                         : "Lancer les exposés/TP d'une période"
                     }
                   >
-                    <Zap className="h-4 w-4" />
-                  </Button>
+                    <Button
+                      className="h-[2.2rem] rounded-xl bg-[#22c55e] font-semibold text-white hover:bg-[#16a34a]"
+                      onClick={() => {
+                        setLotPeriode(NONE);
+                        setLotType("EXPOS");
+                        setLotClasseTypeId(ALL);
+                        setLotDialogOpen(true);
+                      }}
+                      disabled={!!socket && !socket.connected}
+                      aria-label={
+                        lotLance
+                          ? "Un lot d'exposés/TP est déjà en cours"
+                          : "Lancer les exposés/TP d'une période"
+                      }
+                    >
+                      <Zap className="h-4 w-4" />
+                    </Button>
+                  </Tooltip>
                 </div>
               )}
               {tab === "et" && (
@@ -1429,6 +1500,9 @@ export function ExposeTpView({
                       .map((p) => (
                         <SelectItem key={p} value={String(p)}>
                           Période {p}
+                          <span className="text-red-600">
+                            {p === periodeCourante ? " *" : ""}
+                          </span>
                         </SelectItem>
                       ))}
                   </SelectContent>
@@ -1551,18 +1625,26 @@ export function ExposeTpView({
           style={{ top: 0, left: 0, right: 0, bottom: 0 }}
         >
           <div className="relative flex-1 overflow-hidden bg-white">
-            <button
-              onClick={() => {
-                setSujetsPdfModalOpen(false);
-                setSujetsPdfUrl((prev: string | null) => {
-                  if (prev) URL.revokeObjectURL(prev);
-                  return null;
-                });
-              }}
-              className="absolute top-1 right-1 z-10 rounded bg-black/60 text-red-500 hover:bg-black/80 w-5 h-5 flex items-center justify-center cursor-pointer"
+            <Tooltip
+              content="Fermer l’aperçu"
+              position="left"
+              wrapperClassName="absolute inline-flex top-1 right-1 z-10"
             >
-              X
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSujetsPdfModalOpen(false);
+                  setSujetsPdfUrl((prev: string | null) => {
+                    if (prev) URL.revokeObjectURL(prev);
+                    return null;
+                  });
+                }}
+                aria-label="Fermer l’aperçu"
+                className="rounded bg-black/60 text-red-500 hover:bg-black/80 w-5 h-5 flex items-center justify-center cursor-pointer"
+              >
+                X
+              </button>
+            </Tooltip>
             {sujetsPdfUrl && (
               <iframe
                 src={sujetsPdfUrl}
@@ -2552,38 +2634,44 @@ function SujetsLotDialog({
                           <span className="mr-1 text-[11px] text-red-300">
                             Libérer ?
                           </span>
-                          <Button
-                            type="button"
-                            size="icon"
-                            variant="ghost"
-                            className="h-6 w-6 text-[#34d399] hover:text-[#6ee7b7]"
-                            onClick={() => void liberer(sujet.sujetId)}
-                            title="Confirmer la libération"
-                          >
-                            <CheckCircle className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            type="button"
-                            size="icon"
-                            variant="ghost"
-                            className="h-6 w-6 text-slate-400 hover:text-slate-200"
-                            onClick={() => setConfirmId(null)}
-                            title="Annuler la libération"
-                          >
-                            <X className="h-4 w-4" />
-                          </Button>
+                          <Tooltip content="Confirmer la libération">
+                            <Button
+                              type="button"
+                              size="icon"
+                              variant="ghost"
+                              className="h-6 w-6 text-[#34d399] hover:text-[#6ee7b7]"
+                              onClick={() => void liberer(sujet.sujetId)}
+                              aria-label="Confirmer la libération"
+                            >
+                              <CheckCircle className="h-4 w-4" />
+                            </Button>
+                          </Tooltip>
+                          <Tooltip content="Annuler la libération">
+                            <Button
+                              type="button"
+                              size="icon"
+                              variant="ghost"
+                              className="h-6 w-6 text-slate-400 hover:text-slate-200"
+                              onClick={() => setConfirmId(null)}
+                              aria-label="Annuler la libération"
+                            >
+                              <X className="h-4 w-4" />
+                            </Button>
+                          </Tooltip>
                         </div>
                       ) : (
-                        <Button
-                          type="button"
-                          size="icon"
-                          variant="ghost"
-                          className="ml-auto h-7 w-7 text-red-500 hover:text-red-400"
-                          onClick={() => setConfirmId(sujet.sujetId)}
-                          title="Libérer ce thème"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        <Tooltip content="Libérer ce thème" className="ml-auto">
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            className="h-7 w-7 text-red-500 hover:text-red-400"
+                            onClick={() => setConfirmId(sujet.sujetId)}
+                            aria-label="Libérer ce thème"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </Tooltip>
                       ))}
                   </div>
                   <p className="mb-2 whitespace-pre-wrap text-sm text-white">
@@ -2754,13 +2842,14 @@ function ExposeTpFormDialog({
       const params = new URLSearchParams();
       params.set("classeTypeId", classeTypeId);
       if (date) params.set("date", date);
-      const data = await getJson<{ id: string; label: string }[]>(
+      const data = await getJson<{ items: { id: string; label: string }[] }>(
         `/api/sujet-expose-tp?${params.toString()}`,
-        [],
+        { items: [] },
       );
       if (!alive) return;
-      setFilteredSujets(data);
-      setQuestionId((prev) => (data.some((s) => s.id === prev) ? prev : ""));
+      const items = Array.isArray(data.items) ? data.items : [];
+      setFilteredSujets(items);
+      setQuestionId((prev) => (items.some((s) => s.id === prev) ? prev : ""));
       setSujetsLoading(false);
     })();
     return () => {

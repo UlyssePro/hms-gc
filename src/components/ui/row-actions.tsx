@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Tooltip } from "@/components/ui/tooltip";
 
 import { cn } from "@/lib/utils";
 
@@ -42,21 +43,25 @@ function toneClass(label: string): string {
 }
 
 export function RowActions({ actions, className }: RowActionsProps) {
+  const wrapperClassName = className
+    ? cn("inline-flex", className)
+    : "relative inline-flex ml-auto";
+
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className={cn(
-            "flex h-7 w-7 items-center justify-center rounded-md text-[#94a3b8] transition-colors hover:bg-[#1e293b] hover:text-[#f9f6f9] ml-auto cursor-pointer",
-            className,
-          )}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <MoreVertical className="h-4 w-4" />
-          <span className="sr-only">Actions</span>
-        </button>
-      </DropdownMenuTrigger>
+      <Tooltip content="Actions" wrapperClassName={wrapperClassName}>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-[#94a3b8] transition-colors hover:bg-[#1e293b] hover:text-[#f9f6f9] cursor-pointer"
+            onClick={(e) => e.stopPropagation()}
+            aria-label="Actions"
+          >
+            <MoreVertical className="h-4 w-4" />
+            <span className="sr-only">Actions</span>
+          </button>
+        </DropdownMenuTrigger>
+      </Tooltip>
       <DropdownMenuContent
         align="end"
         className="min-w-[160px]"

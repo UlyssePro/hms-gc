@@ -7,6 +7,7 @@ import type { Socket } from "socket.io-client";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import {
   Dialog,
   DialogContent,
@@ -57,6 +58,7 @@ import {
   type CalendrierScolaire,
 } from "@/lib/repartition";
 import { getClasseBadgeClass } from "@/lib/badge-colors";
+import { periodeDeDate } from "@/lib/calendrier";
 import HeadCardPage from "../HeadCardPage";
 import SpeechPlayer from "../speech/SpeechPlayer";
 
@@ -253,22 +255,42 @@ function LeconModal({
             />
           )}
         </button>
-        <button
-          type="button"
-          onClick={() => void toggleMedia(media)}
-          title={linked ? "Délier de la leçon" : "Lier à la leçon"}
-          className={`absolute top-1.5 right-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 backdrop-blur-sm transition cursor-pointer ${
-            linked
-              ? "text-[#00A3E0] hover:text-[#67c7f5]"
-              : "text-slate-400 hover:text-white"
-          }`}
+        <Tooltip
+          content={
+            pending
+              ? "Mise à jour de la liaison…"
+              : linked
+                ? "Délier de la leçon"
+                : "Lier à la leçon"
+          }
+          position="left"
+          wrapperClassName="absolute inline-flex top-1.5 right-1.5 z-10"
         >
-          {pending ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <Link2 className={`h-3.5 w-3.5 ${linked ? "fill-current" : ""}`} />
-          )}
-        </button>
+          <button
+            type="button"
+            onClick={() => void toggleMedia(media)}
+            aria-label={
+              pending
+                ? "Mise à jour de la liaison"
+                : linked
+                  ? "Délier de la leçon"
+                  : "Lier à la leçon"
+            }
+            className={`flex h-6 w-6 items-center justify-center rounded-full bg-black/70 backdrop-blur-sm transition cursor-pointer ${
+              linked
+                ? "text-[#00A3E0] hover:text-[#67c7f5]"
+                : "text-slate-400 hover:text-white"
+            }`}
+          >
+            {pending ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Link2
+                className={`h-3.5 w-3.5 ${linked ? "fill-current" : ""}`}
+              />
+            )}
+          </button>
+        </Tooltip>
         <span className="p-1.5">
           <span className="line-clamp-2 text-[11px] font-medium text-slate-300 transition-colors group-hover:text-white">
             {media.title}
@@ -368,14 +390,20 @@ function LeconModal({
             className="fixed inset-0 z-[60] flex flex-col bg-black/90 backdrop-blur-sm"
             onClick={() => setPreview(null)}
           >
-            <button
-              type="button"
-              onClick={() => setPreview(null)}
-              title="Fermer"
-              className="absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 cursor-pointer"
+            <Tooltip
+              content="Fermer"
+              position="left"
+              wrapperClassName="absolute inline-flex top-3 right-3 z-10"
             >
-              <X className="h-4 w-4" />
-            </button>
+              <button
+                type="button"
+                onClick={() => setPreview(null)}
+                aria-label="Fermer"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </Tooltip>
             <div
               className="flex flex-1 items-center justify-center p-6"
               onClick={(e) => e.stopPropagation()}
@@ -552,13 +580,14 @@ export function EnseignantLeconsView({ socket }: { socket?: Socket | null }) {
   } | null>(null);
   const [leconLotDialogOpen, setLeconLotDialogOpen] = useState(false);
   const [leconLotPeriode, setLeconLotPeriode] = useState<string>(NONE);
+  const leconLotPeriodeInitialisee = useRef(false);
   const [leconLotClasseTypeId, setLeconLotClasseTypeId] = useState<string>(NONE);
   const socketRef = useRef<Socket | null | undefined>(socket);
   socketRef.current = socket;
 
   const semaineActive = semaine === null ? null : (semaine ?? semaineCourante ?? 1);
 
-  // PÃ©riodes disponibles dans le calendrier scolaire
+  // Périodes disponibles dans le calendrier scolaire
   const periodesDisponibles = useMemo(() => {
     const set = new Set<number>();
     if (calendrier?.periodes) {
@@ -566,6 +595,24 @@ export function EnseignantLeconsView({ socket }: { socket?: Socket | null }) {
     }
     return [...set].sort((a, b) => a - b);
   }, [calendrier]);
+  const periodeCourante = periodeDeDate(new Date(), calendrier);
+
+  useEffect(() => {
+    if (leconLotPeriodeInitialisee.current) return;
+    if (leconLotPeriode !== NONE) {
+      leconLotPeriodeInitialisee.current = true;
+      return;
+    }
+    if (
+      periodeCourante === null ||
+      !periodesDisponibles.includes(periodeCourante)
+    ) {
+      return;
+    }
+
+    setLeconLotPeriode(String(periodeCourante));
+    leconLotPeriodeInitialisee.current = true;
+  }, [leconLotPeriode, periodesDisponibles, periodeCourante]);
 
   // Libelles des classes (utilises dans le lot lance)
   const classeLabelOf = useMemo(() => {
@@ -1234,18 +1281,26 @@ export function EnseignantLeconsView({ socket }: { socket?: Socket | null }) {
           style={{ top: 0, left: 0, right: 0, bottom: 0 }}
         >
           <div className="relative flex-1 overflow-hidden bg-white">
-            <button
-              onClick={() => {
-                setPdfModalOpen(false);
-                setPdfUrl((prev) => {
-                  if (prev) URL.revokeObjectURL(prev);
-                  return null;
-                });
-              }}
-              className="absolute top-1 right-1 z-10 rounded bg-black/60 text-red-500 hover:bg-black/80 w-5 h-5 flex items-center justify-center cursor-pointer"
+            <Tooltip
+              content="Fermer l’aperçu"
+              position="left"
+              wrapperClassName="absolute inline-flex top-1 right-1 z-10"
             >
-              X
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPdfModalOpen(false);
+                  setPdfUrl((prev) => {
+                    if (prev) URL.revokeObjectURL(prev);
+                    return null;
+                  });
+                }}
+                aria-label="Fermer l’aperçu"
+                className="rounded bg-black/60 text-red-500 hover:bg-black/80 w-5 h-5 flex items-center justify-center cursor-pointer"
+              >
+                X
+              </button>
+            </Tooltip>
             {pdfUrl && (
               <iframe
                 src={pdfUrl}
@@ -1292,6 +1347,9 @@ export function EnseignantLeconsView({ socket }: { socket?: Socket | null }) {
                     {periodesDisponibles.map((p) => (
                       <SelectItem key={p} value={String(p)}>
                         Période {p}
+                        <span className="text-red-600">
+                          {p === periodeCourante ? " *" : ""}
+                        </span>
                       </SelectItem>
                     ))}
                   </SelectContent>

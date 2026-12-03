@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Maximize, Minus, Search, X } from "lucide-react";
 import RechercheClient from "./recherche-client";
+import { Tooltip } from "@/components/ui/tooltip";
 
 type RechercheFullscreenModalProps = {
   open: boolean;
@@ -62,24 +63,26 @@ export function RechercheFullscreenModal({
         />
         <div className="absolute inset-0 overflow-hidden bg-[var(--surface)]">
           <div className="absolute top-3 right-3 z-10 flex gap-2">
-            <button
-              type="button"
-              onClick={() => onMinimizedChange(true)}
-              title="Réduire"
-              aria-label="Réduire la recherche"
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 cursor-pointer"
-            >
-              <Minus className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              title="Fermer"
-              aria-label="Fermer la recherche"
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 cursor-pointer"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            <Tooltip content="Réduire la recherche">
+              <button
+                type="button"
+                onClick={() => onMinimizedChange(true)}
+                aria-label="Réduire la recherche"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 cursor-pointer"
+              >
+                <Minus className="h-4 w-4" />
+              </button>
+            </Tooltip>
+            <Tooltip content="Fermer la recherche">
+              <button
+                type="button"
+                onClick={() => onOpenChange(false)}
+                aria-label="Fermer la recherche"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </Tooltip>
           </div>
           <div className="h-full w-full overflow-y-auto custom-scrollbar-hide">
             <RechercheClient />
@@ -94,24 +97,26 @@ export function RechercheFullscreenModal({
             <span className="text-sm font-medium text-[#f9f6f9]">
               Recherche
             </span>
-            <button
-              type="button"
-              onClick={() => onMinimizedChange(false)}
-              title="Afficher la recherche"
-              aria-label="Afficher la recherche"
-              className="flex h-7 w-7 items-center justify-center rounded-full text-[#d6d5de] transition hover:bg-[#1e293b] hover:text-[#00A3E0] cursor-pointer"
-            >
-              <Maximize className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              title="Fermer"
-              aria-label="Fermer la recherche"
-              className="flex h-7 w-7 items-center justify-center rounded-full text-[#d6d5de] transition hover:bg-[#1e293b] hover:text-[#f87171] cursor-pointer"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            <Tooltip content="Afficher la recherche">
+              <button
+                type="button"
+                onClick={() => onMinimizedChange(false)}
+                aria-label="Afficher la recherche"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-[#d6d5de] transition hover:bg-[#1e293b] hover:text-[#00A3E0] cursor-pointer"
+              >
+                <Maximize className="h-4 w-4" />
+              </button>
+            </Tooltip>
+            <Tooltip content="Fermer la recherche">
+              <button
+                type="button"
+                onClick={() => onOpenChange(false)}
+                aria-label="Fermer la recherche"
+                className="flex h-7 w-7 items-center justify-center rounded-full text-[#d6d5de] transition hover:bg-[#1e293b] hover:text-[#f87171] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </Tooltip>
           </div>
         </div>
       )}

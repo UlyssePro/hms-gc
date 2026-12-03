@@ -22,6 +22,7 @@ import {
   Pencil,
   Trash2,
   HelpCircle,
+  Play,
 } from "lucide-react";
 import { Socket } from "socket.io-client";
 
@@ -32,6 +33,8 @@ import { SearchInput } from "@/components/ui/search-input";
 import { computeAbbreviations } from "@/lib/abbreviations";
 import { useAide } from "@/hooks/use-aide";
 import { VoiceInput } from "@/components/ui/voice-input";
+import { AddButton } from "./ui/add-button";
+import { Tooltip } from "@/components/ui/tooltip";
 
 export type MediaItemType = "image" | "video";
 
@@ -437,61 +440,57 @@ export function MediathequeView({ userRole, socket }: MediathequeViewProps) {
               placeholder="Rechercher..."
             />
             {ouvrirAide && (
-              <button
-                type="button"
-                onClick={() => ouvrirAide("medias")}
-                className="shrink-0 rounded-[0.75rem] border border-[#1e293b] p-2 text-[#d6d5de] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
-                aria-label="Aide"
-                title="Aide sur la médiathèque"
-              >
-                <HelpCircle className="h-4 w-4" />
-              </button>
+              <Tooltip content="Aide sur la médiathèque">
+                <button
+                  type="button"
+                  onClick={() => ouvrirAide("medias")}
+                  className="shrink-0 rounded-[0.75rem] border border-[#1e293b] p-2 text-[#d6d5de] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
+                  aria-label="Aide"
+                >
+                  <HelpCircle className="h-4 w-4" />
+                </button>
+              </Tooltip>
             )}
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
-            <button
+            <Button
               type="button"
+              variant="outline"
               onClick={() => setActiveTab("images")}
-              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 cursor-pointer ${
+              className={`flex items-center gap-1.5  px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 cursor-pointer ${
                 activeTab === "images"
-                  ? "bg-[#0072CE] text-white shadow-md shadow-[#0072CE]/30"
-                  : "border border-[#1e293b] text-[#94a3b8] hover:border-[#0072CE]/50 hover:text-[#67c7f5]"
+                  ? "bg-[#00ce45] text-white hover:bg-[#33e66e]"
+                  : "text-[#94a3b8] "
               }`}
             >
               <ImageIcon className="h-3.5 w-3.5" />
               Images
               <span
-                className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${activeTab === "images" ? "bg-white/20 text-white" : "bg-[#1e293b] text-[#64748b]"}`}
+                className={`rounded-full mt-1 px-1.5 py-0.5 text-[10px] font-bold ${activeTab === "images" ? "bg-white/20 text-[#fff]" : "bg-[#1e293b] text-[#64748b]"}`}
               >
                 {totalImages}
               </span>
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="outline"
               onClick={() => setActiveTab("videos")}
-              className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 cursor-pointer ${
+              className={`flex items-center gap-1.5  px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 cursor-pointer ${
                 activeTab === "videos"
-                  ? "bg-[#7c3aed] text-white shadow-md shadow-[#7c3aed]/30"
-                  : "border border-[#1e293b] text-[#94a3b8] hover:border-[#7c3aed]/50 hover:text-[#a78bfa]"
+                  ? "bg-[#7c3aed] text-white hover:bg-[#aa7cf8]"
+                  : "text-[#94a3b8]"
               }`}
             >
               <Film className="h-3.5 w-3.5" />
               Vidéos
               <span
-                className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${activeTab === "videos" ? "bg-white/20 text-white" : "bg-[#1e293b] text-[#64748b]"}`}
+                className={`rounded-full mt-1 px-1.5 py-0.5 text-[10px] font-bold ${activeTab === "videos" ? "bg-white/20 text-white" : "bg-[#1e293b] text-[#64748b]"}`}
               >
                 {totalVideos}
               </span>
-            </button>
+            </Button>
             {userRole === "enseignant" && (
-              <button
-                type="button"
-                onClick={() => setAjoutOpen(true)}
-                className="flex items-center gap-1.5 rounded-lg border border-[#0072CE]/50 bg-[#0072CE]/15 px-3.5 py-1.5 text-xs font-semibold text-[#67c7f5] transition-all duration-200 cursor-pointer hover:bg-[#0072CE] hover:text-white"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Ajouter
-              </button>
+              <AddButton onClick={() => setAjoutOpen(true)}>Ajouter</AddButton>
             )}
           </div>
         </div>
@@ -659,13 +658,10 @@ export function MediathequeView({ userRole, socket }: MediathequeViewProps) {
                                       <div
                                         className={`flex h-9 w-9 items-center justify-center rounded-full bg-black/60 transition-all duration-200 group-hover:scale-110 ${isCurrentBroadcast ? "border border-red-400" : "border border-white/30"}`}
                                       >
-                                        <svg
-                                          viewBox="0 0 24 24"
-                                          fill="currentColor"
-                                          className="h-4 w-4 translate-x-0.5 text-white"
-                                        >
-                                          <path d="M8 5v14l11-7z" />
-                                        </svg>
+                                        <Play
+                                          className="h-4 w-4 translate-x-0.5"
+                                          aria-hidden="true"
+                                        />
                                       </div>
                                     </div>
                                     {/* Badge Hover Diffuser */}

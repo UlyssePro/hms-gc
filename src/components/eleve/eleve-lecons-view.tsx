@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import {
   Dialog,
   DialogContent,
@@ -216,14 +217,20 @@ function LeconModal({
             className="fixed inset-0 z-[60] flex flex-col bg-black/90 backdrop-blur-sm"
             onClick={() => setPreview(null)}
           >
-            <button
-              type="button"
-              onClick={() => setPreview(null)}
-              title="Fermer"
-              className="absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 cursor-pointer"
+            <Tooltip
+              content="Fermer"
+              position="left"
+              wrapperClassName="absolute inline-flex top-3 right-3 z-10"
             >
-              <X className="h-4 w-4" />
-            </button>
+              <button
+                type="button"
+                onClick={() => setPreview(null)}
+                aria-label="Fermer"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </Tooltip>
             <div
               className="flex flex-1 items-center justify-center p-6"
               onClick={(e) => e.stopPropagation()}

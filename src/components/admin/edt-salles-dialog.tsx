@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import {
   Dialog,
   DialogContent,
@@ -262,15 +263,19 @@ export function SallesDialog({ onClose, onChanged }: Props) {
                         {l.usage} usage(s)
                       </span>
                     ) : null}
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      disabled={busy}
-                      onClick={() => void supprimer(l)}
-                      aria-label={`Supprimer ${l.label || "cette salle"}`}
+                    <Tooltip
+                      content={`Supprimer ${l.label || "cette salle"}`}
                     >
-                      ✕
-                    </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        disabled={busy}
+                        onClick={() => void supprimer(l)}
+                        aria-label={`Supprimer ${l.label || "cette salle"}`}
+                      >
+                        ✕
+                      </Button>
+                    </Tooltip>
                   </div>
                 </div>
               ))}

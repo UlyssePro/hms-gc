@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { VoiceInput } from "@/components/ui/voice-input";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,8 @@ import {
 } from "@/components/ui/dialog";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getClasseColorRgb } from "@/lib/badge-colors";
+import { Tooltip } from "@/components/ui/tooltip";
+import { periodeDeDate } from "@/lib/calendrier";
 
 type Periode = {
   id: string;
@@ -93,8 +95,10 @@ async function loadCalendrier() {
 
 export function EnseignantCalendrierView() {
   const [data, setData] = useState<CalendrierData>(EMPTY);
+  const periodeCourante = periodeDeDate(new Date(), data);
   const [loading, setLoading] = useState(true);
   const [periodeId, setPeriodeId] = useState<string>("all");
+  const periodeInitialisee = useRef(false);
   const [classeTypeId, setClasseTypeId] = useState<string>("all");
   const [selectedItem, setSelectedItem] = useState<CalendarItem | null>(null);
   const [newDate, setNewDate] = useState("");
@@ -122,6 +126,23 @@ export function EnseignantCalendrierView() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (periodeInitialisee.current) return;
+    if (periodeId !== "all") {
+      periodeInitialisee.current = true;
+      return;
+    }
+
+    const periodeActive = data.periodes.find(
+      (periode) =>
+        Number(periode.code.replace(/[^0-9]/g, "")) === periodeCourante,
+    );
+    if (!periodeActive) return;
+
+    setPeriodeId(periodeActive.id);
+    periodeInitialisee.current = true;
+  }, [data.periodes, periodeCourante, periodeId]);
 
   useEffect(() => {
     if (selectedItem) {
@@ -288,14 +309,17 @@ export function EnseignantCalendrierView() {
         <div className="flex flex-col gap-3 justify-end sm:flex-row sm:items-end">
           <div>
             <Select value={periodeId} onValueChange={setPeriodeId}>
-              <SelectTrigger className="w-56">
+              <SelectTrigger className="w-40 text-left">
                 <SelectValue placeholder="Période" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Toutes les périodes</SelectItem>
+                <SelectItem value="all">Périodes</SelectItem>
                 {data.periodes.map((p) => (
                   <SelectItem key={p.id} value={p.id}>
                     P{p.ordre} - {p.nom}
+                    <span className="text-red-600">
+                      {p.ordre === periodeCourante ? " *" : ""}
+                    </span>
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -303,11 +327,11 @@ export function EnseignantCalendrierView() {
           </div>
           <div>
             <Select value={classeTypeId} onValueChange={setClasseTypeId}>
-              <SelectTrigger className="w-56">
+              <SelectTrigger className="w-32 text-left">
                 <SelectValue placeholder="Classe" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Toutes les classes</SelectItem>
+                <SelectItem value="all">Classes</SelectItem>
                 {classeTypes.map((ct) => (
                   <SelectItem key={ct.label} value={ct.label}>
                     {ct.label} ({ct.count})
@@ -461,43 +485,46 @@ export function EnseignantCalendrierView() {
                           </div>
                           <div className="flex flex-1 flex-col gap-1">
                             {items.map((item, i) => (
-                              <button
+                              <Tooltip
                                 key={i}
-                                draggable={!saving}
-                                type="button"
-                                onClick={() => {
-                                  if (!saving) setSelectedItem(item);
-                                }}
-                                onDragStart={(e) => {
-                                  if (saving) {
-                                    e.preventDefault();
-                                    return;
-                                  }
-                                  setDragItem(item);
-                                  e.dataTransfer.setData("text/plain", item.id);
-                                  e.dataTransfer.effectAllowed = "move";
-                                }}
-                                onDragEnd={() => setDragItem(null)}
-                                title={`${ITEM_LABELS[item.type]} : ${item.titre}\nCliquer pour changer la date`}
-                                className={`truncate rounded-md border px-1.5 py-1 text-[9px] font-semibold leading-tight text-left ${
-                                  dragItem?.id === item.id ? "opacity-50" : ""
-                                } ${
-                                  ITEM_STYLES[item.type]?.bg ??
-                                  "bg-slate-500/10"
-                                } ${
-                                  ITEM_STYLES[item.type]?.text ??
-                                  "text-slate-300"
-                                } ${
-                                  ITEM_STYLES[item.type]?.border ??
-                                  "border-slate-500/40"
-                                }`}
+                                content={`${ITEM_LABELS[item.type]} : ${item.titre} · Cliquer pour changer la date`}
                               >
-                                #{item.ordre}{" "}
-                                {item.classeLabel
-                                  ? `[${item.classeLabel}] `
-                                  : ""}
-                                {ITEM_LABELS[item.type]} {item.titre}
-                              </button>
+                                <button
+                                  draggable={!saving}
+                                  type="button"
+                                  onClick={() => {
+                                    if (!saving) setSelectedItem(item);
+                                  }}
+                                  onDragStart={(e) => {
+                                    if (saving) {
+                                      e.preventDefault();
+                                      return;
+                                    }
+                                    setDragItem(item);
+                                    e.dataTransfer.setData("text/plain", item.id);
+                                    e.dataTransfer.effectAllowed = "move";
+                                  }}
+                                  onDragEnd={() => setDragItem(null)}
+                                  className={`truncate rounded-md border px-1.5 py-1 text-[9px] font-semibold leading-tight text-left ${
+                                    dragItem?.id === item.id ? "opacity-50" : ""
+                                  } ${
+                                    ITEM_STYLES[item.type]?.bg ??
+                                    "bg-slate-500/10"
+                                  } ${
+                                    ITEM_STYLES[item.type]?.text ??
+                                    "text-slate-300"
+                                  } ${
+                                    ITEM_STYLES[item.type]?.border ??
+                                    "border-slate-500/40"
+                                  }`}
+                                >
+                                  #{item.ordre}{" "}
+                                  {item.classeLabel
+                                    ? `[${item.classeLabel}] `
+                                    : ""}
+                                  {ITEM_LABELS[item.type]} {item.titre}
+                                </button>
+                              </Tooltip>
                             ))}
                           </div>
                         </div>

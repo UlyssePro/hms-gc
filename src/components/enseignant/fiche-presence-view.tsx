@@ -17,6 +17,7 @@ import {
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { FileText } from "lucide-react";
 import { Input } from "../ui/input";
+import { Tooltip } from "@/components/ui/tooltip";
 
 const NONE = "__none__";
 
@@ -649,11 +650,11 @@ export function FichePresenceView() {
         <div className="flex flex-col gap-3 justify-end sm:flex-row sm:items-end">
           <div className="">
             <Select value={classeId} onValueChange={setClasseId}>
-              <SelectTrigger className="w-[13rem]">
-                <SelectValue placeholder="Sélectionner une classe" />
+              <SelectTrigger className="w-24">
+                <SelectValue placeholder="Classe" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NONE}>Sélectionner une classe</SelectItem>
+                <SelectItem value={NONE}>Classe</SelectItem>
                 {classes.map((c) => (
                   <SelectItem key={c.id} value={c.id}>
                     {c.label}
@@ -664,7 +665,7 @@ export function FichePresenceView() {
           </div>
           <div>
             <Select value={genre} onValueChange={setGenre}>
-              <SelectTrigger className="w-[11rem]">
+              <SelectTrigger className="w-26">
                 <SelectValue placeholder="Genre" />
               </SelectTrigger>
               <SelectContent>
@@ -728,7 +729,7 @@ export function FichePresenceView() {
                   {elevesFiltres.map((row, rowIdx) => (
                     <div
                       key={rowIdx}
-                      className={`flex items-center w-full rounded-2xl bg-slate-900/90 mb-1 hover:bg-[rgb(31_41_55)]/40 transition-colors h-[3rem]`}
+                      className={`flex items-center w-full rounded-2xl bg-slate-900/90 mb-1 hover:bg-background-hover/40 transition-colors h-[3rem]`}
                     >
                       {columns.map((col, colIdx) => (
                         <div
@@ -758,18 +759,26 @@ export function FichePresenceView() {
           style={{ top: 0, left: 0, right: 0, bottom: 0 }}
         >
           <div className="relative flex-1 overflow-hidden bg-white">
-            <button
-              onClick={() => {
-                setPdfModalOpen(false);
-                setPdfUrl((prev) => {
-                  if (prev) URL.revokeObjectURL(prev);
-                  return null;
-                });
-              }}
-              className="absolute top-1 right-1 z-10 rounded bg-black/60 text-red-500 hover:bg-black/80 w-5 h-5 flex items-center justify-center cursor-pointer"
+            <Tooltip
+              content="Fermer l’aperçu"
+              position="left"
+              wrapperClassName="absolute inline-flex top-1 right-1 z-10"
             >
-              X
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPdfModalOpen(false);
+                  setPdfUrl((prev) => {
+                    if (prev) URL.revokeObjectURL(prev);
+                    return null;
+                  });
+                }}
+                aria-label="Fermer l’aperçu"
+                className="rounded bg-black/60 text-red-500 hover:bg-black/80 w-5 h-5 flex items-center justify-center cursor-pointer"
+              >
+                X
+              </button>
+            </Tooltip>
             {pdfUrl && (
               <iframe
                 src={pdfUrl}

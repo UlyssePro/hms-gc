@@ -5,6 +5,8 @@ import { DashboardView } from "@/components/enseignant/dashboard-view";
 import { EnseignantCalendrierView } from "@/components/enseignant/enseignant-calendrier-view";
 import { EnseignantEdtView } from "@/components/enseignant/enseignant-edt-view";
 import { EnseignantQuizView } from "@/components/enseignant/enseignant-quiz-view";
+import { EnseignantEvaluationsView } from "@/components/enseignant/enseignant-evaluations-view";
+import { ChampionView } from "@/components/enseignant/champion-view";
 import { ElevesView } from "@/components/admin/eleves-view";
 import { NotesView } from "@/components/admin/notes-view";
 import { MediathequeView } from "@/components/mediatheque-view";
@@ -71,6 +73,14 @@ export default function EnseignantPage() {
     return <EnseignantQuizView socket={socket} />;
   }
 
+  if (activeTab === "champion") {
+    return <ChampionView socket={socket} />;
+  }
+
+  if (activeTab === "evaluations") {
+    return <EnseignantEvaluationsView socket={socket} />;
+  }
+
   if (activeTab === "eleves") {
     return <ElevesView scope="mine" />;
   }
@@ -105,7 +115,9 @@ export default function EnseignantPage() {
       repartitions: "Répartitions",
       exercices: "Exercices",
       expose_tp: "Exposés et TP",
-      quiz: "Quiz",
+       quiz: "Quiz",
+       champion: "Question pour un champion",
+       evaluations: "Évaluations",
       eleves: "Élèves",
       notes: "Notes",
       examens: "Examens",

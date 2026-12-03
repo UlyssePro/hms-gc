@@ -25,6 +25,7 @@ import {
 import { AddButton } from "@/components/ui/add-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import {
   Dialog,
   DialogContent,
@@ -393,15 +394,17 @@ export function RepartitionsView({
       {/* Navigation par semaine */}
       <div className="flex flex-col gap-3 rounded-2xl border border-[#1e293b] bg-[#0f172a]/60 p-3 lg:flex-row lg:items-center lg:justify-between mb-3">
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="icon"
-            disabled={semaineActive <= 1}
-            onClick={() => setSemaine(semaineActive - 1)}
-            aria-label="Semaine précédente"
-          >
-            ‹
-          </Button>
+          <Tooltip content="Semaine précédente">
+            <Button
+              variant="outline"
+              size="icon"
+              disabled={semaineActive <= 1}
+              onClick={() => setSemaine(semaineActive - 1)}
+              aria-label="Semaine précédente"
+            >
+              ‹
+            </Button>
+          </Tooltip>
           <div className="w-72">
             <Select
               value={String(semaineActive)}
@@ -420,15 +423,17 @@ export function RepartitionsView({
               </SelectContent>
             </Select>
           </div>
-          <Button
-            variant="outline"
-            size="icon"
-            disabled={semaineActive >= data.calendrier.nbSemaines}
-            onClick={() => setSemaine(semaineActive + 1)}
-            aria-label="Semaine suivante"
-          >
-            ›
-          </Button>
+          <Tooltip content="Semaine suivante">
+            <Button
+              variant="outline"
+              size="icon"
+              disabled={semaineActive >= data.calendrier.nbSemaines}
+              onClick={() => setSemaine(semaineActive + 1)}
+              aria-label="Semaine suivante"
+            >
+              ›
+            </Button>
+          </Tooltip>
           {semaineActive !== data.semaineCourante && (
             <Button
               variant="ghost"
@@ -824,14 +829,17 @@ function InfoLeconButton({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="ml-1 h-4 w-4 p-0 text-slate-400 hover:text-[#67c7f5]"
-        onClick={() => setOpen(true)}
-      >
-        <Info className="h-3 w-3" />
-      </Button>
+      <Tooltip content="Informations sur la leçon">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="ml-1 h-4 w-4 p-0 text-slate-400 hover:text-[#67c7f5]"
+          onClick={() => setOpen(true)}
+          aria-label="Informations sur la leçon"
+        >
+          <Info className="h-3 w-3" />
+        </Button>
+      </Tooltip>
       <Dialog open={open} onOpenChange={(o) => !o && setOpen(false)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import {
   Select,
   SelectContent,
@@ -197,6 +198,7 @@ export function EleveEdtView() {
         enseignantLoading={loading}
         labelCount="EDT"
         saisonId={saisonId}
+        saisonActiveId={data.saisonActiveId}
         onSaisonChange={changerSaison}
         saisons={data.saisons.map((item) => ({
           id: item.id,
@@ -283,16 +285,21 @@ export function EleveEdtView() {
                             {lignes.map((g) => (
                               <PuceCours key={g.id} cours={g} />
                             ))}
-                            <button
-                              type="button"
-                              onClick={() =>
-                                ouvrirCellule(j.valeur, cr.position)
-                              }
-                              className="flex h-[2.8rem] w-full items-center justify-center rounded-md text-lg text-slate-700 opacity-0 transition-opacity hover:bg-[#1e293b]/60 hover:text-[#8fd0ff] group-hover:opacity-100 cursor-pointer "
-                              aria-label={`Placer un cours ${j.label} ${cr.debut}`}
+                            <Tooltip
+                              content={`Placer un cours ${j.label} ${cr.debut}`}
+                              wrapperClassName="relative flex min-h-0 w-full flex-1"
                             >
-                              +
-                            </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  ouvrirCellule(j.valeur, cr.position)
+                                }
+                                className="flex h-full min-h-0 w-full items-center justify-center rounded-md text-lg text-slate-700 opacity-0 transition-opacity hover:bg-[#1e293b]/60 hover:text-[#8fd0ff] group-hover:opacity-100 cursor-pointer "
+                                aria-label={`Placer un cours ${j.label} ${cr.debut}`}
+                              >
+                                +
+                              </button>
+                            </Tooltip>
                           </div>
                         );
                       })}

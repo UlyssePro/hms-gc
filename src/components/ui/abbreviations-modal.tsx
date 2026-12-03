@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { SearchInput } from "@/components/ui/search-input";
+import { Tooltip } from "@/components/ui/tooltip";
 import { Loader2, Plus, Pencil, Trash2, BookOpen, FileText } from "lucide-react";
 import MiniSpeechPlayer from "../speech/MiniSpeechPlayer";
 import { toast } from "sonner";
@@ -432,26 +433,30 @@ export function AbreviationsDialog({
                         />
                       </div>
                       <div className="flex shrink-0">
-                        <Button
-                          type="button"
-                          size="icon"
-                          variant="ghost"
-                          onClick={() => startEdit(item)}
-                          disabled={saving}
-                          aria-label="Modifier"
-                        >
-                          <Pencil className="h-4 w-4 text-blue-300 hover:text-blue-500 hover:bg-blue-500/10" />
-                        </Button>
-                        <Button
-                          type="button"
-                          size="icon"
-                          variant="ghost"
-                          onClick={() => handleDelete(item.id)}
-                          disabled={saving}
-                          aria-label="Supprimer"
-                        >
-                          <Trash2 className="h-4 w-4 text-red-500" />
-                        </Button>
+                        <Tooltip content="Modifier l’abréviation">
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => startEdit(item)}
+                            disabled={saving}
+                            aria-label="Modifier l’abréviation"
+                          >
+                            <Pencil className="h-4 w-4 text-blue-300 hover:text-blue-500 hover:bg-blue-500/10" />
+                          </Button>
+                        </Tooltip>
+                        <Tooltip content="Supprimer l’abréviation">
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => handleDelete(item.id)}
+                            disabled={saving}
+                            aria-label="Supprimer l’abréviation"
+                          >
+                            <Trash2 className="h-4 w-4 text-red-500" />
+                          </Button>
+                        </Tooltip>
                       </div>
                     </div>
                   </div>

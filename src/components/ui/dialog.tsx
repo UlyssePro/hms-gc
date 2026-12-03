@@ -5,6 +5,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { Tooltip } from "@/components/ui/tooltip";
 
 function Dialog(props: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
@@ -42,13 +43,15 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  overlayClassName,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
+  overlayClassName?: string;
 }) {
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
@@ -59,10 +62,17 @@ function DialogContent({
       >
         {children}
         {showCloseButton && (
-          <DialogPrimitive.Close className="ring-offset-background focus:ring-ring absolute top-4 right-4 rounded-[var(--radius-sm)] opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-none">
-            <X className="size-4 cursor-pointer text-[rgb(255_77_77)]" />
-            <span className="sr-only">Fermer</span>
-          </DialogPrimitive.Close>
+          <Tooltip
+            content="Fermer"
+            position="left"
+            wrapperClassName="absolute inline-flex top-4 right-4"
+            showOnFocus={false}
+          >
+            <DialogPrimitive.Close className="ring-offset-background focus:ring-ring rounded-[var(--radius-sm)] opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-none">
+              <X className="size-4 cursor-pointer text-accent-red" />
+              <span className="sr-only">Fermer</span>
+            </DialogPrimitive.Close>
+          </Tooltip>
         )}
       </DialogPrimitive.Content>
     </DialogPortal>

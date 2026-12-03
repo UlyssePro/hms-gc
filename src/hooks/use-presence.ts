@@ -34,6 +34,8 @@ export function usePresence(user: {
   numero?: string | null;
   classeLabel?: string | null;
   matiere?: string | null;
+  eleveId?: string | null;
+  classeId?: string | null;
 }): PresenceState {
   const [connected, setConnected] = useState(false);
   const [onlineUsers, setOnlineUsers] = useState<OnlineUser[]>([]);
@@ -61,7 +63,7 @@ export function usePresence(user: {
     socket.on("connect", () => {
       if (!mountedRef.current) return;
       setConnected(true);
-      const { id, name, role, photo, genre, numero, classeLabel, matiere } = userRef.current;
+      const { id, name, role, photo, genre, numero, classeLabel, matiere, eleveId, classeId } = userRef.current;
       socket.emit("identify", {
         userId: id,
         userName: name,
@@ -71,6 +73,8 @@ export function usePresence(user: {
         userNumero: numero ?? null,
         userClasseLabel: classeLabel ?? null,
         userMatiere: matiere ?? null,
+        eleveId: eleveId ?? null,
+        classeId: classeId ?? null,
       });
     });
 

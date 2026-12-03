@@ -18,22 +18,41 @@ import {
   Minus,
   Plus,
   Maximize,
+  Backpack,
+  BadgeCheck,
+  BookCheck,
   BookOpen,
-  Search,
+  Brain,
+  CalendarCog,
+  ClipboardCheck,
+  ClipboardSignature,
+  FileStack,
+  GalleryVerticalEnd,
   HelpCircle,
+  LibraryBig,
+  LogOut,
+  Menu,
+  Microscope,
+  PanelsTopLeft,
+  Search,
+  Database,
+  type LucideIcon,
 } from "lucide-react";
 import { usePresence } from "@/hooks/use-presence";
+import { useStatePage } from "@/hooks/use-state-page";
 import { Button } from "@/components/ui/button";
 import { BlocPresence } from "@/components/bloc-presence";
 import { ChatWidget } from "@/components/chat-widget";
 import { AbreviationsDialog } from "@/components/ui/abbreviations-modal";
 import { AideModal } from "@/components/ui/aide-modal";
 import { ConclusionModal } from "@/components/ui/conclusion-modal";
+import { Tooltip } from "@/components/ui/tooltip";
 import { RechercheFullscreenModal } from "@/components/recherche/recherche-fullscreen-modal";
 import type { Socket } from "socket.io-client";
 
 export type EleveShellUser = {
   id: string;
+  eleveId?: string | null;
   name: string;
   role: string;
   photo?: string | null;
@@ -115,6 +134,17 @@ export type LaunchExamenEvent = {
   lanceurNom?: string;
 };
 
+export type LaunchEvaluationEvent = {
+  evaluationId: string;
+  classeTypeId: string;
+  classeIds: string[];
+  quizIds: string[];
+  dureeMinutes: number;
+  titre: string;
+  startedAt: string;
+  lanceurNom?: string;
+};
+
 export type LaunchLeconEvent = {
   leconId: string;
   titre?: string;
@@ -129,20 +159,22 @@ export type LaunchLeconEvent = {
 type NavItem = {
   id: string;
   label: string;
-  icon: string;
+  icon: LucideIcon;
 };
 
 const NAV_ITEMS: NavItem[] = [
-  { id: "dashboard", label: "Tableau de bord", icon: "📊" },
-  { id: "emploi_du_temps", label: "Emploi du temps", icon: "📅" },
-  { id: "cahier_texte", label: "Leçons", icon: "📖" },
-  { id: "medias", label: "Médiathèque", icon: "🎥" },
-  { id: "exercices", label: "Exercices", icon: "📄" },
-  { id: "expose_tp", label: "Exposés et TP", icon: "🧪" },
-  { id: "quiz", label: "Quiz", icon: "❓" },
-  { id: "examens", label: "Examens", icon: "📝" },
+  { id: "dashboard", label: "Tableau de bord", icon: PanelsTopLeft },
+  { id: "emploi_du_temps", label: "Emploi du temps", icon: CalendarCog },
+  { id: "cahier_texte", label: "Leçons", icon: LibraryBig },
+  { id: "medias", label: "Médiathèque", icon: GalleryVerticalEnd },
+  { id: "exercices", label: "Exercices", icon: FileStack },
+  { id: "expose_tp", label: "Exposés et TP", icon: Microscope },
+  { id: "quiz", label: "Quiz", icon: Brain },
+  { id: "champion", label: "Question pour un champion", icon: BadgeCheck },
+  { id: "evaluations", label: "Évaluations", icon: ClipboardCheck },
+  { id: "examens", label: "Examens", icon: ClipboardSignature },
   // { id: "repartitions", label: "Répartitions", icon: "📋" },
-  { id: "notes", label: "Notes", icon: "🏆" },
+  { id: "notes", label: "Notes", icon: BookCheck },
 ];
 
 type EleveNavContextValue = {
@@ -153,6 +185,7 @@ type EleveNavContextValue = {
   socket: Socket | null;
   exerciceLance: LaunchExerciceEvent | null;
   quizLance: LaunchQuizEvent | null;
+  evaluationLance: LaunchEvaluationEvent | null;
   exposeTpLance: LaunchExposeTpEvent | null;
   examenLance: LaunchExamenEvent | null;
   leconLance: LaunchLeconEvent | null;
@@ -184,8 +217,16 @@ export function EleveShell({
   initialActiveTab?: string;
 }) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState(initialActiveTab ?? "dashboard");
-  const [loaded, setLoaded] = useState(false);
+  const enabledTabs = NAV_ITEMS.map((item) => item.id);
+  const initialTab = enabledTabs.includes(initialActiveTab ?? "dashboard")
+    ? (initialActiveTab ?? "dashboard")
+    : "dashboard";
+  const { activeTab, setActiveTab, loaded } = useStatePage({
+    userId: user.id,
+    initialTab,
+    enabledTabs,
+    skipRestore: true,
+  });
   const [open, setOpen] = useState(false);
   const [presenceOpen, setPresenceOpen] = useState(false);
   const [abreviationsOpen, setAbreviationsOpen] = useState(false);
@@ -194,6 +235,7 @@ export function EleveShell({
   const [aideSection, setAideSection] = useState<string | null>(null);
   const [rechercheOpen, setRechercheOpen] = useState(false);
   const [rechercheMinimized, setRechercheMinimized] = useState(false);
+  const qpcLaunched = useRef(false);
   const presence = usePresence({
     ...user,
     genre: user.genre ?? null,
@@ -211,6 +253,8 @@ export function EleveShell({
 
   // Quiz lancé par l'enseignant (websocket)
   const [quizLance, setQuizLance] = useState<LaunchQuizEvent | null>(null);
+  const [evaluationLance, setEvaluationLance] =
+    useState<LaunchEvaluationEvent | null>(null);
 
   // Exposé / TP lancé par l'enseignant (websocket)
   const [exposeTpLance, setExposeTpLance] =
@@ -367,6 +411,67 @@ export function EleveShell({
     };
   }, [presence.socket]);
 
+  // Écoute des évaluations chronométrées ciblées sur la classe de l'élève.
+  useEffect(() => {
+    const socket = presence.socket;
+    if (!socket) return;
+
+    const handleLaunch = (data: LaunchEvaluationEvent) => {
+      if (
+        !user.classeId ||
+        !data?.classeIds?.includes(user.classeId) ||
+        !Array.isArray(data.quizIds) ||
+        data.quizIds.length === 0
+      ) {
+        return;
+      }
+      setActiveTab("evaluations");
+      setEvaluationLance(data);
+    };
+
+    const handleStop = (data: { evaluationId?: string }) => {
+      setEvaluationLance((current) =>
+        !data.evaluationId || current?.evaluationId === data.evaluationId
+          ? null
+          : current,
+      );
+    };
+
+    socket.on("launch-evaluation", handleLaunch);
+    socket.on("stop-evaluation", handleStop);
+    return () => {
+      socket.off("launch-evaluation", handleLaunch);
+      socket.off("stop-evaluation", handleStop);
+    };
+  }, [presence.socket, setActiveTab, user.classeId]);
+
+  // Écoute du lancement / arrêt d'une partie champion
+  useEffect(() => {
+    const socket = presence.socket;
+    if (!socket) return;
+
+    const handleLaunch = (data: any) => {
+      if (!data?.partieId) return;
+      // Ne basculer que les élèves de la classe ciblée
+      if (data.classeId && (!user.classeId || data.classeId !== user.classeId)) return;
+      console.log("[EleveShell] Received launch-champion:", data.partieId);
+      qpcLaunched.current = true;
+      setActiveTab("champion");
+    };
+
+    const handleStop = () => {
+      console.log("[EleveShell] Received stop-champion");
+    };
+
+    socket.on("launch-champion", handleLaunch);
+    socket.on("stop-champion", handleStop);
+
+    return () => {
+      socket.off("launch-champion", handleLaunch);
+      socket.off("stop-champion", handleStop);
+    };
+  }, [presence.socket]);
+
   // Écoute du lancement / arrêt d'exposé-TP par l'enseignant
   useEffect(() => {
     const socket = presence.socket;
@@ -479,30 +584,18 @@ export function EleveShell({
         };
         if (
           alive &&
+          !qpcLaunched.current &&
           data.activeTab &&
           NAV_ITEMS.some((item) => item.id === data.activeTab)
         ) {
           setActiveTab(data.activeTab);
         }
       } catch {}
-      if (alive) setLoaded(true);
     })();
     return () => {
       alive = false;
     };
   }, []);
-
-  useEffect(() => {
-    if (!loaded) return;
-    try {
-      void fetch("/api/state-page", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ activeTab }),
-      });
-    } catch {}
-  }, [activeTab, loaded]);
 
   useEffect(() => {
     let alive = true;
@@ -613,6 +706,7 @@ export function EleveShell({
   const logout = async () => {
     if (isOverlayVisible) return;
     try {
+      await fetch("/api/backup", { method: "POST", credentials: "include" }).catch(() => {});
       await fetch("/api/auth/logout", {
         method: "POST",
         credentials: "include",
@@ -634,7 +728,7 @@ export function EleveShell({
           className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0072CE] text-lg"
           aria-label="Conclusion de l'application"
         >
-          🎓
+          <Backpack className="h-5 w-5" aria-hidden="true" />
         </button>
         <div className="leading-tight">
           <div className="text-sm font-bold text-[#f9f6f9]">HMS-GC</div>
@@ -649,7 +743,7 @@ export function EleveShell({
             type="button"
             disabled={isOverlayVisible}
             onClick={() => navigate(item.id)}
-            className={`flex w-full items-center gap-3 rounded-xl px-3 py-[6px] text-left text-sm transition-colors duration-200 ${
+            className={`flex w-full items-center gap-3 rounded-xl px-3 py-[6px] text-left text-[13px] transition-colors duration-200 ${
               isOverlayVisible ? "opacity-50 cursor-not-allowed" : ""
             } ${
               activeTab === item.id
@@ -657,9 +751,7 @@ export function EleveShell({
                 : "text-[#d6d5de] hover:bg-[#1e293b]"
             }`}
           >
-            <div className="text-base w-5 text-center" aria-hidden>
-              {item.icon}
-            </div>
+            <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="truncate">{item.label}</span>
           </button>
         ))}
@@ -709,14 +801,17 @@ export function EleveShell({
             isOverlayVisible ? "opacity-50 cursor-not-allowed" : ""
           }`}
         >
-          <span aria-hidden>🚪</span> Se déconnecter
+          <LogOut className="h-4 w-4" /> Se déconnecter
         </button>
       </div>
     </div>
   );
 
-  const activeLabel =
-    NAV_ITEMS.find((item) => item.id === activeTab)?.label ?? "Tableau de bord";
+  const activeItem = NAV_ITEMS.find((item) => item.id === activeTab) ?? {
+    label: "Tableau de bord",
+    icon: PanelsTopLeft,
+  };
+  const ActiveIcon = activeItem.icon;
 
   return (
     <EleveNavContext.Provider
@@ -728,6 +823,7 @@ export function EleveShell({
         socket: presence.socket,
         exerciceLance,
         quizLance,
+        evaluationLance,
         exposeTpLance,
         examenLance,
         leconLance,
@@ -891,7 +987,7 @@ export function EleveShell({
           </div>
         )}
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="z-30 flex items-center justify-between gap-3 border-b border-[#1e293b] bg-[#111827]/95 px-4 py-3 backdrop-blur lg:px-6">
+          <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[#1e293b] bg-[#111827]/95 px-4 py-3 backdrop-blur lg:px-6">
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -900,60 +996,86 @@ export function EleveShell({
                 className="rounded-xl border border-[#1e293b] p-2 text-[#d6d5de] lg:hidden"
                 aria-label="Ouvrir le menu"
               >
-                ☰
+                <Menu className="h-4 w-4" aria-hidden="true" />
               </button>
-              <h1 className="text-sm font-semibold text-[#f9f6f9]">
-                {activeLabel}
+              <h1 className="flex items-center gap-2 text-sm font-semibold text-[#f9f6f9]">
+                <ActiveIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span>{activeItem.label}</span>
               </h1>
             </div>
             <div className="relative">
-              <button
-                id="presence-button"
-                type="button"
-                disabled={isOverlayVisible}
-                onClick={() => setPresenceOpen((v) => !v)}
-                className="relative rounded-[0.75rem] border border-[#1e293b] p-2 text-[#0072CE] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0] mr-2"
-                aria-label="Utilisateurs connectés"
-              >
-                <Users className="h-4 w-4" />
-                {presence.onlineUsers.filter((u) => u.userId !== user.id)
-                  .length > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#0072CE] text-[10px] font-semibold text-white">
-                    {
-                      presence.onlineUsers.filter((u) => u.userId !== user.id)
-                        .length
-                    }
-                  </span>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setAbreviationsOpen(true)}
-                className="rounded-[0.75rem] border border-[#1e293b] p-2 text-[#7c3aed] transition-colors hover:border-[#7c3aed] hover:text-[#a78bfa]"
-                aria-label="Abréviations"
-                title="Sigles et abréviations"
-              >
-                <BookOpen className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setRechercheMinimized(false);
-                  setRechercheOpen(true);
-                }}
-                className="ml-2 rounded-[0.75rem] border border-[#1e293b] p-2 text-[#059669] transition-colors hover:border-[#059669] hover:text-[#34d399]"
-                aria-label="Recherche"
-              >
-                <Search className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => ouvrirAide(activeTab)}
-                className="ml-2 rounded-[0.75rem] border border-[#1e293b] p-2 text-[#d97706] transition-colors hover:border-[#d97706] hover:text-[#fbbf24]"
-                aria-label="Aide"
-              >
-                <HelpCircle className="h-4 w-4" />
-              </button>
+              <Tooltip content="Utilisateurs connectés" position="bottom">
+                <button
+                  id="presence-button"
+                  type="button"
+                  disabled={isOverlayVisible}
+                  onClick={() => setPresenceOpen((v) => !v)}
+                  className="relative mr-2 rounded-[0.75rem] border border-[#1e293b] p-2 text-[#94a3b8] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
+                  aria-label="Utilisateurs connectés"
+                >
+                  <Users className="h-4 w-4" />
+                  {presence.onlineUsers.filter((u) => u.userId !== user.id)
+                    .length > 0 && (
+                    <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#0072CE] text-[10px] font-semibold text-white">
+                      {
+                        presence.onlineUsers.filter(
+                          (u) => u.userId !== user.id,
+                        ).length
+                      }
+                    </span>
+                  )}
+                </button>
+              </Tooltip>
+              <Tooltip content="Sigles et abréviations" position="bottom">
+                <button
+                  type="button"
+                  onClick={() => setAbreviationsOpen(true)}
+                  className="rounded-[0.75rem] border border-[#1e293b] p-2 text-[#94a3b8] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
+                  aria-label="Abréviations"
+                >
+                  <BookOpen className="h-4 w-4" />
+                </button>
+              </Tooltip>
+              <Tooltip content="Recherche" position="bottom">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRechercheMinimized(false);
+                    setRechercheOpen(true);
+                  }}
+                  className="ml-2 rounded-[0.75rem] border border-[#1e293b] p-2 text-[#94a3b8] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
+                  aria-label="Recherche"
+                >
+                  <Search className="h-4 w-4" />
+                </button>
+              </Tooltip>
+              <Tooltip content="Aide" position="bottom">
+                <button
+                  type="button"
+                  onClick={() => ouvrirAide(activeTab)}
+                  className="ml-2 rounded-[0.75rem] border border-[#1e293b] p-2 text-[#94a3b8] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
+                  aria-label="Aide"
+                >
+                  <HelpCircle className="h-4 w-4" />
+                </button>
+              </Tooltip>
+              <Tooltip content="Sauvegarder la base de données" position="bottom">
+                <button
+                  type="button"
+                  onClick={() =>
+                    void fetch("/api/backup", {
+                      method: "POST",
+                      credentials: "include",
+                    })
+                      .then(() => toast.success("Sauvegarde effectuée"))
+                      .catch(() => toast.error("Erreur de sauvegarde"))
+                  }
+                  className="ml-2 rounded-[0.75rem] border border-[#1e293b] p-2 text-[#94a3b8] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
+                  aria-label="Sauvegarder la base"
+                >
+                  <Database className="h-4 w-4" />
+                </button>
+              </Tooltip>
               {presenceOpen && (
                 <BlocPresence
                   onlineUsers={presence.onlineUsers}
@@ -977,6 +1099,7 @@ export function EleveShell({
         userImage={user.photo ?? null}
         userNumero={user.numero ?? null}
         userGenre={user.genre ?? null}
+        socket={presence.socket}
       />
       <AbreviationsDialog
         open={abreviationsOpen}

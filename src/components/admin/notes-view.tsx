@@ -13,6 +13,7 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import { CustomTable } from "@/components/ui/custom-table";
 import {
   Dialog,
@@ -70,7 +71,7 @@ type ProfRef = { id: string; nom: string; prenom: string };
 type GenreRef = { id: string; label: string; gen: string };
 type Note = {
   id: string;
-  typeNote: "tnExo" | "tnET" | "tnQuiz" | "tnExam" | "tnComporte";
+  typeNote: "tnExo" | "tnET" | "tnQuiz" | "tnExam" | "tnComporte" | "tnBrute";
   date: string | null;
   profId: string | null;
   matiereId: string | null;
@@ -82,6 +83,7 @@ type Note = {
   nQuiz: number | null;
   nExam: number | null;
   nComporte: number | null;
+  nBrute: number | null;
   eleve: EleveRef | null;
   prof: ProfRef | null;
   matiere: { id: string; label: string; abrev: string | null } | null;
@@ -102,6 +104,7 @@ const TYPE_NOTE_LABEL: Record<Note["typeNote"], string> = {
   tnQuiz: "Quiz",
   tnExam: "Examen",
   tnComporte: "Comportement",
+  tnBrute: "Note brute",
 };
 
 const TYPE_NOTE_CLASS: Record<Note["typeNote"], string> = {
@@ -110,6 +113,7 @@ const TYPE_NOTE_CLASS: Record<Note["typeNote"], string> = {
   tnQuiz: "bg-cyan-500/10 text-cyan-300 border-cyan-500/20",
   tnExam: "bg-amber-500/10 text-amber-300 border-amber-500/20",
   tnComporte: "bg-rose-500/10 text-rose-300 border-rose-500/20",
+  tnBrute: "bg-slate-500/10 text-slate-300 border-slate-500/20",
 };
 
 /**
@@ -240,6 +244,8 @@ type LigneEtatNote = {
   nom: string;
   /** 5 périodes × 5 colonnes (Exo, Exp, Qz, Exa, Mne) ; null = cellule vide. */
   cellules: (number | null)[][];
+  /** Moyenne générale sur les 5 périodes. */
+  mg: number | null;
 };
 
 /**
@@ -272,8 +278,9 @@ function afficherValeurEtat(valeur: number | null): string {
 function construireLignesEtat(
   groupes: EleveNoteGroup[],
   calendrier: CalendrierScolaire | null | undefined,
+  periodes?: number[],
 ): LigneEtatNote[] {
-  const periodes = periodesEtat(calendrier);
+  const periodesUtilisees = periodes ?? periodesEtat(calendrier);
   const lignes: LigneEtatNote[] = [];
 
   for (const groupe of groupes) {
@@ -289,7 +296,7 @@ function construireLignesEtat(
     }
 
     const cellules: (number | null)[][] = [];
-    for (const periode of periodes) {
+    for (const periode of periodesUtilisees) {
       const valeurs: (number | null)[] = [];
       for (const rubrique of RUBRIQUES_ETAT) {
         const note = parRubrique
@@ -297,22 +304,43 @@ function construireLignesEtat(
           ?.find((n) => n.periode === periode);
         valeurs.push(note ? valeurNote(note) : null);
       }
-      // Mne = moyenne des rubriques renseignées, comme AVERAGE du tableur.
+      // Note brute pour cette période (si toutes les rubriques sont vides)
+      const noteBrutePeriode = parRubrique
+        .get("tnBrute")
+        ?.find((n) => n.periode === periode);
+      const valeurBrutePeriode = noteBrutePeriode
+        ? valeurNote(noteBrutePeriode)
+        : null;
+      // Mne = moyenne des rubriques renseignées, comme AVERAGE du tableur,
+      // sinon la note brute (nBrute) si toutes les rubriques sont vides.
       const presentes = valeurs.filter((v): v is number => v !== null);
-      const moyenne =
-        presentes.length > 0
-          ? Math.round(
-              (presentes.reduce((a, b) => a + b, 0) / presentes.length) * 100,
-            ) / 100
-          : null;
+      let moyenne: number | null = null;
+      if (presentes.length > 0) {
+        moyenne =
+          Math.round(
+            (presentes.reduce((a, b) => a + b, 0) / presentes.length) * 100,
+          ) / 100;
+      } else if (valeurBrutePeriode !== null) {
+        moyenne = valeurBrutePeriode;
+      }
       valeurs.push(moyenne);
       cellules.push(valeurs);
     }
+    // MG = moyenne générale sur les 5 périodes (moyenne des Mne non nulls)
+    const mnes = cellules
+      .map((c) => c[c.length - 1])
+      .filter((v): v is number => v !== null);
+    const mg =
+      mnes.length > 0
+        ? Math.round((mnes.reduce((a, b) => a + b, 0) / mnes.length) * 100) /
+          100
+        : null;
 
     lignes.push({
       numero: eleve.numero ?? "",
       nom: `${eleve.lastname ?? ""} ${eleve.firstname ?? ""}`.trim() || "—",
       cellules,
+      mg,
     });
   }
 
@@ -435,6 +463,7 @@ const ORDRE_TYPE_NOTE: Record<Note["typeNote"], number> = {
   tnQuiz: 2,
   tnExam: 3,
   tnComporte: 4,
+  tnBrute: 5,
 };
 
 function NoteCard({
@@ -442,11 +471,15 @@ function NoteCard({
   eleveNames,
   onDelete,
   showDetails = true,
+  periodeNumero = null,
+  onSaved,
 }: {
   group: EleveNoteGroup;
   eleveNames: Map<string, string>;
   onDelete?: (note: Note) => void;
   showDetails?: boolean;
+  periodeNumero?: number | null;
+  onSaved?: () => Promise<void>;
 }) {
   const eleve = group.eleve;
   const eleveNom = eleve
@@ -455,6 +488,52 @@ function NoteCard({
   const notesTriees = [...group.notes].sort(
     (a, b) => ORDRE_TYPE_NOTE[a.typeNote] - ORDRE_TYPE_NOTE[b.typeNote],
   );
+
+  const RUBRIQUE_TYPES = ["tnExo", "tnET", "tnQuiz", "tnExam"];
+  const hasRubrique = notesTriees.some(
+    (n) => RUBRIQUE_TYPES.includes(n.typeNote) && valeurNotePartagee(n) !== null,
+  );
+  const noteBrute = notesTriees.find((n) => n.typeNote === "tnBrute");
+  const valeurBrute = noteBrute ? valeurNotePartagee(noteBrute) : null;
+          const notesAffichees = notesTriees.filter(
+            (n) =>
+              n.typeNote !== "tnBrute" ||
+              (periodeNumero == null && !hasRubrique),
+          );
+
+  const [bruteInput, setBruteInput] = useState<string>(
+    valeurBrute !== null ? String(valeurBrute) : "",
+  );
+  const saveBrute = async () => {
+    if (!eleve?.id || periodeNumero == null) return;
+    const periodeCible = periodeNumero;
+    const v =
+      bruteInput.trim() === ""
+        ? null
+        : Number(bruteInput.trim().replace(",", "."));
+    if (v !== null && (!Number.isFinite(v) || v < 0 || v > 20)) return;
+    try {
+      const res = await fetch("/api/notes", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          typeNote: "tnBrute",
+          eleveId: eleve.id,
+          periode: periodeCible,
+          note: v === null ? "" : v,
+        }),
+      });
+      const text = await res.text();
+      if (!res.ok) return;
+      if (onSaved) await onSaved();
+    } catch (e) {
+      console.error("[saveBrute] exception:", e);
+    }
+  };
+  useEffect(() => {
+    setBruteInput(valeurBrute !== null ? String(valeurBrute) : "");
+  }, [valeurBrute]);
 
   // Moyenne de l'élève (toutes les rubriques confondues, sur 20)
   const moyenneEleve = (() => {
@@ -524,24 +603,27 @@ function NoteCard({
               </p>
             </div>
           )}
-          <div className="ml-auto mr-3 text-right">
-            <span className="block text-[10px] uppercase tracking-wide text-slate-500">
-              Moyenne
-            </span>
-            <NoteValue value={moyenneEleve} />
-          </div>
+          {hasRubrique && (
+            <div className="ml-auto mr-3 text-right">
+              <span className="block text-[10px] uppercase tracking-wide text-slate-500">
+                Moyenne
+              </span>
+              <NoteValue value={moyenneEleve} />
+            </div>
+          )}
         </div>
 
-        <div className="mt-3 space-y-2">
-          {notesTriees.length === 0 ? (
-            <p className="text-xs text-slate-500">Aucune note enregistrée.</p>
-          ) : (
-            notesTriees.map((note) => {
+         <div className="mt-3 space-y-2">
+            {notesAffichees.length === 0 && hasRubrique ? (
+              <p className="text-xs text-slate-500">Aucune note enregistrée.</p>
+            ) : (
+              <>
+                {notesAffichees.map((note) => {
               const source = sourceNote(note);
               return (
                 <div
                   key={note.id}
-                  className="space-y-2 rounded-lg border border-slate-800 bg-slate-900/60 p-3"
+                   className="rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-1"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -549,7 +631,9 @@ function NoteCard({
                         variant="outline"
                         className={TYPE_NOTE_CLASS[note.typeNote]}
                       >
-                        {TYPE_NOTE_LABEL[note.typeNote]}
+                        {note.typeNote === "tnBrute"
+                          ? `Note P${note.periode ?? ""}`.trim()
+                          : TYPE_NOTE_LABEL[note.typeNote]}
                       </Badge>
                       {note.typeNote === "tnComporte" &&
                         eleve?.libeleComporte && (
@@ -587,9 +671,33 @@ function NoteCard({
                   )}
                 </div>
               );
-            })
-          )}
-        </div>
+             })}
+             {!hasRubrique && eleve && periodeNumero != null && (
+                 <div className="rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-1">
+                 <div className="flex items-center justify-between gap-2">
+                   <div className="flex flex-wrap items-center gap-1.5">
+                     <Badge
+                       variant="outline"
+                       className="bg-slate-500/10 text-slate-300 border-slate-500/20"
+                     >
+                       Note P{periodeNumero}
+                     </Badge>
+                   </div>
+                   <input
+                     className="w-20 rounded border border-slate-700 bg-slate-800 text-sm text-white px-2"
+                     value={bruteInput}
+                     onChange={(e) => setBruteInput(e.target.value)}
+                     onKeyUp={(e) => {
+                       if (e.key === "Enter") void saveBrute();
+                     }}
+                     onBlur={() => void saveBrute()}
+                   />
+                 </div>
+               </div>
+             )}
+           </>
+         )}
+         </div>
       </div>
     </div>
   );
@@ -662,8 +770,8 @@ export function NotesView({
   const [exportingPdf, setExportingPdf] = useState(false);
   const [exportingExcel, setExportingExcel] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+   const load = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     const [nt, el, pr, ma, cl, ge] = await Promise.all([
       getJson<{
         notes?: Note[];
@@ -692,7 +800,7 @@ export function NotesView({
     setMatieres(ma);
     setClasses(cl);
     setGenres(ge);
-    setLoading(false);
+    if (!silent) setLoading(false);
   }, [scope]);
 
   useEffect(() => {
@@ -786,7 +894,14 @@ export function NotesView({
       if (!note.eleveId) continue;
       const groupe = groupes.get(note.eleveId);
       if (!groupe) continue; // l'élève est filtré côté page
-      if (!noteDansPeriode(note, bornesPeriode)) continue;
+      if (note.typeNote === "tnBrute") {
+        if (bornesPeriode) {
+          const pn = Number(String(periodeFilter).replace(/[^0-9]/g, ""));
+          if (note.periode !== pn) continue;
+        }
+      } else {
+        if (!noteDansPeriode(note, bornesPeriode)) continue;
+      }
       if (!noteMatiereVisible(note, effectiveMatiereFilter)) continue;
       if (!groupe.notes.some((n) => n.id === note.id)) {
         groupe.notes.push(note);
@@ -824,10 +939,9 @@ export function NotesView({
   // Les trois filtres (Période, Classe, Genre) doivent TOUS être renseignés
   // pour autoriser l'export : si l'un d'eux est encore sur « Toutes/Tous »,
   // les boutons PDF et CSV restent désactivés.
-  const filtresEtatComplets =
-    periodeFilter !== ALL_PERIODES &&
-    classeFilter !== ALL &&
-    genreFilter !== ALL;
+   const filtresEtatComplets =
+     classeFilter !== ALL &&
+     genreFilter !== ALL;
   const handleDelete = useCallback(
     async (note: Note) => {
       const name = `${note.eleve?.firstname ?? ""} ${note.eleve?.lastname ?? ""}`;
@@ -904,10 +1018,10 @@ export function NotesView({
     effectiveMatiereFilter,
   ]);
 
-  const lignesEtat = useMemo(
-    () => construireLignesEtat(groupesEtat, calendrier),
-    [groupesEtat, calendrier],
-  );
+   const lignesEtat = useMemo(
+     () => construireLignesEtat(groupesEtat, calendrier),
+     [groupesEtat, calendrier],
+   );
 
   const classeFiltreeLabel = useMemo(
     () => classes.find((c) => c.id === classeFilter)?.label,
@@ -956,7 +1070,7 @@ export function NotesView({
       const pageWidth = doc.internal.pageSize.getWidth();
       const pageHeight = doc.internal.pageSize.getHeight();
       const margin = 12;
-      const periodes = periodesEtat(calendrier);
+       const periodes = periodesEtat(calendrier);
       const nbRubriques = RUBRIQUES_ETAT.length + 1; // Exo Exp Qz Exa Mne
 
       // --- En-tête école (comme les autres exports) ---
@@ -1004,7 +1118,7 @@ export function NotesView({
         currentY += 4;
       }
 
-      const tableStartY = currentY + 1;
+      const tableStartY = currentY + 5;
 
       // --- Deux lignes d'en-tête ---
       // Grille : 0 = N°, 1 = nom, 2 à 26 = 5 périodes x 5 colonnes (27 au total).
@@ -1021,6 +1135,8 @@ export function NotesView({
         enteteLigne1.push({ content: libellePeriode, colSpan: nbRubriques });
         enteteLigne2.push(...RUBRIQUES_ETAT.map((r) => r.cle), "Mne");
       }
+      enteteLigne1.push({ content: "MG", colSpan: 1 });
+      enteteLigne2.push("MG");
 
       // --- Corps : une ligne par élève (même grille, sans fusion) ---
       const body = lignesEtat.map((ligne) => [
@@ -1029,6 +1145,7 @@ export function NotesView({
         ...ligne.cellules.flatMap((valeurs) =>
           valeurs.map((v) => afficherValeurEtat(v)),
         ),
+        afficherValeurEtat(ligne.mg),
       ]);
 
       // Largeurs en paysage : A=11,4 · B-C=24,4 · données=4,7 dans le
@@ -1116,7 +1233,7 @@ export function NotesView({
     if (!filtresEtatComplets || !lignesEtat.length) return;
     setExportingExcel(true);
     try {
-      const periodes = periodesEtat(calendrier);
+       const periodes = periodesEtat(calendrier);
       const nbRubriques = RUBRIQUES_ETAT.length + 1;
 
       // Même grille que le PDF : 1 (N°) + 1 (nom) + 5 x 5 = 27 colonnes.
@@ -1127,11 +1244,13 @@ export function NotesView({
           ...Array(nbRubriques - 1).fill(""),
         );
       }
+      entete1.push("MG");
 
       const entete2 = ["", ""];
       for (let i = 0; i < periodes.length; i++) {
         entete2.push(...RUBRIQUES_ETAT.map((r) => r.cle), "Mne");
       }
+      entete2.push("MG");
 
       const lignesCsv = lignesEtat.map((ligne) => [
         ligne.numero || "—",
@@ -1139,6 +1258,7 @@ export function NotesView({
         ...ligne.cellules.flatMap((valeurs) =>
           valeurs.map((v) => afficherValeurEtat(v)),
         ),
+        afficherValeurEtat(ligne.mg),
       ]);
 
       // Échappement CSV : guillemets doublés + champ cité si séparateur
@@ -1194,17 +1314,18 @@ export function NotesView({
           />
           <div className="flex flex-col gap-2 sm:flex-row">
             <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label="Période précédente"
-                title="Période précédente"
-                onClick={() => setPeriodeFilter(periodePrecedente)}
-              >
-                <ChevronLeft className="text-[#cfd2d4] hover:text-[#edf1f5]" />
-              </Button>
+              <Tooltip content="Période précédente">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label="Période précédente"
+                  onClick={() => setPeriodeFilter(periodePrecedente)}
+                >
+                  <ChevronLeft className="text-[#cfd2d4] hover:text-[#edf1f5]" />
+                </Button>
+              </Tooltip>
               <Select value={periodeFilter} onValueChange={setPeriodeFilter}>
-                <SelectTrigger className="w-[10rem] text-left">
+                <SelectTrigger className="w-[12rem] text-left">
                   <SelectValue placeholder="Période" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1219,15 +1340,16 @@ export function NotesView({
                   ))}
                 </SelectContent>
               </Select>
-              <Button
-                variant="outline"
-                size="icon"
-                aria-label="Période suivante"
-                title="Période suivante"
-                onClick={() => setPeriodeFilter(periodeSuivante)}
-              >
-                <ChevronRight className="text-[#cfd2d4] hover:text-[#edf1f5]" />
-              </Button>
+              <Tooltip content="Période suivante">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label="Période suivante"
+                  onClick={() => setPeriodeFilter(periodeSuivante)}
+                >
+                  <ChevronRight className="text-[#cfd2d4] hover:text-[#edf1f5]" />
+                </Button>
+              </Tooltip>
             </div>
             <Select value={classeFilter} onValueChange={setClasseFilter}>
               <SelectTrigger className="w-[8rem]">
@@ -1323,17 +1445,26 @@ export function NotesView({
             <div className="h-full overflow-y-auto custom-scrollbar-hide">
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {filtered.map((group) => (
-                  <NoteCard
-                    key={group.eleve?.id ?? group.notes[0]?.id ?? "collectif"}
-                    group={group}
-                    eleveNames={eleveNames}
-                    showDetails={!isTeacherMode}
-                    onDelete={
-                      scope === "all"
-                        ? (note) => void handleDelete(note)
-                        : undefined
-                    }
-                  />
+                   <NoteCard
+                     key={group.eleve?.id ?? group.notes[0]?.id ?? "collectif"}
+                     group={group}
+                     eleveNames={eleveNames}
+                     showDetails={!isTeacherMode}
+                     periodeNumero={
+                       periodeFilter !== ALL_PERIODES
+                         ? Number(String(periodeFilter).replace(/[^0-9]/g, "")) ||
+                           null
+                         : null
+                     }
+                     onSaved={async () => {
+                       await load(true);
+                     }}
+                     onDelete={
+                       scope === "all"
+                         ? (note) => void handleDelete(note)
+                         : undefined
+                     }
+                   />
                 ))}
               </div>
             </div>
@@ -1347,18 +1478,26 @@ export function NotesView({
           style={{ top: 0, left: 0, right: 0, bottom: 0 }}
         >
           <div className="relative flex-1 overflow-hidden bg-white">
-            <button
-              onClick={() => {
-                setPdfModalOpen(false);
-                setPdfUrl((prev) => {
-                  if (prev) URL.revokeObjectURL(prev);
-                  return null;
-                });
-              }}
-              className="absolute top-1 right-1 z-10 rounded bg-black/60 text-red-500 hover:bg-black/80 w-5 h-5 flex items-center justify-center cursor-pointer"
+            <Tooltip
+              content="Fermer l’aperçu"
+              position="left"
+              wrapperClassName="absolute inline-flex top-1 right-1 z-10"
             >
-              X
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPdfModalOpen(false);
+                  setPdfUrl((prev) => {
+                    if (prev) URL.revokeObjectURL(prev);
+                    return null;
+                  });
+                }}
+                aria-label="Fermer l’aperçu"
+                className="rounded bg-black/60 text-red-500 hover:bg-black/80 w-5 h-5 flex items-center justify-center cursor-pointer"
+              >
+                X
+              </button>
+            </Tooltip>
             {pdfUrl && (
               <iframe
                 src={pdfUrl}

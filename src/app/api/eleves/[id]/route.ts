@@ -1,7 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
 import { getEdtActor } from "@/lib/enseignant-auth";
-import { estEtatComporte } from "@/lib/comporte";
 import bcryptjs from "bcryptjs";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -17,6 +16,7 @@ const ELEVE_SELECT = {
   obs: true,
   photo: true,
   libeleComporte: true,
+  montantLivre: true,
   classeId: true,
   classe: { select: { id: true, label: true } },
   genreId: true,
@@ -99,11 +99,17 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     if (body.numero !== undefined) data.numero = nullable(body.numero);
     if (body.obs !== undefined) data.obs = nullable(body.obs);
     if (body.photo !== undefined) data.photo = nullable(body.photo);
-    // État de comportement (enum) : "" ou null => non renseigné
+    // Comportement (id) : "" ou null => non renseigné
     if (body.libeleComporte !== undefined) {
-      data.libeleComporte = estEtatComporte(body.libeleComporte)
-        ? body.libeleComporte
+      data.libeleComporte = body.libeleComporte
+        ? String(body.libeleComporte).trim()
         : null;
+    }
+    if (body.montantLivre !== undefined) {
+      data.montantLivre =
+        body.montantLivre === null || body.montantLivre === ""
+          ? null
+          : Number(body.montantLivre);
     }
     if (body.classeId !== undefined) data.classeId = classeIdCible;
     if (body.genreId !== undefined) data.genreId = body.genreId || null;
@@ -172,19 +178,28 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
       }
     }
 
-    // Vérification de doublon 2 : numéro déjà utilisé par un autre élève
+    // Vérification de doublon 2 : numéro déjà utilisé par un autre élève de la même classe
     if (numero) {
       const existingNumero = await prisma.eleve.findFirst({
         where: {
           numero,
           id: { not: id },
+          ...(classeIdCible ? { classeId: classeIdCible } : {}),
         },
-        select: { id: true, firstname: true, lastname: true },
+        select: {
+          id: true,
+          firstname: true,
+          lastname: true,
+          classe: { select: { label: true } },
+        },
       });
       if (existingNumero) {
+        const classeMsg = existingNumero.classe
+          ? ` dans la classe « ${existingNumero.classe.label} »`
+          : "";
         return NextResponse.json(
           {
-            error: `Le numéro « ${numero} » est déjà attribué à l'élève ${existingNumero.firstname} ${existingNumero.lastname}.`,
+            error: `Le numéro « ${numero} » est déjà attribué à l'élève ${existingNumero.firstname} ${existingNumero.lastname}${classeMsg}.`,
             duplicate: true,
           },
           { status: 409 },

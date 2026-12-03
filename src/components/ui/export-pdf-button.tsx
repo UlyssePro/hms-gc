@@ -23,7 +23,7 @@ export function ExportPdfButton({
       onClick={onClick}
       variant={variant}
       size={size}
-      className={`gap-2 justify-start w-[10rem] bg-zinc-800 hover:bg-zinc-700 ${className}`}
+      className={`gap-1 justify-start w-35 bg-zinc-800 text-left hover:bg-zinc-700 ${className}`}
       disabled={disabled}
       {...props}
     >

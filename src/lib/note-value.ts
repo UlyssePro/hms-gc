@@ -7,6 +7,7 @@ export const TYPE_NOTE_LABEL: Record<string, string> = {
   tnQuiz: "Quiz",
   tnExam: "Examen",
   tnComporte: "Comportement",
+  tnBrute: "Note brute",
 };
 
 /** Libellé de la source d'une note (la période pour un lot d'exercices/examen). */
@@ -49,6 +50,7 @@ export function valeurNote(n: {
   nQuiz?: number | null;
   nExam?: number | null;
   nComporte?: number | null;
+  nBrute?: number | null;
 }): number | null {
   switch (n.typeNote) {
     case "tnExo":
@@ -61,6 +63,8 @@ export function valeurNote(n: {
       return n.nExam ?? null;
     case "tnComporte":
       return n.nComporte ?? null;
+    case "tnBrute":
+      return n.nBrute ?? null;
     default:
       return null;
   }

@@ -26,7 +26,7 @@ export function CustomTable<T>({
   showTable,
 }: CustomTableProps<T>) {
   return (
-    <div className="w-full h-full rounded-md border border-[rgb(55_65_81)] bg-[#1e1e21] overflow-hidden">
+    <div className="w-full h-full rounded-md border border-border bg-[#1e1e21] overflow-hidden">
       <div className="overflow-y-auto scrollbar-none scrollbar-thumb-[rgb(13_18_107)]/30 scrollbar-track-transparent scrollbar-thumb-rounded-full h-[90vh]">
         <table
           className="w-full border-collapse text-sm "
@@ -45,7 +45,7 @@ export function CustomTable<T>({
               {columns.map((col, idx) => (
                 <th
                   key={idx}
-                  className={`p-4 ${col.header === "#" || col.header === "Classe" || col.header === "Date" ? "text-center" : col.header === "Actions" ? "text-right pr-4" : "text-left"} text-[11px] font-medium text-[rgb(203_210_224)] whitespace-nowrap ${col.className || ""}`}
+                  className={`p-4 ${col.header === "#" || col.header === "Classe" || col.header === "Date" ? "text-center" : col.header === "Actions" ? "text-right pr-4" : "text-left"} text-[11px] font-medium text-foreground-secondary whitespace-nowrap ${col.className || ""}`}
                   style={col.width ? { width: col.width } : undefined}
                 >
                   {col.header}
@@ -58,7 +58,7 @@ export function CustomTable<T>({
               <tr>
                 <td
                   colSpan={columns.length}
-                  className="px-4 py-8 text-center text-[rgb(156_163_175)]"
+                  className="px-4 py-8 text-center text-foreground-tertiary"
                 >
                   Aucune donnée
                 </td>

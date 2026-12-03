@@ -259,7 +259,7 @@ function QuizCard({ quizItem }: { quizItem: Quiz }) {
 
   return (
     <div
-      className={`rounded-2xl border border-[#1e293b] bg-[#0f172a]/50 p-4 ${submitted ? "opacity-90" : ""} ${quizItem.reponseSoumise ? "border-green-500/40" : ""}`}
+      className={`relative rounded-2xl border border-[#1e293b] bg-[#0f172a]/50 p-4 ${submitted ? "opacity-90" : ""} ${quizItem.reponseSoumise ? "border-green-500/40" : ""}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         {!submitted && (

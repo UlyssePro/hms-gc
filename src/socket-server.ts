@@ -1,6 +1,7 @@
 import { createServer } from "http";
 import { Server } from "socket.io";
 import { fileURLToPath } from "url";
+import { registerChampionHandlers, syncChampionTo } from "./champion-server";
 
 type OnlineUser = {
   socketId: string;
@@ -118,6 +119,20 @@ type CurrentLaunchExamen = {
 
 let currentLaunchExamen: CurrentLaunchExamen | null = null;
 
+type CurrentLaunchEvaluation = {
+  evaluationId: string;
+  classeTypeId: string;
+  classeIds: string[];
+  quizIds: string[];
+  dureeMinutes: number;
+  titre: string;
+  startedAt: string;
+  lanceurNom?: string;
+};
+
+const currentLaunchEvaluations = new Map<string, CurrentLaunchEvaluation>();
+const evaluationTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
 type CurrentLaunchLecon = {
   leconId: string;
   titre?: string;
@@ -131,10 +146,19 @@ type CurrentLaunchLecon = {
 
 let currentLaunchLecon: CurrentLaunchLecon | null = null;
 
+
 io.on("connection", (socket) => {
   console.log(`Client connected: ${socket.id}`);
 
-  socket.on("identify", (data: { userId: string; userName: string; userRole: string; userPhoto?: string | null; userGenre?: string | null; userNumero?: string | null; userClasseLabel?: string | null; userMatiere?: string | null }) => {
+  socket.on("identify", (data: { userId: string; userName: string; userRole: string; userPhoto?: string | null; userGenre?: string | null; userNumero?: string | null; userClasseLabel?: string | null; userMatiere?: string | null; eleveId?: string | null; classeId?: string | null }) => {
+    (socket.data as any).userId = data.userId;
+    (socket.data as any).userName = data.userName;
+    (socket.data as any).userRole = data.userRole;
+    (socket.data as any).eleveId = data.eleveId ?? null;
+    (socket.data as any).classeId = data.classeId ?? null;
+    if (data.classeId) {
+      socket.join(`class:${data.classeId}`);
+    }
     onlineUsers.set(data.userId, {
       socketId: socket.id,
       userId: data.userId,
@@ -182,11 +206,21 @@ io.on("connection", (socket) => {
       socket.emit("launch-examen", currentLaunchExamen);
     }
 
+    if (data.userRole?.toLowerCase() === "eleve" && data.classeId) {
+      const evaluation = Array.from(currentLaunchEvaluations.values()).find(
+        (active) => active.classeIds.includes(data.classeId!),
+      );
+      if (evaluation) socket.emit("launch-evaluation", evaluation);
+    }
+
     // Si une leçon est en cours (lancée) et que c'est un élève, on la resynchronise immédiatement
     if (data.userRole?.toLowerCase() === "eleve" && currentLaunchLecon) {
       console.log(`[SocketServer] Resyncing active lecon launch to reconnected eleve ${data.userName}:`, currentLaunchLecon);
       socket.emit("launch-lecon", currentLaunchLecon);
     }
+
+    // Resynchronise la partie QPC en cours (élève ou prof qui recharge la page)
+    if (data.userRole) syncChampionTo(socket, data.userRole);
   });
 
   socket.on("subscribe-class", (usualClasseId: string) => {
@@ -505,6 +539,104 @@ io.on("connection", (socket) => {
     },
   );
 
+  socket.on("launch-evaluation", (data: CurrentLaunchEvaluation) => {
+    if (
+      socket.data.userRole?.toLowerCase() !== "prof" ||
+      typeof data?.evaluationId !== "string" ||
+      typeof data?.classeTypeId !== "string" ||
+      !Array.isArray(data.classeIds) ||
+      data.classeIds.length === 0 ||
+      !Array.isArray(data.quizIds) ||
+      data.quizIds.length === 0 ||
+      !Number.isInteger(data.dureeMinutes) ||
+      data.dureeMinutes < 1 ||
+      data.dureeMinutes > 180
+    ) {
+      return;
+    }
+    const evaluation: CurrentLaunchEvaluation = {
+      evaluationId: data.evaluationId,
+      classeTypeId: data.classeTypeId,
+      classeIds: [...new Set(data.classeIds.filter((id) => typeof id === "string"))],
+      quizIds: data.quizIds.filter((id) => typeof id === "string"),
+      dureeMinutes: data.dureeMinutes,
+      titre: String(data.titre ?? "Évaluation"),
+      startedAt: String(data.startedAt ?? new Date().toISOString()),
+      lanceurNom: data.lanceurNom,
+    };
+    if (evaluation.quizIds.length === 0 || evaluation.classeIds.length === 0) return;
+    for (const [previousId, previous] of currentLaunchEvaluations) {
+      if (previous.classeTypeId !== evaluation.classeTypeId) continue;
+      const previousTimer = evaluationTimers.get(previousId);
+      if (previousTimer) clearTimeout(previousTimer);
+      evaluationTimers.delete(previousId);
+      currentLaunchEvaluations.delete(previousId);
+      for (const classeId of previous.classeIds) {
+        io.to(`class:${classeId}`).emit("stop-evaluation", {
+          evaluationId: previous.evaluationId,
+        });
+      }
+    }
+    currentLaunchEvaluations.set(evaluation.evaluationId, evaluation);
+    for (const classeId of evaluation.classeIds) {
+      io.to(`class:${classeId}`).emit("launch-evaluation", evaluation);
+    }
+    const timer = setTimeout(() => {
+      const current = currentLaunchEvaluations.get(evaluation.evaluationId);
+      if (!current) return;
+      currentLaunchEvaluations.delete(evaluation.evaluationId);
+      evaluationTimers.delete(evaluation.evaluationId);
+      for (const classeId of current.classeIds) {
+        io.to(`class:${classeId}`).emit("stop-evaluation", {
+          evaluationId: current.evaluationId,
+          expired: true,
+        });
+      }
+    }, evaluation.dureeMinutes * 60_000);
+    evaluationTimers.set(evaluation.evaluationId, timer);
+  });
+
+  socket.on(
+    "evaluation-submitted",
+    (data: { evaluationId?: string }) => {
+      if (
+        socket.data.userRole?.toLowerCase() !== "eleve" ||
+        typeof data?.evaluationId !== "string" ||
+        data.evaluationId.trim().length === 0
+      ) {
+        return;
+      }
+      io.to("role:prof").emit("evaluation-submitted", {
+        evaluationId: data.evaluationId,
+      });
+    },
+  );
+
+  socket.on(
+    "stop-evaluation",
+    (data: { evaluationId?: string }) => {
+      if (
+        socket.data.userRole?.toLowerCase() !== "prof" ||
+        !data?.evaluationId
+      ) {
+        return;
+      }
+      const current = currentLaunchEvaluations.get(data.evaluationId);
+      if (!current) return;
+      currentLaunchEvaluations.delete(data.evaluationId);
+      const timer = evaluationTimers.get(data.evaluationId);
+      if (timer) clearTimeout(timer);
+      evaluationTimers.delete(data.evaluationId);
+      for (const classeId of current.classeIds) {
+        io.to(`class:${classeId}`).emit("stop-evaluation", {
+          evaluationId: current.evaluationId,
+        });
+      }
+    },
+  );
+
+  registerChampionHandlers(io, socket);
+
   socket.on("disconnect", () => {
     console.log(`Client disconnected: ${socket.id}`);
     let removed = false;
@@ -721,6 +853,17 @@ export function startSocketServer() {
   io.attach(httpServer);
 
   const PORT = process.env.WS_PORT || 3001;
+
+  httpServer.on("error", (err: any) => {
+    if (err.code === "EADDRINUSE") {
+      console.error(`\n[Socket.io] Erreur: Le port ${PORT} est déjà utilisé par un autre processus.`);
+      console.error(`[Socket.io] Exécutez "npm run clean-ports" pour libérer les ports 3000 et 3001.\n`);
+      process.exit(1);
+    } else {
+      console.error("[Socket.io] Erreur serveur:", err);
+    }
+  });
+
   httpServer.listen(PORT, () => {
     console.log(`Socket.io server running on port ${PORT}`);
   });

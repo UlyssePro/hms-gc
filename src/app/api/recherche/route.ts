@@ -315,7 +315,9 @@ export async function GET(req: NextRequest) {
     for (const uploadDir of uploadDirs) {
       let entries: Array<{ name: string; isDir?: boolean }> = [];
       try {
-        const raw = await fs.readdir(uploadDir.dir, { withFileTypes: true });
+        const raw = await fs.readdir(/*turbopackIgnore: true*/ uploadDir.dir, {
+          withFileTypes: true,
+        });
         entries = raw.map((entry) => ({ name: entry.name, isDir: entry.isDirectory() }));
       } catch {
         continue;
@@ -324,10 +326,13 @@ export async function GET(req: NextRequest) {
       if (uploadDir.label === "Média") {
         for (const entry of entries) {
           if (entry.isDir) {
-            const catDir = path.join(uploadDir.dir, entry.name);
+            const catDir = path.join(
+              /*turbopackIgnore: true*/ uploadDir.dir,
+              entry.name,
+            );
             let files: string[] = [];
             try {
-              files = await fs.readdir(catDir);
+              files = await fs.readdir(/*turbopackIgnore: true*/ catDir);
             } catch {
               continue;
             }

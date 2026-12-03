@@ -1,0 +1,962 @@
+{
+  "exercice:e_021": [
+    "Un outil courant de bureautique sert à produire des documents écrits.",
+    "Il permet de rédiger, corriger et mettre en forme du texte.",
+    "Ses commandes sont regroupées dans un ruban organisé en onglets.",
+    "Parmi ses onglets habituels figurent Accueil et Insertion."
+  ],
+  "exercice:e_081": [
+    "Dans un tableur, certaines fonctions permettent de prendre une décision.",
+    "Une formule choisit un résultat selon qu'un test logique est vrai ou faux.",
+    "Plusieurs conditions peuvent être combinées pour affiner ce test.",
+    "Les fonctions ET et OU s'imbriquent dans la fonction SI."
+  ],
+  "exercice:e_022": [
+    "Un document bureautique peut être adapté aux besoins du lecteur.",
+    "On peut modifier l'apparence des caractères et l'organisation du texte.",
+    "La police, la taille et l'alignement font partie des réglages possibles.",
+    "Le gras, l'italique et les listes à puces sont aussi des choix de mise en forme."
+  ],
+  "exercice:e_082": [
+    "Deux outils de tableur facilitent l'exploitation de grands tableaux.",
+    "L'un retrouve une donnée grâce à une valeur de référence.",
+    "L'autre résume et croise rapidement de nombreuses données.",
+    "Il s'agit de RECHERCHEV et des tableaux croisés dynamiques."
+  ],
+  "exercice:e_023": [
+    "Un document peut combiner du texte avec des éléments visuels.",
+    "Certains éléments illustrent le propos, d'autres structurent des informations.",
+    "Les premiers peuvent être redimensionnés; les seconds organisent des valeurs en cases.",
+    "On peut y insérer des images et des tableaux."
+  ],
+  "exercice:e_083": [
+    "En bureautique, une tâche répétitive peut être automatisée.",
+    "Une suite d'actions est enregistrée pour pouvoir être rejouée.",
+    "Les utilisateurs avancés peuvent écrire ces automatisations dans un langage dédié.",
+    "Dans la suite Office, ce langage est souvent VBA."
+  ],
+  "exercice:e_024": [
+    "Un tableur présente les informations dans une grille.",
+    "Chaque donnée se place à l'intersection d'une ligne et d'une colonne.",
+    "Plusieurs pages de travail peuvent être regroupées dans un même fichier.",
+    "Ces pages sont des feuilles de calcul réunies dans un classeur."
+  ],
+  "exercice:e_084": [
+    "Un long document peut présenter automatiquement ses grandes parties.",
+    "Cette présentation se construit à partir de la hiérarchie des titres.",
+    "Il faut appliquer aux titres des styles cohérents, puis actualiser le résultat.",
+    "Word peut ainsi générer une table des matières automatique."
+  ],
+  "exercice:e_025": [
+    "Un tableur possède des outils intégrés pour traiter des nombres.",
+    "Certaines formules résument rapidement une plage de cellules.",
+    "L'une additionne, une autre calcule une valeur centrale et une troisième repère l'extrême supérieur.",
+    "SOMME, MOYENNE et MAX sont trois exemples."
+  ],
+  "exercice:e_085": [
+    "La bureautique peut produire de nombreux documents personnalisés.",
+    "On prépare un modèle et une liste de destinataires ou de données.",
+    "Le logiciel remplace dans le modèle les champs variables pour chaque personne.",
+    "Cette fonction s'appelle le publipostage."
+  ],
+  "exercice:e_026": [
+    "Une représentation visuelle peut rendre un tableau plus facile à comprendre.",
+    "Elle transforme des valeurs numériques en éléments graphiques.",
+    "Elle aide notamment à comparer des évolutions ou des catégories.",
+    "Dans Excel, on crée pour cela un graphique."
+  ],
+  "exercice:e_086": [
+    "Une présentation peut partager une même apparence sur toutes ses pages.",
+    "On définit une mise en page et des styles communs à l'ensemble du diaporama.",
+    "Les changements appliqués à ce modèle harmonisent plusieurs diapositives.",
+    "Dans PowerPoint, ce modèle est le masque de diapositives."
+  ],
+  "exercice:e_027": [
+    "Un logiciel de bureautique sert à communiquer des idées devant un public.",
+    "Le contenu est réparti en pages projetées les unes après les autres.",
+    "Chaque page peut réunir du texte, des images ou des graphiques.",
+    "Ce logiciel crée des présentations composées de diapositives."
+  ],
+  "exercice:e_087": [
+    "Réussir devant un public dépend à la fois du fond et de la manière de le présenter.",
+    "Il faut organiser les idées et adapter son rythme à la durée disponible.",
+    "L'introduction, le développement et la conclusion forment un fil conducteur utile.",
+    "La gestion du temps et du regard complète une structure claire."
+  ],
+  "exercice:e_028": [
+    "Une présentation visuelle doit rester cohérente et facile à lire.",
+    "Les éléments doivent être organisés sans surcharger les diapositives.",
+    "Le choix des couleurs, des polices et des images influence la lisibilité.",
+    "Il faut soigner le thème visuel et la mise en page de chaque diapositive."
+  ],
+  "exercice:e_088": [
+    "Des outils en ligne permettent à plusieurs personnes de travailler ensemble.",
+    "Les participants peuvent intervenir sur un même document sans attendre leur tour.",
+    "Les modifications apparaissent pendant que les autres travaillent, et des remarques peuvent être ajoutées.",
+    "C'est la collaboration en temps réel proposée notamment par Google Docs."
+  ],
+  "exercice:e_029": [
+    "Dans un diaporama, deux sortes d'effets peuvent accompagner le contenu.",
+    "L'un agit au passage d'une page à la suivante.",
+    "L'autre concerne l'apparition ou la disparition d'un élément sur une page.",
+    "Il s'agit de la différence entre transition et animation dans PowerPoint."
+  ],
+  "exercice:e_089": [
+    "Un document professionnel long doit guider son lecteur.",
+    "Il rassemble des pages liminaires, des sections structurées et des données visuelles.",
+    "Des titres hiérarchisés, tableaux et graphiques facilitent la consultation.",
+    "Une page de garde et un sommaire font partie de sa structure habituelle."
+  ],
+  "exercice:e_030": [
+    "Un format de document facilite le partage entre appareils différents.",
+    "Il préserve généralement l'apparence de la page après exportation.",
+    "Le destinataire peut le lire sans disposer du logiciel de création.",
+    "Le format recherché est le PDF."
+  ],
+  "exercice:e_090": [
+    "Une organisation peut fixer des règles communes pour son apparence.",
+    "Ces règles s'appliquent aux documents et supports de communication.",
+    "Elles précisent notamment les couleurs, les polices et les styles à employer.",
+    "L'ensemble constitue une charte graphique."
+  ],
+  "exercice:e_001": [
+    "Une machine électronique traite des informations numériques.",
+    "Elle reçoit des données, les transforme, les conserve puis les restitue.",
+    "Son fonctionnement associe des éléments physiques et des instructions logicielles.",
+    "C'est un ordinateur, composé de matériel et de logiciels."
+  ],
+  "exercice:e_061": [
+    "Un modèle classique décrit l'organisation d'un ordinateur.",
+    "Il sépare le traitement, la mémoire et les échanges avec l'extérieur.",
+    "Un élément supplémentaire transporte les informations entre les autres parties.",
+    "Il s'agit de l'architecture de von Neumann : processeur, mémoire, entrées/sorties et bus."
+  ],
+  "exercice:e_002": [
+    "Trois composants essentiels coopèrent à l'intérieur d'un ordinateur.",
+    "L'un relie les autres, un autre exécute les instructions, et le dernier garde temporairement les données actives.",
+    "Le composant de calcul est souvent désigné par CPU; la mémoire temporaire par RAM.",
+    "Ce sont la carte mère, le processeur et la RAM."
+  ],
+  "exercice:e_062": [
+    "Les caractéristiques d'un processeur décrivent plusieurs aspects de ses performances.",
+    "Elles concernent le travail simultané, la cadence et l'accès rapide aux données.",
+    "Le nombre de cœurs, la fréquence et une mémoire intégrée interviennent.",
+    "Cette mémoire intégrée est le cache du processeur."
+  ],
+  "exercice:e_003": [
+    "Deux supports de stockage conservent les fichiers même hors tension.",
+    "L'un utilise des pièces mécaniques en rotation; l'autre repose sur la mémoire flash.",
+    "Le second est généralement plus rapide et résiste mieux aux chocs.",
+    "On compare ici le disque dur HDD et le SSD."
+  ],
+  "exercice:e_063": [
+    "Un ordinateur possède plusieurs types de mémoire aux fonctions distinctes.",
+    "L'une est temporaire, une autre conserve des instructions de démarrage, et une troisième accélère certains accès.",
+    "La mémoire vive est volatile; la mémoire morte est conçue pour garder des données permanentes.",
+    "Il faut distinguer RAM, ROM et mémoire cache."
+  ],
+  "exercice:e_004": [
+    "Certains périphériques transmettent des informations vers l'ordinateur.",
+    "Ils permettent à l'utilisateur ou à un appareil de fournir des données.",
+    "On peut saisir du texte, déplacer un pointeur ou convertir une feuille papier en fichier.",
+    "Clavier, souris et scanner sont des périphériques d'entrée."
+  ],
+  "exercice:e_064": [
+    "Deux interfaces peuvent équiper un SSD à mémoire flash.",
+    "L'une est ancienne et largement répandue; l'autre exploite une liaison plus rapide.",
+    "La seconde utilise les voies PCI Express pour augmenter le débit.",
+    "Ce sont les standards SATA et NVMe."
+  ],
+  "exercice:e_005": [
+    "Certains périphériques restituent à l'utilisateur le résultat du traitement informatique.",
+    "Ils peuvent transmettre une information visuelle, sonore ou matérielle.",
+    "On peut regarder l'affichage, écouter un son ou obtenir une feuille imprimée.",
+    "Écran, haut-parleurs et imprimante sont des périphériques de sortie."
+  ],
+  "exercice:e_065": [
+    "L'apprentissage automatique nécessite souvent un grand nombre de calculs similaires.",
+    "Un composant spécialisé peut traiter simultanément beaucoup d'opérations simples.",
+    "Cette capacité de calcul parallèle accélère l'entraînement de modèles.",
+    "Les GPU d'une carte graphique remplissent souvent ce rôle."
+  ],
+  "exercice:e_006": [
+    "Les composants électroniques produisent de la chaleur lorsqu'ils fonctionnent.",
+    "Une température trop élevée peut provoquer des dysfonctionnements et réduire leur durée de vie.",
+    "Des ventilateurs ou un circuit liquide évacuent cette chaleur.",
+    "C'est le rôle du système de refroidissement."
+  ],
+  "exercice:e_066": [
+    "Les composants d'un ordinateur doivent pouvoir échanger des informations.",
+    "Une liaison commune transporte des données entre plusieurs parties de la machine.",
+    "Sa largeur et sa vitesse peuvent influencer les performances.",
+    "Cette liaison interne est appelée un bus."
+  ],
+  "exercice:e_007": [
+    "Deux connecteurs servent à relier des appareils et des écrans.",
+    "L'un est polyvalent pour les accessoires et le transfert de données.",
+    "L'autre véhicule simultanément l'image et le son vers un afficheur.",
+    "Ce sont les ports USB et HDMI."
+  ],
+  "exercice:e_067": [
+    "Des objets du quotidien peuvent être reliés à Internet.",
+    "Ils collectent parfois des informations sur leur environnement puis les transmettent.",
+    "Thermostats et montres connectées en sont des exemples.",
+    "Cet ensemble est appelé l'Internet des objets, ou IoT."
+  ],
+  "exercice:e_008": [
+    "Deux formes d'ordinateur répondent à des besoins différents.",
+    "L'une privilégie la mobilité; l'autre permet souvent davantage d'évolution.",
+    "La première intègre écran, clavier et batterie, mais se transporte facilement.",
+    "Il s'agit de comparer un portable à un ordinateur fixe."
+  ],
+  "exercice:e_068": [
+    "Assembler une machine demande de vérifier que ses pièces peuvent fonctionner ensemble.",
+    "Le choix dépend aussi de l'usage attendu et du budget.",
+    "Il faut prévoir calcul, mémoire, stockage, alimentation et boîtier.",
+    "Carte mère et processeur font également partie des composants à choisir."
+  ],
+  "exercice:e_009": [
+    "Un appareil mobile combine informatique et mesures de son environnement.",
+    "Il peut connaître une position, détecter un mouvement et capter une scène.",
+    "Parmi ses capteurs figurent GPS, accéléromètre et caméra.",
+    "On les trouve dans un smartphone."
+  ],
+  "exercice:e_069": [
+    "Des infrastructures hébergent de nombreux services numériques.",
+    "Elles doivent continuer à fonctionner malgré les pannes et les fortes charges.",
+    "L'énergie, la chaleur et la redondance y sont des enjeux majeurs.",
+    "Ces contraintes concernent les datacenters."
+  ],
+  "exercice:e_010": [
+    "Un équipement informatique dure plus longtemps avec quelques précautions.",
+    "Il faut limiter l'accumulation de poussière et les dommages physiques.",
+    "Éviter les liquides et protéger l'alimentation électrique sont aussi utiles.",
+    "Ce sont des gestes d'entretien du matériel informatique."
+  ],
+  "exercice:e_070": [
+    "Une observation historique a décrit l'évolution de la densité des circuits intégrés.",
+    "Elle prévoyait une progression régulière du nombre de composants sur une puce.",
+    "Le rythme souvent cité était un doublement environ tous les deux ans.",
+    "Cette prédiction est connue sous le nom de loi de Moore."
+  ],
+  "exercice:e_051": [
+    "Un domaine informatique cherche à accomplir des tâches complexes à partir de données.",
+    "Il reproduit certaines capacités associées habituellement à l'intelligence humaine.",
+    "Des règles ou des modèles appris guident ses résultats.",
+    "Ce domaine est l'intelligence artificielle."
+  ],
+  "exercice:e_111": [
+    "Un mathématicien britannique a marqué les débuts de la réflexion sur les machines pensantes.",
+    "Dès les années 1950, il s'interrogeait sur ce qu'une machine pouvait accomplir.",
+    "Son nom est aussi associé à un célèbre test d'imitation.",
+    "Il s'agit d'Alan Turing."
+  ],
+  "exercice:e_052": [
+    "Des applications quotidiennes utilisent des techniques d'intelligence artificielle.",
+    "Certaines identifient un visage; d'autres comprennent une demande orale.",
+    "Le déverrouillage d'un téléphone et les assistants vocaux en sont des exemples.",
+    "Google Assistant illustre la seconde catégorie."
+  ],
+  "exercice:e_112": [
+    "Un modèle informatique peut améliorer ses résultats à partir d'exemples.",
+    "Il modifie des paramètres internes au lieu de recevoir une règle écrite pour chaque cas.",
+    "L'apprentissage cherche à réduire les erreurs sur les données fournies.",
+    "C'est le principe général du machine learning."
+  ],
+  "exercice:e_053": [
+    "Reconnaître un objet dans une image demande d'extraire des régularités visuelles.",
+    "Un modèle est exposé à de nombreux exemples déjà identifiés.",
+    "Il apprend à repérer les formes et caractéristiques récurrentes.",
+    "Pour reconnaître un chat, on l'entraîne sur de nombreuses photos de chats."
+  ],
+  "exercice:e_113": [
+    "Une famille de modèles d'IA s'inspire de certaines idées du cerveau.",
+    "Elle organise des unités de calcul en plusieurs couches reliées entre elles.",
+    "Des poids entre ces unités sont ajustés pendant l'apprentissage.",
+    "Il s'agit d'un réseau de neurones artificiels."
+  ],
+  "exercice:e_054": [
+    "Un service numérique peut recevoir une demande formulée à voix haute.",
+    "Il analyse les paroles puis fournit une réponse ou réalise une action.",
+    "Donner la météo et lancer de la musique sont des usages courants.",
+    "Siri et Alexa sont des assistants virtuels de ce type."
+  ],
+  "exercice:e_114": [
+    "Deux approches d'apprentissage se distinguent par les exemples fournis au modèle.",
+    "Dans l'une, les données comportent déjà les bonnes réponses ou catégories.",
+    "Dans l'autre, le système recherche des structures sans étiquettes préalables.",
+    "On oppose l'apprentissage supervisé au non supervisé."
+  ],
+  "exercice:e_055": [
+    "Un programme peut interpréter automatiquement le contenu d'une image.",
+    "Cette capacité aide à classer ou retrouver des photos.",
+    "Elle peut aussi servir à vérifier l'identité d'une personne à l'écran.",
+    "Le déverrouillage facial d'un smartphone est un exemple de reconnaissance d'images."
+  ],
+  "exercice:e_115": [
+    "Une branche de l'IA travaille sur les textes et la parole humaine.",
+    "Elle cherche à analyser, comprendre ou produire du langage.",
+    "La traduction automatique et les assistants conversationnels l'utilisent.",
+    "Cette branche est le traitement du langage naturel, ou NLP."
+  ],
+  "exercice:e_056": [
+    "Un programme peut échanger des messages avec une personne.",
+    "Il comprend des demandes formulées en langage courant et répond automatiquement.",
+    "Les sites l'utilisent souvent pour traiter les questions fréquentes.",
+    "Ce programme conversationnel est un chatbot."
+  ],
+  "exercice:e_116": [
+    "L'analyse automatique d'images et de vidéos s'appuie sur des modèles spécialisés.",
+    "Ces modèles repèrent des motifs visuels dans les pixels.",
+    "Une architecture à couches est particulièrement connue pour cette tâche.",
+    "Les réseaux convolutifs sont couramment employés en vision par ordinateur."
+  ],
+  "exercice:e_057": [
+    "Un outil d'IA n'est pas infaillible malgré ses résultats parfois convaincants.",
+    "Il dépend des données et des modèles utilisés pour le construire.",
+    "Ses réponses peuvent être incorrectes sans qu'il comprenne réellement leur sens.",
+    "La possibilité de se tromper est une limite importante de l'IA."
+  ],
+  "exercice:e_117": [
+    "Le déploiement de systèmes d'IA soulève des questions de société.",
+    "Certaines concernent les informations utilisées pour entraîner les modèles.",
+    "D'autres portent sur la manière dont les données personnelles sont protégées.",
+    "Biais discriminatoires et vie privée sont deux enjeux éthiques majeurs."
+  ],
+  "exercice:e_058": [
+    "Un système automatisé peut produire des résultats inéquitables.",
+    "Le problème peut venir d'exemples d'entraînement déséquilibrés.",
+    "Le modèle risque alors de reproduire ou d'amplifier des discriminations.",
+    "Ce phénomène est appelé un biais en intelligence artificielle."
+  ],
+  "exercice:e_118": [
+    "Certains modèles ne se contentent pas de classer ou prédire.",
+    "Ils peuvent créer de nouveaux contenus à partir de régularités apprises.",
+    "Leurs productions peuvent être du texte, des images ou d'autres médias.",
+    "Cette famille est appelée intelligence artificielle générative."
+  ],
+  "exercice:e_059": [
+    "Utiliser un outil intelligent demande de garder un regard critique.",
+    "Ses réponses doivent être contrôlées plutôt que crues automatiquement.",
+    "Il peut inventer des informations ou reproduire des erreurs de ses données.",
+    "Vérifier ses résultats est une pratique d'utilisation responsable de l'IA."
+  ],
+  "exercice:e_119": [
+    "Le développement de l'intelligence artificielle a fait émerger des spécialisations professionnelles.",
+    "Certaines portent sur l'analyse des données, d'autres sur l'entraînement des modèles.",
+    "Ces métiers combinent informatique, statistiques et connaissance des données.",
+    "Data scientist et ingénieur en apprentissage automatique en sont deux exemples."
+  ],
+  "exercice:e_060": [
+    "Dans un jeu vidéo, des comportements peuvent être contrôlés par des algorithmes.",
+    "Ils donnent des réactions aux personnages qui ne sont pas pilotés par une personne.",
+    "Ils peuvent aussi adapter le défi ou varier les environnements.",
+    "L'intelligence artificielle intervient ainsi dans les personnages non-joueurs."
+  ],
+  "exercice:e_120": [
+    "L'automatisation transforme l'organisation de nombreuses activités professionnelles.",
+    "Certaines tâches répétitives peuvent être prises en charge par des systèmes intelligents.",
+    "Cela peut supprimer des postes tout en créant de nouveaux besoins et métiers.",
+    "Cette évolution transforme le monde du travail."
+  ],
+  "exercice:e_041": [
+    "Un vaste système de communication relie des appareils à travers le monde.",
+    "Il permet d'échanger des données entre des millions de machines.",
+    "Des réseaux et des serveurs interconnectés rendent possibles ces échanges.",
+    "Ce réseau mondial est Internet."
+  ],
+  "exercice:e_101": [
+    "De nombreux services numériques reposent sur une demande suivie d'une réponse.",
+    "Un programme sollicite un autre système qui traite la requête.",
+    "Le modèle sous-jacent est utilisé par le Web et les courriels.",
+    "On l'appelle le modèle client-serveur."
+  ],
+  "exercice:e_042": [
+    "Pour consulter une page, on utilise un logiciel et une adresse.",
+    "L'adresse indique où se trouve la ressource sur le Web.",
+    "Le logiciel affiche cette ressource après saisie ou clic sur un lien.",
+    "L'adresse est une URL et le logiciel un navigateur."
+  ],
+  "exercice:e_102": [
+    "Deux protocoles coopèrent pour faire circuler des données sur Internet.",
+    "L'un s'occupe de l'adressage et du chemin des paquets.",
+    "L'autre veille à ce que la transmission arrive de manière fiable.",
+    "Ce sont IP pour l'acheminement et TCP pour la fiabilité."
+  ],
+  "exercice:e_043": [
+    "Un outil en ligne aide à trouver des pages parmi celles publiées sur le Web.",
+    "Il s'appuie sur un index constitué à partir de nombreuses pages.",
+    "La qualité des résultats dépend aussi des mots employés et de l'évaluation des sources.",
+    "Bien formuler une requête et vérifier les résultats est essentiel avec un moteur de recherche."
+  ],
+  "exercice:e_103": [
+    "Deux protocoles permettent d'accéder à des pages Web.",
+    "La version la plus sûre protège les échanges entre le navigateur et le site.",
+    "Elle utilise TLS pour chiffrer et préserver l'intégrité des données.",
+    "Cette version sécurisée est HTTPS, contrairement à HTTP simple."
+  ],
+  "exercice:e_044": [
+    "Une adresse utilisée pour envoyer des messages comporte deux parties.",
+    "Elles identifient une boîte et le service qui l'héberge.",
+    "Un caractère particulier sépare ces deux éléments.",
+    "Le nom d'utilisateur et le domaine sont séparés par @."
+  ],
+  "exercice:e_104": [
+    "Les internautes utilisent des noms faciles à mémoriser pour accéder aux sites.",
+    "Les machines ont besoin d'une adresse numérique pour localiser le serveur.",
+    "Un service distribué fait correspondre ces deux formes d'adresse.",
+    "Ce service est le DNS."
+  ],
+  "exercice:e_045": [
+    "Les échanges sur les plateformes publiques demandent de la prudence.",
+    "Une publication peut révéler des informations qui concernent sa vie privée.",
+    "Il faut aussi interagir avec les autres de manière respectueuse.",
+    "La vigilance porte notamment sur les données personnelles partagées."
+  ],
+  "exercice:e_105": [
+    "Deux types de réseaux se distinguent par leur étendue géographique.",
+    "L'un connecte des appareils dans un espace restreint.",
+    "L'autre relie plusieurs réseaux éloignés à grande distance.",
+    "LAN désigne le réseau local; WAN un réseau étendu."
+  ],
+  "exercice:e_046": [
+    "La sécurité d'un compte dépend en partie d'un secret difficile à deviner.",
+    "Il ne faut pas réutiliser le même secret sur plusieurs services.",
+    "Une grande longueur et des caractères variés renforcent sa robustesse.",
+    "Un gestionnaire et la double authentification apportent une protection supplémentaire."
+  ],
+  "exercice:e_106": [
+    "Les paquets doivent choisir un chemin pour traverser plusieurs réseaux.",
+    "Des équipements intermédiaires les dirigent vers leur destination.",
+    "Ils évaluent les routes disponibles entre les réseaux.",
+    "Cette opération est le routage, effectué notamment par les routeurs."
+  ],
+  "exercice:e_047": [
+    "Une fraude numérique peut exploiter la confiance d'un internaute.",
+    "Un message imite une organisation connue pour obtenir des données sensibles.",
+    "Le piège arrive souvent par courrier électronique.",
+    "Cette technique d'hameçonnage est appelée phishing."
+  ],
+  "exercice:e_107": [
+    "Des attaques cherchent soit à tromper les utilisateurs, soit à bloquer leurs fichiers.",
+    "L'une vole des informations en se faisant passer pour un service fiable.",
+    "L'autre chiffre ou verrouille les données pour exiger de l'argent.",
+    "Phishing et ransomware sont deux attaques informatiques courantes."
+  ],
+  "exercice:e_048": [
+    "Un appareil peut rejoindre un réseau local sans câble réseau.",
+    "Il doit repérer le nom du réseau diffusé par un point d'accès.",
+    "Un secret d'accès est généralement demandé.",
+    "Il faut saisir le mot de passe du réseau Wi-Fi."
+  ],
+  "exercice:e_108": [
+    "Une réglementation européenne encadre l'utilisation des données personnelles.",
+    "Elle accorde plusieurs moyens d'agir aux personnes concernées.",
+    "On peut notamment demander à consulter ou corriger les informations détenues.",
+    "Le RGPD prévoit aussi, sous conditions, un droit à l'effacement."
+  ],
+  "exercice:e_049": [
+    "Des fichiers peuvent être conservés loin de l'appareil qui les utilise.",
+    "Ils restent accessibles depuis Internet sur différents appareils.",
+    "Des services comme Drive ou OneDrive reposent sur cette approche.",
+    "On parle de stockage dans le cloud."
+  ],
+  "exercice:e_109": [
+    "Trois technologies permettent de connecter des appareils sans fil.",
+    "Elles diffèrent par leur portée, leur débit et leurs usages.",
+    "L'une relie des appareils proches, une autre un réseau local et une troisième un réseau mobile récent.",
+    "Il faut distinguer Bluetooth, Wi-Fi et 5G."
+  ],
+  "exercice:e_050": [
+    "La diffusion d'une image identifiable est encadrée par un droit.",
+    "Ce principe protège une personne contre certaines publications non autorisées.",
+    "Il s'applique aux photographies et aux vidéos qui la représentent.",
+    "C'est le droit à l'image."
+  ],
+  "exercice:e_110": [
+    "Un réseau fiable nécessite un suivi régulier de ses équipements.",
+    "Il faut configurer les appareils, gérer les adresses et protéger les accès.",
+    "La surveillance permet de repérer les pannes ou les comportements anormaux.",
+    "Ces tâches relèvent de l'administration réseau."
+  ],
+  "exercice:e_031": [
+    "Un ordinateur exécute des instructions écrites par des personnes.",
+    "Ces instructions suivent les règles propres à un système de notation.",
+    "Chaque système peut être mieux adapté à certains usages.",
+    "Cet ensemble de règles et de mots-clés forme un langage de programmation."
+  ],
+  "exercice:e_091": [
+    "Une page Web comporte des zones de contenu et parfois des champs à remplir.",
+    "Des balises peuvent décrire le rôle des zones, au-delà de leur seule apparence.",
+    "Des éléments comme main ou article rendent la structure compréhensible.",
+    "Le HTML sémantique améliore notamment l'accessibilité et le référencement."
+  ],
+  "exercice:e_032": [
+    "Une page Web commence par une structure décrivant son contenu.",
+    "Des marqueurs entourent les titres, paragraphes, images et autres éléments.",
+    "Ces marqueurs sont imbriqués dans le document.",
+    "Le langage qui les définit est le HTML."
+  ],
+  "exercice:e_092": [
+    "Deux outils CSS servent à organiser des éléments sur une page.",
+    "L'un privilégie un alignement dans une seule direction.",
+    "L'autre permet de gérer à la fois des rangées et des colonnes.",
+    "Il s'agit de Flexbox et de Grid."
+  ],
+  "exercice:e_033": [
+    "Les éléments d'un document HTML sont délimités par des marqueurs.",
+    "La plupart ont un début et une fin qui encadrent du contenu.",
+    "Leur syntaxe utilise les caractères inférieur et supérieur.",
+    "Ce sont les balises HTML écrites entre chevrons."
+  ],
+  "exercice:e_093": [
+    "Une variable n'est pas forcément accessible partout dans un programme.",
+    "La zone où son nom peut être utilisé dépend de sa déclaration.",
+    "On distingue notamment une visibilité limitée à une fonction d'une visibilité globale.",
+    "Cette zone de visibilité est la portée d'une variable."
+  ],
+  "exercice:e_034": [
+    "Deux balises HTML servent à enrichir une page avec des ressources.",
+    "L'une crée un lien vers une destination; l'autre affiche un visuel.",
+    "Dans les deux cas, un attribut indique une adresse ou un emplacement.",
+    "Ce sont les balises de lien et d'image, a et img."
+  ],
+  "exercice:e_094": [
+    "Un navigateur représente les éléments d'une page sous forme de structure.",
+    "Cette représentation organise les éléments en arbre.",
+    "Un script peut parcourir puis modifier cette structure sans recharger la page.",
+    "Il s'agit du DOM, manipulable en JavaScript."
+  ],
+  "exercice:e_035": [
+    "Une page Web sépare généralement son contenu de sa présentation.",
+    "Un langage décrit les couleurs, tailles, polices et espacements.",
+    "Cette séparation rend les changements visuels plus simples à maintenir.",
+    "Le langage de présentation est le CSS."
+  ],
+  "exercice:e_095": [
+    "Une page interactive peut réagir à ce qui se passe dans le navigateur.",
+    "Un clic ou une autre action déclenche un traitement.",
+    "Une fonction peut être associée à ce déclencheur.",
+    "En JavaScript, ce déclencheur est un événement."
+  ],
+  "exercice:e_036": [
+    "Un langage de navigateur permet d'ajouter des comportements à une page.",
+    "Il peut réagir à un clic ou vérifier un formulaire.",
+    "Il peut aussi modifier l'affichage sans recharger la page.",
+    "Ce langage est JavaScript."
+  ],
+  "exercice:e_096": [
+    "Deux langages différents partagent plusieurs idées de base.",
+    "Ils permettent tous deux de mémoriser des valeurs et de répéter des traitements.",
+    "Leurs syntaxes diffèrent, mais leurs raisonnements peuvent être comparables.",
+    "Variables, conditions et boucles sont communes à JavaScript et Python."
+  ],
+  "exercice:e_037": [
+    "Un programme doit conserver des valeurs pour pouvoir les réutiliser.",
+    "Chaque espace de stockage porte un nom choisi dans le code.",
+    "En JavaScript, on peut employer let ou const pour le déclarer.",
+    "Cet espace nommé est une variable."
+  ],
+  "exercice:e_097": [
+    "Un algorithme simple peut ordonner les éléments d'une liste.",
+    "Il examine plusieurs fois les éléments voisins.",
+    "Quand deux éléments sont dans le mauvais ordre, il les échange.",
+    "Cette méthode est le tri à bulles."
+  ],
+  "exercice:e_038": [
+    "Un programme peut choisir entre plusieurs chemins d'exécution.",
+    "Il évalue une expression qui peut être vraie ou fausse.",
+    "Chaque résultat peut conduire à des instructions différentes.",
+    "Les structures if...else permettent cette décision."
+  ],
+  "exercice:e_098": [
+    "Un programme doit parfois traiter plusieurs valeurs possibles d'une même expression.",
+    "Une longue succession de tests peut devenir difficile à lire.",
+    "Une structure dédiée rend ces nombreux cas plus clairs.",
+    "En JavaScript, on peut utiliser switch à la place de nombreux if...else."
+  ],
+  "exercice:e_039": [
+    "Un programme peut répéter un même traitement sans dupliquer les lignes.",
+    "Certaines répétitions sont prévues pour un nombre connu d'itérations.",
+    "La structure comprend généralement initialisation, condition et progression.",
+    "En JavaScript, la boucle for répond à cet usage."
+  ],
+  "exercice:e_099": [
+    "Un programme peut échouer de deux manières très différentes.",
+    "Dans un cas, le code ne respecte pas les règles d'écriture du langage.",
+    "Dans l'autre, le code s'exécute mais le résultat ne correspond pas à l'intention.",
+    "Ce sont une erreur de syntaxe et une erreur logique."
+  ],
+  "exercice:e_040": [
+    "Une page Web complète combine structure, apparence et comportement.",
+    "Un langage organise le contenu, un autre définit le style.",
+    "Un troisième réagit aux actions et rend l'interface interactive.",
+    "Le trio est HTML, CSS et JavaScript."
+  ],
+  "exercice:e_100": [
+    "Un projet Web complet exige plusieurs étapes et plusieurs compétences.",
+    "Il faut organiser le contenu, travailler son apparence et programmer des réactions.",
+    "Conception, codage et tests font partie du processus.",
+    "HTML, CSS et JavaScript contribuent ensemble à ce mini-projet."
+  ],
+  "exercice:e_011": [
+    "Tout ordinateur associe des éléments tangibles et des instructions.",
+    "Une partie physique exécute les tâches définies par une partie immatérielle.",
+    "Cette dernière comprend des programmes et leurs données.",
+    "On oppose le logiciel au matériel."
+  ],
+  "exercice:e_071": [
+    "Un système d'exploitation doit partager les ressources entre plusieurs programmes.",
+    "Il décide à quel moment chaque tâche utilise le processeur.",
+    "Il gère aussi mémoire et périphériques.",
+    "Cette organisation repose notamment sur l'ordonnancement des processus."
+  ],
+  "exercice:e_012": [
+    "Les ordinateurs personnels et les serveurs peuvent utiliser différents systèmes de base.",
+    "Certains sont commerciaux; un autre est réputé ouvert et très présent sur les serveurs.",
+    "Windows, macOS et une famille libre sont des exemples connus.",
+    "Cette famille est Linux."
+  ],
+  "exercice:e_072": [
+    "Les langages peuvent être préparés différemment avant ou pendant leur exécution.",
+    "L'un est traduit en code machine à l'avance.",
+    "L'autre est exécuté à partir du code source par un interpréteur, selon un modèle classique.",
+    "On oppose alors langage compilé et langage interprété."
+  ],
+  "exercice:e_013": [
+    "Les logiciels se distinguent selon leur rôle pour l'utilisateur et la machine.",
+    "L'un gère les ressources et le fonctionnement général de l'ordinateur.",
+    "L'autre répond à un besoin précis comme écrire ou dessiner.",
+    "Ce sont les logiciels système et les logiciels d'application."
+  ],
+  "exercice:e_073": [
+    "La performance d'un algorithme dépend souvent de la quantité de données traitées.",
+    "On peut mesurer combien de temps ou de mémoire son exécution demande.",
+    "Cette mesure décrit l'évolution des ressources nécessaires quand l'entrée grandit.",
+    "On l'appelle complexité algorithmique."
+  ],
+  "exercice:e_014": [
+    "Ajouter puis retirer un programme modifie les fichiers de l'ordinateur.",
+    "La première opération copie et configure les éléments nécessaires.",
+    "La seconde supprime ces éléments et libère de l'espace.",
+    "Ce sont l'installation et la désinstallation d'un logiciel."
+  ],
+  "exercice:e_074": [
+    "Un programme choisit la manière de ranger ses informations.",
+    "Certaines structures gardent une suite ordonnée; d'autres associent des clés à des valeurs.",
+    "Le choix a une influence sur la facilité et la rapidité d'accès.",
+    "Tableau et dictionnaire sont deux structures de données."
+  ],
+  "exercice:e_015": [
+    "Les programmes installés doivent être maintenus à jour.",
+    "De nouvelles versions corrigent des défauts et peuvent ajouter des fonctions.",
+    "Elles corrigent aussi des vulnérabilités avant qu'elles ne soient exploitées.",
+    "Ces améliorations arrivent par des mises à jour logicielles."
+  ],
+  "exercice:e_075": [
+    "Certains programmes permettent au public d'examiner leur code.",
+    "Une licence définit les conditions de réutilisation et de redistribution.",
+    "Les utilisateurs peuvent généralement consulter et modifier le code source.",
+    "On parle de logiciel open source."
+  ],
+  "exercice:e_016": [
+    "Un fichier est souvent identifié par une extension à la fin de son nom.",
+    "Cette extension indique en partie le type de contenu et les logiciels compatibles.",
+    "Des exemples connus sont .docx, .jpg et .mp3.",
+    "Ils correspondent respectivement à un document Word, une image et un fichier audio."
+  ],
+  "exercice:e_076": [
+    "Un ordinateur physique peut héberger plusieurs environnements informatiques isolés.",
+    "Un logiciel simule pour chacun un matériel et des ressources propres.",
+    "Un hyperviseur permet de faire fonctionner ces systèmes invités.",
+    "Cette technique est la virtualisation."
+  ],
+  "exercice:e_017": [
+    "Un outil du système aide à organiser les documents stockés.",
+    "Il permet de parcourir les dossiers et d'agir sur les fichiers.",
+    "On peut y copier, déplacer, créer ou supprimer des éléments.",
+    "Sous Windows, cet outil est l'explorateur de fichiers."
+  ],
+  "exercice:e_077": [
+    "Des applications conservent des informations structurées dans un système spécialisé.",
+    "On peut ajouter, modifier, organiser et retrouver de grandes quantités de données.",
+    "Un langage de requête est souvent utilisé pour interroger ces informations.",
+    "Il s'agit d'une base de données, souvent interrogée avec SQL."
+  ],
+  "exercice:e_018": [
+    "Un programme de protection surveille les fichiers et les activités d'un ordinateur.",
+    "Il recherche des signes de logiciels malveillants.",
+    "Il peut détecter ou supprimer virus et logiciels espions.",
+    "Cet outil de sécurité est un antivirus."
+  ],
+  "exercice:e_078": [
+    "La création d'un programme suit plusieurs étapes avant et après sa livraison.",
+    "On commence par comprendre le besoin, puis on conçoit et écrit le code.",
+    "Des vérifications, la mise en service et les améliorations continuent ensuite.",
+    "Ces phases composent le cycle de développement logiciel."
+  ],
+  "exercice:e_019": [
+    "Deux modèles de licence accordent des libertés différentes à l'utilisateur.",
+    "L'un autorise l'étude et la modification selon les conditions de sa licence.",
+    "L'autre laisse le contrôle du programme à son éditeur.",
+    "On distingue logiciel libre et logiciel propriétaire."
+  ],
+  "exercice:e_079": [
+    "Des programmes différents peuvent avoir besoin d'échanger des informations.",
+    "Une interface définit les règles de ces échanges.",
+    "Elle facilite l'interopérabilité entre services ou applications.",
+    "Cette interface est une API."
+  ],
+  "exercice:e_020": [
+    "Les téléphones disposent de plateformes pour trouver de nouveaux programmes.",
+    "Elles proposent des applications à installer sur un appareil mobile.",
+    "Les boutiques dépendent souvent du système utilisé.",
+    "Google Play Store et App Store en sont deux exemples."
+  ],
+  "exercice:e_080": [
+    "Un éditeur peut publier une petite mise à jour urgente pour son logiciel.",
+    "Elle corrige un problème précis découvert après la publication.",
+    "Certaines corrigent une faiblesse que des attaquants pourraient exploiter.",
+    "Ce correctif est appelé un patch de sécurité."
+  ],
+  "quiz:q_007": [
+    "Dans un tableur, une fonction peut résumer une série de nombres.",
+    "Elle additionne les valeurs puis divise par leur nombre.",
+    "On l'utilise pour obtenir une valeur représentative d'une liste.",
+    "Dans Excel, cette fonction s'appelle MOYENNE."
+  ],
+  "quiz:q_027": [
+    "Un tableur peut retrouver une donnée sans parcourir manuellement un grand tableau.",
+    "La recherche part d'une valeur connue dans une table.",
+    "La formule renvoie une information correspondante depuis une autre colonne.",
+    "La fonction d'Excel recherchée est RECHERCHEV."
+  ],
+  "quiz:q_008": [
+    "Un logiciel de bureautique sert à communiquer des idées à un public.",
+    "Il organise le contenu en pages projetées successivement.",
+    "Chaque page peut contenir textes, images et graphiques.",
+    "PowerPoint crée des présentations en diapositives."
+  ],
+  "quiz:q_028": [
+    "Une tâche répétitive dans un logiciel peut être automatisée.",
+    "On enregistre une suite d'actions pour la rejouer ensuite.",
+    "Les automatisations avancées de la suite Office utilisent souvent un langage spécifique.",
+    "Une macro peut être écrite en VBA."
+  ],
+  "quiz:q_009": [
+    "Un format est apprécié lorsqu'il garde la présentation d'un document lors du partage.",
+    "Le rendu reste largement le même sur des appareils différents.",
+    "Le destinataire peut le consulter sans pouvoir modifier facilement la mise en page d'origine.",
+    "Le format couramment utilisé est le PDF."
+  ],
+  "quiz:q_029": [
+    "Une fonction de bureautique produit en série des documents adaptés à chaque destinataire.",
+    "Elle combine un modèle avec une liste d'informations personnelles.",
+    "Les champs du modèle sont remplacés automatiquement pour chaque document.",
+    "Cette fonction est le publipostage."
+  ],
+  "quiz:q_001": [
+    "Un composant central exécute les traitements d'un ordinateur.",
+    "Il suit les instructions des programmes et réalise des opérations.",
+    "Son nom est souvent abrégé en trois lettres anglaises.",
+    "C'est le processeur, ou CPU."
+  ],
+  "quiz:q_021": [
+    "Un modèle historique décrit les grandes parties d'un ordinateur.",
+    "Il associe calcul, mémoire et communication avec les périphériques.",
+    "Une liaison transporte les informations entre ces parties.",
+    "Ce modèle est l'architecture de von Neumann."
+  ],
+  "quiz:q_002": [
+    "Deux supports informatiques servent à conserver les fichiers.",
+    "L'un a des éléments mécaniques; l'autre n'a aucune pièce mobile.",
+    "Le second lit et écrit généralement les données plus rapidement.",
+    "On compare le HDD au SSD."
+  ],
+  "quiz:q_022": [
+    "Deux types de liaison peuvent être utilisés par un disque à mémoire flash.",
+    "L'un utilise une interface plus ancienne et répandue.",
+    "L'autre passe par PCI Express pour augmenter les débits.",
+    "Le modèle recherché est le SSD NVMe, comparé au SATA."
+  ],
+  "quiz:q_003": [
+    "Un périphérique peut présenter à l'utilisateur le résultat d'un traitement.",
+    "La sortie peut être visuelle, sonore ou imprimée.",
+    "Écran, imprimante et haut-parleurs sont des exemples.",
+    "Ce sont des périphériques de sortie."
+  ],
+  "quiz:q_023": [
+    "L'entraînement de modèles d'IA demande beaucoup de calculs semblables.",
+    "Un composant peut exécuter de nombreuses opérations en parallèle.",
+    "Il contient de nombreux cœurs spécialisés dans ce type de travail.",
+    "Les GPU sont efficaces pour cette tâche."
+  ],
+  "quiz:q_018": [
+    "Un système peut apprendre des régularités à partir d'informations déjà disponibles.",
+    "Il analyse des exemples plutôt que de recevoir chaque règle une par une.",
+    "Les modèles ajustent leurs paramètres pendant cette phase.",
+    "C'est le principe général de l'apprentissage automatique."
+  ],
+  "quiz:q_038": [
+    "Deux méthodes d'apprentissage se distinguent par la préparation des données.",
+    "L'une dispose d'exemples accompagnés de leur catégorie ou résultat attendu.",
+    "L'autre cherche des regroupements sans étiquettes fournies.",
+    "On parle d'apprentissage supervisé et non supervisé."
+  ],
+  "quiz:q_019": [
+    "Un service numérique peut comprendre une demande prononcée à voix haute.",
+    "Il peut répondre à une question ou exécuter une commande.",
+    "Des appareils mobiles et des enceintes connectées en proposent.",
+    "Siri, Alexa et Google Assistant sont des exemples."
+  ],
+  "quiz:q_039": [
+    "Des modèles informatiques peuvent analyser le contenu d'images ou de vidéos.",
+    "Ils détectent des formes et des relations entre pixels.",
+    "Les réseaux convolutifs sont une architecture connue pour ces tâches.",
+    "Les modèles de type Transformer sont aussi employés en vision par ordinateur."
+  ],
+  "quiz:q_020": [
+    "Les systèmes actuels produisent des résultats à partir de données et de modèles.",
+    "Une réponse qui semble humaine ne suffit pas à prouver une expérience intérieure.",
+    "Il faut distinguer le traitement de l'information d'une expérience subjective.",
+    "Aucune preuve ne permet d'affirmer une conscience humaine chez les IA actuelles."
+  ],
+  "quiz:q_040": [
+    "Certains modèles créent plutôt qu'ils ne se contentent d'analyser.",
+    "Ils peuvent produire du texte, des images ou du son.",
+    "Leur apprentissage s'appuie sur de grandes quantités de contenus existants.",
+    "On les qualifie d'intelligence artificielle générative."
+  ],
+  "quiz:q_014": [
+    "Pour ouvrir une ressource sur le Web, il faut en connaître l'adresse.",
+    "Cette adresse peut être saisie dans la barre d'un navigateur.",
+    "Elle identifie de manière unique une page ou une ressource.",
+    "On l'appelle une URL."
+  ],
+  "quiz:q_034": [
+    "Un protocole Web peut protéger les échanges entre site et navigateur.",
+    "Il ajoute du chiffrement aux communications.",
+    "Cette protection repose notamment sur TLS.",
+    "Le protocole recherché est HTTPS."
+  ],
+  "quiz:q_015": [
+    "Une fraude en ligne tente d'obtenir des informations confidentielles.",
+    "Le message se fait passer pour une entreprise ou un service connu.",
+    "La victime est souvent invitée à cliquer sur un lien reçu par courriel.",
+    "Cette technique est le phishing."
+  ],
+  "quiz:q_035": [
+    "Les humains utilisent des noms de domaine faciles à retenir.",
+    "Les ordinateurs communiquent grâce à des adresses numériques.",
+    "Un service traduit le premier format vers le second.",
+    "Cette traduction est assurée par le DNS."
+  ],
+  "quiz:q_016": [
+    "Un compte est mieux protégé lorsque son secret d'accès est difficile à deviner.",
+    "Il faut éviter de réutiliser le même secret sur plusieurs services.",
+    "Un outil spécialisé peut aider à en créer et stocker de longs.",
+    "Un gestionnaire de mots de passe est une bonne pratique."
+  ],
+  "quiz:q_036": [
+    "Deux catégories de réseaux se distinguent par leur étendue.",
+    "La première couvre une zone locale et limitée.",
+    "La seconde relie des réseaux sur de grandes distances.",
+    "LAN désigne la première, WAN la seconde."
+  ],
+  "quiz:q_017": [
+    "Un service permet de conserver des fichiers sur des machines distantes.",
+    "Ces fichiers restent accessibles par Internet depuis plusieurs appareils.",
+    "Le stockage n'est donc pas limité au disque de l'ordinateur utilisé.",
+    "Cette approche est appelée le cloud."
+  ],
+  "quiz:q_037": [
+    "La réglementation européenne donne aux personnes un contrôle sur leurs données.",
+    "Elle permet notamment de demander à consulter les informations détenues.",
+    "On peut aussi demander leur correction ou leur suppression dans certains cas.",
+    "Ces droits sont prévus par le RGPD."
+  ],
+  "quiz:q_010": [
+    "Une page Web doit d'abord définir ses éléments et leur organisation.",
+    "Des balises décrivent les titres, paragraphes, images et autres contenus.",
+    "Ce langage ne définit pas principalement les couleurs ou les comportements.",
+    "Le langage recherché est le HTML."
+  ],
+  "quiz:q_030": [
+    "Deux outils CSS servent à disposer des éléments dans une interface.",
+    "L'un convient particulièrement à un alignement sur une dimension.",
+    "L'autre construit des grilles à plusieurs rangées et colonnes.",
+    "Ce sont Flexbox et Grid."
+  ],
+  "quiz:q_011": [
+    "Un langage peut faire réagir une page Web aux actions de l'utilisateur.",
+    "Il sert à vérifier des formulaires ou à modifier du contenu à l'écran.",
+    "Il complète la structure HTML et la présentation CSS.",
+    "Le langage interactif recherché est JavaScript."
+  ],
+  "quiz:q_031": [
+    "Le navigateur représente une page comme un ensemble d'éléments organisés.",
+    "Cette structure prend la forme d'un arbre consultable par un script.",
+    "JavaScript peut en modifier les nœuds sans recharger la page.",
+    "Cette représentation s'appelle le DOM."
+  ],
+  "quiz:q_012": [
+    "Un langage Web s'occupe principalement de l'apparence.",
+    "Il définit couleurs, polices, tailles et espacements.",
+    "Il permet de séparer la présentation du contenu structuré.",
+    "Ce langage est le CSS."
+  ],
+  "quiz:q_032": [
+    "Une erreur de programmation peut empêcher le lancement ou fausser le résultat.",
+    "Dans un cas, les règles d'écriture du langage ne sont pas respectées.",
+    "Dans l'autre, le programme s'exécute mais ne fait pas ce qui était voulu.",
+    "Ce sont les erreurs de syntaxe et les erreurs logiques."
+  ],
+  "quiz:q_013": [
+    "Un programme peut exécuter plusieurs fois les mêmes instructions.",
+    "Une structure de contrôle peut parcourir une liste ou compter des répétitions.",
+    "En JavaScript, elle comporte souvent une initialisation, une condition et un incrément.",
+    "Cette instruction est la boucle for."
+  ],
+  "quiz:q_033": [
+    "Un algorithme de tri très simple examine des voisins dans une liste.",
+    "Il échange deux valeurs lorsqu'elles ne sont pas dans l'ordre souhaité.",
+    "Le passage est répété jusqu'à ce qu'il n'y ait plus d'échange nécessaire.",
+    "Cet algorithme est le tri à bulles."
+  ],
+  "quiz:q_004": [
+    "Un logiciel fondamental sert d'intermédiaire entre les programmes et l'ordinateur.",
+    "Il gère les ressources matérielles et les opérations générales du système.",
+    "Les applications s'appuient sur lui pour fonctionner.",
+    "Windows, macOS et Linux sont des exemples de système d'exploitation."
+  ],
+  "quiz:q_024": [
+    "Les langages ne sont pas tous traduits de la même façon avant l'exécution.",
+    "Dans un modèle, le code est traduit au préalable.",
+    "Dans l'autre, un outil lit et exécute les instructions à partir du source.",
+    "On distingue langage compilé et langage interprété, même si des modèles hybrides existent."
+  ],
+  "quiz:q_005": [
+    "Un logiciel doit évoluer après sa première installation.",
+    "De nouvelles versions corrigent des défauts et apportent parfois des fonctions.",
+    "Elles peuvent aussi fermer des vulnérabilités.",
+    "Il faut donc installer les mises à jour."
+  ],
+  "quiz:q_025": [
+    "On peut évaluer les ressources requises par un programme.",
+    "Cette évaluation dépend de la taille des données fournies.",
+    "Elle peut décrire le temps d'exécution ou la mémoire consommée.",
+    "C'est ce que mesure la complexité algorithmique."
+  ],
+  "quiz:q_006": [
+    "Une licence détermine ce que l'utilisateur peut faire avec un programme.",
+    "Certains droits permettent d'étudier, modifier et redistribuer le code.",
+    "D'autres licences réservent le contrôle à l'éditeur.",
+    "On oppose les logiciels libres aux logiciels propriétaires."
+  ],
+  "quiz:q_026": [
+    "Des informations structurées peuvent être conservées dans un système spécialisé.",
+    "Une application peut ensuite les ajouter, les modifier ou les consulter.",
+    "Les requêtes sont souvent écrites dans un langage dédié.",
+    "Le langage recherché pour interroger une base relationnelle est SQL."
+  ]
+}

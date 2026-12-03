@@ -27,19 +27,22 @@ export default async function EleveLayout({
   }
 
   const email = result.user.email;
-  const eleveId = email.replace(/^eleve\./, "").split("@")[0].trim();
-  const eleve = await prisma.eleve.findUnique({
-    where: { id: eleveId },
-    select: {
-      id: true,
-      firstname: true,
-      lastname: true,
-      photo: true,
-      numero: true,
-      genre: { select: { gen: true } },
-      classe: { select: { id: true, label: true } },
-    },
-  });
+  const emailMatch = email.match(/^eleve\.(.+)@/);
+  const eleveId = emailMatch ? emailMatch[1] : null;
+  const eleve = eleveId
+    ? await prisma.eleve.findUnique({
+        where: { id: eleveId },
+        select: {
+          id: true,
+          firstname: true,
+          lastname: true,
+          photo: true,
+          numero: true,
+          genre: { select: { gen: true } },
+          classe: { select: { id: true, label: true } },
+        },
+      })
+    : null;
 
   const name = eleve
     ? `${eleve.firstname} ${eleve.lastname}`
@@ -70,6 +73,7 @@ export default async function EleveLayout({
     <EleveShell
       user={{
         id: result.user.id,
+        eleveId: eleve?.id ?? eleveId,
         name,
         role: "eleve",
         photo,

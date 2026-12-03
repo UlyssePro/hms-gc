@@ -7,12 +7,33 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
-import { Users } from "lucide-react";
+import {
+  Boxes,
+  CalendarRange,
+  ChartNoAxesCombined,
+  Database,
+  GraduationCap,
+  Images,
+  ListChecks,
+  LogOut,
+  Medal,
+  Menu,
+  MessagesSquare,
+  NotebookText,
+  School,
+  ScrollText,
+  ShieldUser,
+  UserRound,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { usePresence } from "@/hooks/use-presence";
+import { useStatePage } from "@/hooks/use-state-page";
 import { BlocPresence } from "@/components/bloc-presence";
 import { ConclusionModal } from "@/components/ui/conclusion-modal";
+import { Tooltip } from "@/components/ui/tooltip";
 
 export type AdminRole = "admin" | "prof" | "eleve";
 
@@ -26,8 +47,9 @@ export type AdminUser = {
 type MenuItem = {
   id: string;
   label: string;
-  icon: string;
+  icon: LucideIcon;
   roles: AdminRole[];
+  available?: boolean;
 };
 
 // `id` values match the tabs expected by AdminDashboardView.onNavigate
@@ -35,51 +57,58 @@ const MENU_ITEMS: MenuItem[] = [
   {
     id: "dashboard",
     label: "Tableau de bord",
-    icon: "📊",
+    icon: ChartNoAxesCombined,
     roles: ["admin", "prof", "eleve"],
+    available: true,
   },
   {
     id: "structure",
     label: "Classes & Matières",
-    icon: "📚",
+    icon: Boxes,
     roles: ["admin"],
+    available: false,
   },
 
-  { id: "enseignants", label: "Enseignants", icon: "👥", roles: ["admin"] },
+  { id: "enseignants", label: "Enseignants", icon: UserRound, roles: ["admin"], available: false },
   {
     id: "emploi_du_temps",
     label: "Emploi du temps",
-    icon: "📅",
+    icon: CalendarRange,
     roles: ["prof"],
+    available: false,
   },
   {
     id: "cahier_texte",
     label: "Cahier de texte",
-    icon: "📖",
+    icon: NotebookText,
     roles: ["prof"],
+    available: false,
   },
   {
     id: "repartitions",
     label: "Répartitions",
-    icon: "📋",
+    icon: ListChecks,
     roles: ["prof"],
+    available: false,
   },
   {
     id: "quiz",
     label: "Quiz & Exercices",
-    icon: "📄",
+    icon: ScrollText,
     roles: ["prof"],
+    available: false,
   },
-  { id: "eleves", label: "Élèves", icon: "🎓", roles: ["admin", "prof"] },
+  { id: "eleves", label: "Élèves", icon: GraduationCap, roles: ["admin", "prof"], available: true },
 
-  { id: "notes", label: "Notes", icon: "🏆", roles: ["prof"] },
-  { id: "medias", label: "Médiathèque", icon: "🎥", roles: ["prof"] },
-  { id: "chat", label: "Chat", icon: "💬", roles: ["prof", "eleve"] },
+  { id: "notes", label: "Notes", icon: Medal, roles: ["prof"], available: true },
+  { id: "medias", label: "Médiathèque", icon: Images, roles: ["prof"], available: false },
+  { id: "chat", label: "Chat", icon: MessagesSquare, roles: ["prof", "eleve"], available: false },
   {
     id: "utilisateurs",
     label: "Utilisateurs",
-    icon: "👤",
+    icon: ShieldUser,
     roles: ["admin"],
+    available: true,
   },
 ];
 
@@ -114,17 +143,16 @@ export function AdminShell({
   initialActiveTab?: string;
 }) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState(() => {
-    const initial = initialActiveTab ?? "dashboard";
-    if (
-      !MENU_ITEMS.some(
-        (item) => item.id === initial && item.roles.includes(user.role),
-      )
-    )
-      return "dashboard";
-    return initial;
+  const searchParams = useSearchParams();
+  const urlTab = searchParams.get("tab");
+  const enabledTabs = MENU_ITEMS.filter((m) => m.roles.includes(user.role) && m.available !== false).map((m) => m.id);
+  const initial = urlTab && enabledTabs.includes(urlTab) ? urlTab : (initialActiveTab ?? "dashboard");
+  const initialTab = enabledTabs.includes(initial) ? initial : "dashboard";
+  const { activeTab, setActiveTab, loaded } = useStatePage({
+    userId: user.id,
+    initialTab,
+    enabledTabs,
   });
-  const [loaded, setLoaded] = useState(false);
   const [open, setOpen] = useState(false);
   const [presenceOpen, setPresenceOpen] = useState(false);
   const [conclusionOpen, setConclusionOpen] = useState(false);
@@ -137,43 +165,9 @@ export function AdminShell({
   });
 
   useEffect(() => {
-    let alive = true;
-    (async () => {
-      try {
-        const res = await fetch("/api/state-page", { credentials: "include" });
-        if (!res.ok) return;
-        const data = (await res.json().catch(() => ({}))) as {
-          activeTab?: string;
-        };
-        if (
-          alive &&
-          data.activeTab &&
-          MENU_ITEMS.some(
-            (item) =>
-              item.id === data.activeTab && item.roles.includes(user.role),
-          )
-        ) {
-          setActiveTab(data.activeTab);
-        }
-      } catch {}
-      if (alive) setLoaded(true);
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [user.role]);
-
-  useEffect(() => {
     if (!loaded) return;
-    try {
-      void fetch("/api/state-page", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ activeTab }),
-      });
-    } catch {}
-  }, [activeTab, loaded]);
+    router.replace(`?tab=${activeTab}`, { scroll: false });
+  }, [activeTab, loaded, router]);
 
   useEffect(() => {
     if (!presenceOpen) return;
@@ -199,10 +193,13 @@ export function AdminShell({
     setOpen(false);
   };
 
-  const items = MENU_ITEMS.filter((m) => m.roles.includes(user.role));
+  const items = MENU_ITEMS.filter((m) => m.roles.includes(user.role) && m.available !== false);
+  const activeItem = items.find((item) => item.id === activeTab);
+  const ActiveIcon = activeItem?.icon ?? ChartNoAxesCombined;
 
   const handleLogout = async () => {
     try {
+      await fetch("/api/backup", { method: "POST", credentials: "include" }).catch(() => {});
       await fetch("/api/auth/logout", {
         method: "POST",
         credentials: "include",
@@ -228,7 +225,7 @@ export function AdminShell({
           className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0072CE] text-lg"
           aria-label="Conclusion de l'application"
         >
-          🎓
+          <School className="h-5 w-5" aria-hidden="true" />
         </button>
         <div className="leading-tight">
           <div className="text-sm font-bold text-[#f9f6f9]">HMS-GC</div>
@@ -244,15 +241,13 @@ export function AdminShell({
               key={item.id}
               type="button"
               onClick={() => handleNavigate(item.id)}
-              className={`flex w-full items-center gap-3 rounded-[0.75rem] px-3 py-[6px] text-sm transition-colors duration-200 ${
+              className={`flex w-full items-center gap-3 rounded-[0.75rem] px-3 py-[6px] text-[13px] transition-colors duration-200 ${
                 active
                   ? "bg-[#0072CE] text-[#eef9ff]"
                   : "text-[#d6d5de] hover:bg-[#1e293b]"
               }`}
             >
-              <div className="text-base w-5 text-center" aria-hidden>
-                {item.icon}
-              </div>
+              <item.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="truncate">{item.label}</span>
             </button>
           );
@@ -296,7 +291,7 @@ export function AdminShell({
           onClick={handleLogout}
           className="flex w-full items-center justify-center gap-2 rounded-[0.75rem] border border-[#1e293b] bg-[#0f172a] px-3 py-2 text-sm text-[#d6d5de] transition-colors duration-200 hover:border-[#ef4444]/50 hover:text-[#f87171]"
         >
-          <span>🚪</span> Se déconnecter
+          <LogOut className="h-4 w-4" /> Se déconnecter
         </button>
       </div>
     </div>
@@ -325,7 +320,7 @@ export function AdminShell({
 
         {/* Main column */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="z-30 flex items-center justify-between gap-3 border-b border-[#1e293b] bg-[#111827]/95 px-4 py-3 backdrop-blur lg:px-6">
+          <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-[#1e293b] bg-[#111827]/95 px-4 py-3 backdrop-blur lg:px-6">
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -333,39 +328,59 @@ export function AdminShell({
                 className="rounded-[0.75rem] border border-[#1e293b] p-2 text-[#d6d5de] lg:hidden"
                 aria-label="Ouvrir le menu"
               >
-                ☰
+                <Menu className="h-4 w-4" aria-hidden="true" />
               </button>
-              <h1 className="text-sm font-semibold capitalize text-[#f9f6f9]">
-                {items.find((i) => i.id === activeTab)?.label ??
-                  "Tableau de bord"}
+              <h1 className="flex items-center gap-2 text-sm font-semibold capitalize text-[#f9f6f9]">
+                <ActiveIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span>{activeItem?.label ?? "Tableau de bord"}</span>
               </h1>
             </div>
             <div className="flex items-center gap-3">
               <div className="relative">
-                <button
-                  id="presence-button"
-                  type="button"
-                  onClick={() => setPresenceOpen((v) => !v)}
-                  className="relative rounded-[0.75rem] border border-[#1e293b] p-2 text-[#0072CE] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
-                  aria-label="Utilisateurs connectés"
-                >
-                  <Users className="h-4 w-4" />
-                  {presence.onlineUsers.filter((u) => u.userId !== user.id)
-                    .length > 0 && (
-                    <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#0072CE] text-[10px] font-semibold text-white">
-                      {
-                        presence.onlineUsers.filter((u) => u.userId !== user.id)
-                          .length
-                      }
-                    </span>
-                  )}
-                </button>
+                <Tooltip content="Utilisateurs connectés" position="bottom">
+                  <button
+                    id="presence-button"
+                    type="button"
+                    onClick={() => setPresenceOpen((v) => !v)}
+                    className="relative rounded-[0.75rem] border border-[#1e293b] p-2 text-[#94a3b8] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
+                    aria-label="Utilisateurs connectés"
+                  >
+                    <Users className="h-4 w-4" />
+                    {presence.onlineUsers.filter((u) => u.userId !== user.id)
+                      .length > 0 && (
+                      <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#0072CE] text-[10px] font-semibold text-white">
+                        {
+                          presence.onlineUsers.filter(
+                            (u) => u.userId !== user.id,
+                          ).length
+                        }
+                      </span>
+                    )}
+                  </button>
+                </Tooltip>
                 {presenceOpen && (
                   <BlocPresence
                     onlineUsers={presence.onlineUsers}
                     currentUserId={user.id}
                   />
                 )}
+                <Tooltip content="Sauvegarder la base de données" position="bottom">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void fetch("/api/backup", {
+                        method: "POST",
+                        credentials: "include",
+                      })
+                        .then(() => toast.success("Sauvegarde effectuée"))
+                        .catch(() => toast.error("Erreur de sauvegarde"))
+                    }
+                    className="rounded-[0.75rem] border border-[#1e293b] p-2 text-[#94a3b8] transition-colors hover:border-[#0072CE] hover:text-[#00A3E0]"
+                    aria-label="Sauvegarder la base"
+                  >
+                    <Database className="h-4 w-4" />
+                  </button>
+                </Tooltip>
               </div>
             </div>
           </header>

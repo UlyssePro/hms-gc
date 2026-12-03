@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getEdtActor } from "@/lib/enseignant-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { calendrierEtSemaineCourante } from "@/lib/repartition-queries";
+import { parseFaceoffClues } from "@/lib/champion-engine";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ type QuizRow = {
   niveau: string;
   periode: number | null;
   date: string | null;
+  indices: string[];
 };
 
 type ClasseTypeRow = {
@@ -133,6 +135,8 @@ export async function GET(req: NextRequest) {
           niveau: true,
           periode: true,
           date: true,
+          points: true,
+          championIndicesJson: true,
         },
         orderBy: [{ date: "asc" }, { ordre: "asc" }],
       }),
@@ -150,6 +154,8 @@ export async function GET(req: NextRequest) {
       niveau: item.niveau,
       periode: item.periode,
       date: item.date ? item.date.toISOString() : null,
+      points: item.points,
+      indices: parseFaceoffClues(item.championIndicesJson),
     }));
 
     return NextResponse.json({

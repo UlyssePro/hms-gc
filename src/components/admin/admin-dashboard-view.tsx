@@ -323,7 +323,7 @@ export function AdminDashboardView() {
 
                   <Widget
                     titre="Classes et effectifs"
-                    icon={<Users className="h-4 w-4" />}
+                    icon={<Users className="h-4 w-4 text-red-400" />}
                     action={
                       <span className="text-xs text-[#94a3b8]">
                         {kpis.eleves} élèves
@@ -348,7 +348,7 @@ export function AdminDashboardView() {
 
                   <Widget
                     titre="Leçons récentes"
-                    icon={<BookOpen className="h-4 w-4" />}
+                    icon={<BookOpen className="h-4 w-4 text-orange-400" />}
                   >
                     {data && data.leconsRecentes.length > 0 ? (
                       <ul className="space-y-2">
@@ -381,7 +381,7 @@ export function AdminDashboardView() {
 
                   <Widget
                     titre="Examens à venir"
-                    icon={<ClipboardList className="h-4 w-4" />}
+                    icon={<ClipboardList className="h-4 w-4 text-amber-400" />}
                   >
                     {data && data.examensAvenir.length > 0 ? (
                       <ul className="space-y-2">
